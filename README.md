@@ -38,6 +38,25 @@ The observations file is an object with `corpus_sha256` (from the cases output)
 and an array `observations` containing objects with `query` and `response`.
 Use a pinned corpus snapshot, not the live latest revision, for repeatability.
 
+### Prevent silently skipped tests in CI
+
+For a full boundary regression, capture one response per generated query
+(with its optional `case_id`) and enforce exact coverage:
+
+```sh
+python -m asof_guard suite corpus.json observations.json --require-complete
+```
+
+Complete mode reports covered, missing and unexpected case IDs, returning exit
+1 if any are missing or unexpected even when all captured answers are correct.
+Duplicate queries, mismatched IDs and invalid input return exit 2. Use the
+same `--limit` for generation and complete grading when increasing the default
+10,000-case cap. Without this flag, custom subsets and repeat trials remain
+supported. A missing response is not a successful test.
+
+The same report is available in Python via
+`grade_suite(corpus, observations, require_complete=True)`.
+
 ## Python API
 
 ```python
@@ -90,7 +109,7 @@ A passing fixture is not a guarantee that the rest of an agent is correct.
 
 - Import/export adapters for common frameworks and evidence shapes.
 - Realistic licensed versioned example corpora and independently reviewed cases.
-- Better suite coverage reporting and markdown/JUnit CI output.
+- Markdown/JUnit CI output for regression and coverage reports.
 
 Contributions and real-world problem reports are welcome. No employer data
 or unreleased research is included. AI assistance was used in development;

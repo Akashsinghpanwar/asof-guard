@@ -3,7 +3,8 @@ import argparse
 import json
 from pathlib import Path
 import sys
-from .core import Corpus, ContractError, Query, fields, grade
+from .core import Corpus, ContractError, Query, grade
+from .suite import grade_suite
 
 
 def load(path):
@@ -34,6 +35,8 @@ def main(argv=None):
     suite = subs.add_parser("suite", help="grade a frozen list of observed cases")
     suite.add_argument("corpus")
     suite.add_argument("observations")
+    suite.add_argument("--require-complete", action="store_true", help="fail if generated boundary cases are missing or unexpected")
+    suite.add_argument("--limit", type=int, default=10000, help="maximum generated cases in complete mode")
     args = p.parse_args(argv)
     try:
         corpus = Corpus.from_json(load(args.corpus))
@@ -44,22 +47,11 @@ def main(argv=None):
             result = grade(corpus, Query.from_dict(load(args.query)), load(args.response))
             emit(result)
             return 0 if result["passed"] else 1
-        data = load(args.observations)
-        fields(data, {"corpus_sha256", "observations"})
-        if data["corpus_sha256"] != corpus.sha256:
-            raise ContractError("corpus digest differs from the captured observations")
-        if not isinstance(data["observations"], list) or not data["observations"]:
-            raise ContractError("observations must be a nonempty array")
-        out = []
-        for row in data["observations"]:
-            fields(row, {"query", "response"})
-            result = grade(corpus, Query.from_dict(row["query"]), row["response"])
-            out.append({"query": row["query"], **result})
-        summary = {"total": len(out), "passed": sum(x["passed"] for x in out),
-                   "value_correct": sum(x["value_ok"] for x in out),
-                   "evidence_correct": sum(x["evidence_ok"] for x in out)}
-        emit({"corpus_sha256": corpus.sha256, "summary": summary, "results": out})
-        return 0 if all(x["passed"] for x in out) else 1
+        report = grade_suite(corpus, load(args.observations), require_complete=args.require_complete,
+                             limit=args.limit)
+        emit(report)
+        complete = report.get("coverage", {}).get("complete", True)
+        return 0 if complete and all(x["passed"] for x in report["results"]) else 1
     except (ContractError, OSError, ValueError, UnicodeError) as exc:
         print(f"asof-guard: {exc}", file=sys.stderr)
         return 2

@@ -99,6 +99,11 @@ class Query:
         fields(raw, {"fact", "effective_on", "known_on"})
         return cls(ident(raw["fact"]), day(raw["effective_on"]), day(raw["known_on"]))
 
+    @property
+    def case_id(self) -> str:
+        """Stable identity for this normalized query."""
+        return hashlib.sha256(canonical(self.as_dict()).encode()).hexdigest()
+
     def as_dict(self) -> dict[str, str]:
         return {"fact": self.fact, "effective_on": self.effective_on.isoformat(), "known_on": self.known_on.isoformat()}
 
@@ -170,8 +175,7 @@ class Corpus:
                 for k in known:
                     q = Query(fact, e, k)
                     query = q.as_dict()
-                    case_id = hashlib.sha256(canonical(query).encode()).hexdigest()
-                    cases.append({"case_id": case_id, "query": query, "expected": self.decide(q).as_dict()})
+                    cases.append({"case_id": q.case_id, "query": query, "expected": self.decide(q).as_dict()})
         return cases
 
 
