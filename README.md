@@ -55,18 +55,18 @@ SQLite examples, paired comparison, and CSV import landed afterward on main.
 
 **Current examples and integrations:** clone a specific, CI-green
 development revision containing the playground, CSV import, paired comparison
-and integrations below. Any newer command is marked separately. You can run
+and Markdown summaries. Any newer example is marked separately. You can run
 the examples from the repository without installing the core package.
 
 ```sh
 git clone https://github.com/Akashsinghpanwar/asof-guard.git
 cd asof-guard
-git checkout --detach 600fc049f42741e5a5c4ab58dc9659a63a172c23
+git checkout --detach 5d35ecffe79e4d67767663922a2dcd9d90900aad
 # Optional: install this checkout's CLI and Python package
 python -m pip install -e .
 ```
 
-The [CI run for that revision](https://github.com/Akashsinghpanwar/asof-guard/actions/runs/52014649512)
+The [CI run for that revision](https://github.com/Akashsinghpanwar/asof-guard/actions/runs/52022211845)
 passed all nine jobs. Use a fresh virtual environment if switching between
 the alpha package and the development checkout.
 
@@ -190,9 +190,8 @@ require_complete=True))`.
 
 ### Read a concise CI job summary
 
-A newer development build (after the pinned checkout above) supports
-`--format markdown` for aggregate diagnostics. For example, in a validated
-current development checkout, capture your observations and run:
+The pinned development checkout above supports `--format markdown` for
+aggregate diagnostics. Capture your observations and run:
 
 ```sh
 python -m asof_guard suite corpus.json observations.json --require-complete --format markdown
@@ -269,6 +268,12 @@ result = grade(corpus, query, observed)
 assert result["value_ok"]
 assert not result["evidence_ok"]
 ```
+
+### Use your existing pytest suite
+
+The [pytest integration example](examples/PYTEST.md) runs a complete evidence
+regression as one ordinary pytest test. Use a newer development checkout
+containing the example (after the pinned checkout above).
 
 ### Plug your existing pipeline into the boundary suite
 

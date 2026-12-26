@@ -2,6 +2,8 @@
 
 ## Unreleased (0.2.0.dev0)
 
+- Optional pytest integration example and passing/failing CI checks.
+
 - Aggregate Markdown evidence and coverage summaries with unchanged CLI exit codes.
 
 - Strict CSV-to-corpus CLI import with explicit JSON scalar values and matching snapshot digest.

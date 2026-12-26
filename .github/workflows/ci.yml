@@ -111,3 +111,19 @@ jobs:
           rc=0
           python -m asof_guard suite examples/corpus.json lc-bad.json --require-complete || rc=$?
           test "$rc" -eq 1
+  pytest-demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pytest==9.2.0 .
+      - run: python -m pytest -q examples/pytest_demo/test_evidence.py
+      - run: |
+          rc=0
+          ASOF_DEMO_MODE=effective-only python -m pytest -q examples/pytest_demo/test_evidence.py > baseline.txt || rc=$?
+          test "$rc" -eq 1
+          grep -F '| Full passes | 15 |' baseline.txt
+          grep -F '| Correct values | 27 |' baseline.txt
+          grep -F '| Correct evidence | 15 |' baseline.txt
