@@ -38,6 +38,34 @@ The observations file is an object with `corpus_sha256` (from the cases output)
 and an array `observations` containing objects with `query` and `response`.
 Use a pinned corpus snapshot, not the live latest revision, for repeatability.
 
+### Reproduce a real class of retrieval bug without an API key
+
+Run a toy policy retriever against all 36 generated boundary queries:
+
+```sh
+python -m examples.retrieval_demo --mode effective-only > baseline.json
+python -m asof_guard suite examples/corpus.json baseline.json --require-complete
+# exit 1: 21 evidence failures, including 12 correct-value/wrong-citation answers
+
+python -m examples.retrieval_demo --mode as-of > fixed.json
+python -m asof_guard suite examples/corpus.json fixed.json --require-complete
+# exit 0: all 36 cases pass
+```
+
+| Synthetic retriever | Value correct | Evidence correct | Full pass |
+| --- | ---: | ---: | ---: |
+| Effective date only | 27/36 | 15/36 | 15/36 |
+| Effective date + knowledge cutoff | 36/36 | 36/36 | 36/36 |
+
+The first retriever picks the newest published version matching the effective
+date, even if published after the requested knowledge cutoff. The second
+filters on both dates and abstains on ambiguous matches. Neither consumes the
+expected answers; both return actual outputs from their independent retrieval
+logic. This deliberately small synthetic fixture demonstrates the bug and
+its test, not the accuracy of an LLM on real data. Replace
+`retrieve` in [the example](examples/retrieval_demo.py) with your own
+retrieval/generation call and return the exact emitted source IDs.
+
 ### Prevent silently skipped tests in CI
 
 For a full boundary regression, capture one response per generated query
