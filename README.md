@@ -90,7 +90,12 @@ ambiguous even when two values match: we abstain rather than guess.
 An answer must include one exact eligible citation and the expected scalar
 with matching JSON representation. An abstention has empty source IDs and
 no value. Missing or multiple eligible records require abstention.
-The corpus digest pins normalized records independent of input order.
+The corpus digest pins normalized records independent of input order. A corpus
+snapshot is read-only: its records, citation index and digest cannot be
+reassigned through the public API. Build a new Corpus to change the manifest.
+Direct Python Record and Query constructors validate the same contracts as
+the JSON loaders; pass datetime.date objects (not datetime timestamps).
+Invalid fields and intervals raise ContractError.
 
 ## Where it fits
 

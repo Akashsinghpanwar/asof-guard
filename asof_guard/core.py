@@ -10,7 +10,8 @@ from datetime import date, timedelta
 import hashlib
 import json
 import math
-from typing import Any, Iterable
+from types import MappingProxyType
+from typing import Any, Iterable, Mapping
 
 
 class ContractError(ValueError):
@@ -30,14 +31,31 @@ def day(value: Any) -> date:
 
 
 def ident(value: Any) -> str:
-    if not isinstance(value, str) or not value.strip() or value != value.strip():
+    if type(value) is not str or not value.strip() or value != value.strip():
         raise ContractError("expected nonempty, trimmed string identifier")
+    unicode_text(value)
     return value
+
+
+def unicode_text(value: str) -> None:
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError as exc:
+        raise ContractError("strings must be valid UTF-8 Unicode") from exc
+
+
+def calendar_day(value: Any, name: str, *, optional: bool = False) -> None:
+    if optional and value is None:
+        return
+    if type(value) is not date:
+        raise ContractError(f"{name} must be a datetime.date calendar day, not a timestamp")
 
 
 def scalar(value: Any) -> Any:
     if value is None or type(value) not in (str, int, float, bool):
         raise ContractError("value must be a non-null JSON scalar")
+    if type(value) is str:
+        unicode_text(value)
     if isinstance(value, float) and not math.isfinite(value):
         raise ContractError("value must be finite")
     return value
@@ -46,6 +64,8 @@ def scalar(value: Any) -> Any:
 def fields(raw: Any, required: set[str], optional: set[str] | None = None) -> None:
     if not isinstance(raw, dict):
         raise ContractError("expected an object")
+    if any(type(k) is not str for k in raw):
+        raise ContractError("object keys must be strings")
     missing = required - raw.keys()
     extra = raw.keys() - required - (optional or set())
     if missing or extra:
@@ -56,7 +76,7 @@ def canonical(value: Any) -> str:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class Record:
     source_id: str
     fact: str
@@ -66,38 +86,59 @@ class Record:
     known_from: date
     known_to: date | None
 
+    def __post_init__(self) -> None:
+        ident(self.source_id)
+        ident(self.fact)
+        scalar(self.value)
+        calendar_day(self.effective_from, "effective_from")
+        calendar_day(self.effective_to, "effective_to", optional=True)
+        calendar_day(self.known_from, "known_from")
+        calendar_day(self.known_to, "known_to", optional=True)
+        if self.effective_to is not None and self.effective_to <= self.effective_from:
+            raise ContractError("effective_to must be after effective_from")
+        if self.known_to is not None and self.known_to <= self.known_from:
+            raise ContractError("known_to must be after known_from")
+
     @classmethod
     def from_dict(cls, raw: dict[str, Any]) -> "Record":
         fields(raw, {"source_id", "fact", "value", "effective_from", "known_from"}, {"effective_to", "known_to"})
-        row = cls(ident(raw["source_id"]), ident(raw["fact"]), scalar(raw["value"]),
-                  day(raw["effective_from"]), day(raw["effective_to"]) if raw.get("effective_to") is not None else None,
-                  day(raw["known_from"]), day(raw["known_to"]) if raw.get("known_to") is not None else None)
-        if row.effective_to is not None and row.effective_to <= row.effective_from:
-            raise ContractError("effective_to must be after effective_from")
-        if row.known_to is not None and row.known_to <= row.known_from:
-            raise ContractError("known_to must be after known_from")
-        return row
+        return cls(raw["source_id"], raw["fact"], raw["value"],
+                   day(raw["effective_from"]), day(raw["effective_to"]) if raw.get("effective_to") is not None else None,
+                   day(raw["known_from"]), day(raw["known_to"]) if raw.get("known_to") is not None else None)
 
     def as_dict(self) -> dict[str, Any]:
-        return {k: v.isoformat() if isinstance(v, date) else v for k, v in vars(self).items()}
+        return {
+            "source_id": self.source_id, "fact": self.fact, "value": self.value,
+            "effective_from": self.effective_from.isoformat(),
+            "effective_to": self.effective_to.isoformat() if self.effective_to is not None else None,
+            "known_from": self.known_from.isoformat(),
+            "known_to": self.known_to.isoformat() if self.known_to is not None else None,
+        }
 
     def eligible(self, q: "Query") -> bool:
+        if type(q) is not Query:
+            raise ContractError("expected a Query")
         return (self.fact == q.fact and self.effective_from <= q.effective_on
                 and (self.effective_to is None or q.effective_on < self.effective_to)
                 and self.known_from <= q.known_on
                 and (self.known_to is None or q.known_on < self.known_to))
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class Query:
     fact: str
     effective_on: date
     known_on: date
 
+    def __post_init__(self) -> None:
+        ident(self.fact)
+        calendar_day(self.effective_on, "effective_on")
+        calendar_day(self.known_on, "known_on")
+
     @classmethod
     def from_dict(cls, raw: dict[str, Any]) -> "Query":
         fields(raw, {"fact", "effective_on", "known_on"})
-        return cls(ident(raw["fact"]), day(raw["effective_on"]), day(raw["known_on"]))
+        return cls(raw["fact"], day(raw["effective_on"]), day(raw["known_on"]))
 
     @property
     def case_id(self) -> str:
@@ -108,7 +149,7 @@ class Query:
         return {"fact": self.fact, "effective_on": self.effective_on.isoformat(), "known_on": self.known_on.isoformat()}
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class Decision:
     status: str
     reason: str
@@ -119,13 +160,28 @@ class Decision:
         return {"status": self.status, "reason": self.reason, "source_ids": list(self.source_ids), "value": self.value}
 
 
+@dataclass(frozen=True, slots=True, init=False, eq=False)
 class Corpus:
+    """Immutable snapshot of validated records with a read-only citation index."""
+
+    records: tuple[Record, ...]
+    by_id: Mapping[str, Record]
+    sha256: str
+
     def __init__(self, records: Iterable[Record]):
-        self.records = tuple(sorted(records, key=lambda r: r.source_id))
-        self.by_id = {r.source_id: r for r in self.records}
-        if len(self.by_id) != len(self.records):
+        try:
+            rows = tuple(records)
+        except TypeError as exc:
+            raise ContractError("corpus requires an iterable of Record objects") from exc
+        if any(type(r) is not Record for r in rows):
+            raise ContractError("corpus requires Record objects")
+        ordered = tuple(sorted(rows, key=lambda r: r.source_id))
+        by_id = {r.source_id: r for r in ordered}
+        if len(by_id) != len(ordered):
             raise ContractError("duplicate source_id (use a distinct ID for each fact version)")
-        self.sha256 = hashlib.sha256(canonical([r.as_dict() for r in self.records]).encode()).hexdigest()
+        object.__setattr__(self, "records", ordered)
+        object.__setattr__(self, "by_id", MappingProxyType(by_id))
+        object.__setattr__(self, "sha256", hashlib.sha256(canonical([r.as_dict() for r in ordered]).encode()).hexdigest())
 
     @classmethod
     def from_json(cls, raw: Any) -> "Corpus":
@@ -134,6 +190,8 @@ class Corpus:
         return cls(Record.from_dict(r) for r in raw)
 
     def decide(self, q: Query) -> Decision:
+        if type(q) is not Query:
+            raise ContractError("expected a Query")
         rows = [r for r in self.records if r.eligible(q)]
         if not rows:
             return Decision("abstain", "NO_ELIGIBLE_SOURCE", ())
