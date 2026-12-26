@@ -134,6 +134,12 @@ scope is deliberately fixed for this archival example. Source hashes
 and an optional verifier are included. Run the [full archival replay](examples/pep719/README.md#replay-the-failure-across-the-full-fixture)
 to see 24 correct-value but wrong-evidence cases across all 132 queries.
 
+### Test SQL-backed retrieval
+
+The [SQLite tutorial](examples/SQLITE.md) runs actual parameterized queries
+on both frozen fixtures and catches the same cutoff regression without a model
+or database server. Use a current development checkout for this newer example.
+
 ### Prevent silently skipped tests in CI
 
 For a full boundary regression, capture one response per generated query

@@ -2,6 +2,8 @@
 
 ## Unreleased (0.2.0.dev0)
 
+- Local SQLite retrieval tutorial with actual SQL replay and scalar-preservation tests.
+
 - Paired complete-suite comparison gate for newly failing value/evidence checks.
 
 - Optional LangChain Runnable integration tutorial and real SDK CI smoke test.
