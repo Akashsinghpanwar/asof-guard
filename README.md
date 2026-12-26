@@ -14,6 +14,9 @@ Evidence:    FAIL — future knowledge / not yet effective
 
 This is an early prototype. The example is entirely synthetic; it is not a model benchmark.
 
+
+[Step-by-step article: Your RAG got the date right. Why did the citation still fail?](examples/pep719/tutorial.md)
+
 ## Interactive playground
 
 [Open the offline HTML demo file](docs/index.html) locally after downloading
