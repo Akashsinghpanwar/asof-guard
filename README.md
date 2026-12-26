@@ -54,8 +54,9 @@ The interactive playground, archive fixture, async capture, LangChain and
 SQLite examples, paired comparison, and CSV import landed afterward on main.
 
 **Current examples and integrations:** clone a specific, CI-green
-development revision containing all of the examples and CLI features below.
-You can run them from the repository without installing the core package.
+development revision containing the playground, CSV import, paired comparison
+and integrations below. Any newer command is marked separately. You can run
+the examples from the repository without installing the core package.
 
 ```sh
 git clone https://github.com/Akashsinghpanwar/asof-guard.git
@@ -186,6 +187,39 @@ reason codes and corpus digest, not raw answers, fact names or source IDs.
 Keep the JSON report privately if you need full expected-value diagnostics.
 The Python equivalent is `junit_xml(grade_suite(corpus, observations,
 require_complete=True))`.
+
+### Read a concise CI job summary
+
+A newer development build (after the pinned checkout above) supports
+`--format markdown` for aggregate diagnostics. For example, in a validated
+current development checkout, capture your observations and run:
+
+```sh
+python -m asof_guard suite corpus.json observations.json --require-complete --format markdown
+```
+
+The report distinguishes a full pass from an observations-only pass, and
+shows incorrect evidence even when values were correct. Missing and unexpected
+cases still fail complete mode. The CLI keeps its existing 0/1/2 exit codes.
+Use `markdown_summary(grade_suite(...))` in Python. A GitHub Actions step
+can preserve the exit code while adding the summary:
+
+```yaml
+- name: Evidence regression summary
+  shell: bash
+  run: |
+    summary=$(mktemp)
+    rc=0
+    python -m asof_guard suite corpus.json observations.json --require-complete --format markdown > "$summary" || rc=$?
+    if [ -s "$summary" ]; then cat "$summary" >> "$GITHUB_STEP_SUMMARY"; fi
+    rm -f "$summary"
+    exit "$rc"
+```
+
+The summary uses aggregate counts, fixed issue codes and the corpus digest,
+not raw values, fact names, dates or source IDs. Review even aggregates and
+digests before publishing. This snippet is independent of the composite
+action below, which continues to emit JUnit XML.
 
 ### Add a CI gate with the GitHub composite action
 
@@ -365,7 +399,7 @@ A passing fixture is not a guarantee that the rest of an agent is correct.
 
 - Import/export adapters for common frameworks and evidence shapes.
 - Realistic licensed versioned example corpora and independently reviewed cases.
-- Markdown summaries for regression and coverage reports.
+- More integrations based on reproducible developer use cases.
 
 Contributions and real-world problem reports are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). No employer data
 or unreleased research is included. AI assistance was used in development;

@@ -7,7 +7,7 @@ from .core import Corpus, ContractError, Query, grade
 from .csv_import import import_csv
 from .suite import grade_suite
 from .compare import compare_suites
-from .report import junit_xml
+from .report import junit_xml, markdown_summary
 
 
 def load(path):
@@ -42,8 +42,8 @@ def main(argv=None):
     suite.add_argument("observations")
     suite.add_argument("--require-complete", action="store_true", help="fail if generated boundary cases are missing or unexpected")
     suite.add_argument("--limit", type=int, default=10000, help="maximum generated cases in complete mode")
-    suite.add_argument("--format", choices=("json", "junit"), default="json",
-                       help="JSON diagnostics (default) or JUnit XML for CI")
+    suite.add_argument("--format", choices=("json", "junit", "markdown"), default="json",
+                       help="JSON diagnostics, JUnit XML, or Markdown summary")
     compare = subs.add_parser("compare", help="compare two complete captured suites for new regressions")
     compare.add_argument("corpus")
     compare.add_argument("baseline")
@@ -73,6 +73,8 @@ def main(argv=None):
                              limit=args.limit)
         if args.format == "junit":
             print(junit_xml(report))
+        elif args.format == "markdown":
+            print(markdown_summary(report), end="")
         else:
             emit(report)
         complete = report.get("coverage", {}).get("complete", True)
