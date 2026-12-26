@@ -50,23 +50,22 @@ asof-guard --help
 This installs the initial alpha core. No PyPI distribution is claimed yet.
 Newer development builds identify themselves as `0.2.0.dev0`; this is not
 a release tag or a published package.
-The interactive playground, archive fixture, async capture and LangChain
-example landed afterward on main.
+The interactive playground, archive fixture, async capture, LangChain and
+SQLite examples, paired comparison, and CSV import landed afterward on main.
 
 **Current examples and integrations:** clone a specific, CI-green
-demo-capable revision, which includes the tutorial, playground and
-archival/async examples. You can run them from the repository without installing
-the core package.
+development revision containing all of the examples and CLI features below.
+You can run them from the repository without installing the core package.
 
 ```sh
 git clone https://github.com/Akashsinghpanwar/asof-guard.git
 cd asof-guard
-git checkout --detach cf15b8573810cdf81645a13871c2bf9fe7dd53c7
+git checkout --detach 600fc049f42741e5a5c4ab58dc9659a63a172c23
 # Optional: install this checkout's CLI and Python package
 python -m pip install -e .
 ```
 
-The [CI run for that revision](https://github.com/Akashsinghpanwar/asof-guard/actions/runs/51990092852)
+The [CI run for that revision](https://github.com/Akashsinghpanwar/asof-guard/actions/runs/52014649512)
 passed all nine jobs. Use a fresh virtual environment if switching between
 the alpha package and the development checkout.
 
@@ -97,7 +96,7 @@ Use a pinned corpus snapshot, not the live latest revision, for repeatability.
 ### Import an existing evidence spreadsheet
 
 For a trusted version manifest exported as CSV, use the [strict CSV importer](examples/CSV_IMPORT.md)
-in a current development checkout. Explicit JSON scalar cells and ISO dates
+in the pinned development checkout above. Explicit JSON scalar cells and ISO dates
 keep the same normalized corpus digest without guessing values or dates.
 
 ### Reproduce a real class of retrieval bug without an API key
@@ -144,14 +143,14 @@ to see 24 correct-value but wrong-evidence cases across all 132 queries.
 
 The [SQLite tutorial](examples/SQLITE.md) runs actual parameterized queries
 on both frozen fixtures and catches the same cutoff regression without a model
-or database server. Use a current development checkout for this newer example.
+or database server. Use the pinned development checkout above.
 
 ### Test document version activation and rollback
 
 The [activation replay](examples/activation/README.md) models a successful
 update, failed index, and rollback to an earlier revision. It demonstrates why
 a correct value need not prove the historical activation ID is correct. Use
-a current development checkout.
+the pinned development checkout above.
 
 ### Prevent silently skipped tests in CI
 
@@ -302,9 +301,8 @@ No model calls, API keys, or required LangChain dependency in AsOf Guard.
 
 ## Compare candidate and baseline without hiding regressions
 
-The development branch now supports paired regression checks. Use current
-main (rather than the earlier pinned demo checkout) for this command; pin
-the commit you validate for your own CI.
+The pinned development checkout above supports paired regression checks.
+Use the exact commit you validate for your own CI.
 
 ```sh
 python -m examples.retrieval_demo --mode effective-only > baseline.json
