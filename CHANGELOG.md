@@ -1,0 +1,17 @@
+# Changelog
+
+## 0.1.0 (initial alpha)
+
+- Deterministic two-clock evidence validation with explicit calendar-day
+  effective and knowledge intervals, fail-closed ambiguous/missing evidence,
+  strict scalar and source-ID checks, and immutable corpus snapshots.
+- Boundary fixture generation, stable case IDs and corpus SHA-256 digest.
+- Suite grading with exact coverage enforcement and JUnit-style XML output.
+- Synchronous callback capture adapter for existing RAG/agent applications.
+- Reproducible offline synthetic retrieval example (36 boundary queries).
+- Dependency-free runtime, MIT license, Python 3.10–3.13 CI.
+
+Known limitations: structured scalar facts and exact citation IDs only;
+no semantic entailment, source-authenticity verification, LLM inference,
+or reconstruction of missing version history. Synthetic examples are not
+a benchmark of model accuracy in production.

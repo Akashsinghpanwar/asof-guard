@@ -14,6 +14,19 @@ Evidence:    FAIL — future knowledge / not yet effective
 
 This is an early prototype. The example is entirely synthetic; it is not a model benchmark.
 
+## Install
+
+Python 3.10 or newer. Install directly from the public GitHub repository:
+
+```sh
+python -m pip install 'git+https://github.com/Akashsinghpanwar/asof-guard.git'
+asof-guard --help
+```
+
+This installs the current main branch; pin a specific commit hash for
+repeatability. No PyPI distribution is claimed yet. For development and
+the included demo files, clone the repository and use `python -m pip install -e .`.
+
 ## Try it in 30 seconds
 
 Clone the repository and run from its root with Python 3.10+:
@@ -190,7 +203,7 @@ A passing fixture is not a guarantee that the rest of an agent is correct.
 - Realistic licensed versioned example corpora and independently reviewed cases.
 - Markdown summaries for regression and coverage reports.
 
-Contributions and real-world problem reports are welcome. No employer data
+Contributions and real-world problem reports are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). No employer data
 or unreleased research is included. AI assistance was used in development;
 the maintainer is responsible for reviewing and validating changes.
 
