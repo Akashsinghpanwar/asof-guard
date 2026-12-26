@@ -1,0 +1,45 @@
+name: Use case or integration feedback
+description: Tell us where historical citation tests would help, or what blocked a first run.
+title: "[Feedback]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Feedback is useful even if you only tried the demo once. Please describe
+        your workflow in general terms; do not include personal data, proprietary
+        prompts, private source documents, or credentials.
+  - type: dropdown
+    id: tried
+    attributes:
+      label: Have you tried AsOf Guard?
+      options:
+        - Not yet; evaluating fit
+        - Offline playground
+        - Synthetic quickstart
+        - PEP archive replay
+        - My own corpus or integration
+        - Installation or setup failed
+    validations:
+      required: true
+  - type: textarea
+    id: workflow
+    attributes:
+      label: Workflow or problem
+      description: What versioned data or historical question do you need to test?
+      placeholder: "For example: compare policy editions during a RAG release."
+    validations:
+      required: true
+  - type: textarea
+    id: blocker
+    attributes:
+      label: What's missing or difficult?
+      description: Include the framework or storage type if relevant, and what a successful integration would look like.
+    validations:
+      required: false
+  - type: input
+    id: link
+    attributes:
+      label: Public reproduction or source (optional)
+      description: Link to a synthetic or openly licensed example only.
+    validations:
+      required: false

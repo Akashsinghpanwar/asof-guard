@@ -19,7 +19,8 @@ passed all 132. This is a deterministic replay, not model-accuracy data.
 
 [Read the developer tutorial](examples/pep719/tutorial.md) ·
 [Try the offline playground](#interactive-playground) ·
-[Initial alpha release](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.1.0)
+[Initial alpha release](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.1.0) ·
+[Share a use case or issue](https://github.com/Akashsinghpanwar/asof-guard/issues/new/choose)
 
 ## Interactive playground
 

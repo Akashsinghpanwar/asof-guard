@@ -1,0 +1,59 @@
+name: Reproducible regression
+description: Report incorrect value grading, wrong-version evidence, a CLI failure, or a capture bug.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please use a small synthetic or redistributable example. This issue is public:
+        never paste credentials, personal data, employer material, production traces,
+        or source documents you are not allowed to redistribute.
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: Include Python version and the AsOf Guard package version or commit SHA.
+      placeholder: "Python 3.12, commit abc1234"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part is affected?
+      options:
+        - Evidence or value grading
+        - Case generation or coverage
+        - Capture or asynchronous capture
+        - Paired suite comparison
+        - CLI, installation, or CI action
+        - Documentation or playground
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal reproduction
+      description: Include the exact command or Python snippet, and synthetic corpus/query/observations if relevant.
+      placeholder: |
+        Command:
+        Expected:
+        Actual:
+        Minimal synthetic input:
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Redacted diagnostics (optional)
+      description: Include exit code and relevant issue codes or error text. Redact anything private.
+      render: text
+    validations:
+      required: false
+  - type: checkboxes
+    id: safe-to-share
+    attributes:
+      label: Public-data check
+      options:
+        - label: My reproduction is synthetic, public with redistribution rights, or otherwise safe to share publicly.
+          required: true

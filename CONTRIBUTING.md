@@ -5,7 +5,7 @@ the cited version was unavailable at the requested point in time.
 
 ## Report a regression
 
-Open a GitHub issue with:
+Use the [reproducible regression form](https://github.com/Akashsinghpanwar/asof-guard/issues/new/choose) with:
 
 1. Python and AsOf Guard version (or commit SHA).
 2. A minimal **synthetic or openly licensed** corpus with effective and
@@ -15,6 +15,31 @@ Open a GitHub issue with:
 
 Do not include employer material, credentials, personal records, production
 traces or data you cannot redistribute. A synthetic reproduction is preferred.
+
+## Give feedback without writing code
+
+Use the same issue chooser to share an integration need, or report what
+prevented you from running the example. Be specific about the historical
+question, versioned data, storage/framework and desired output. You do not
+need to share private documents or user records.
+
+## Small contributions to start with
+
+- **A new source fixture:** choose a small public-domain or openly licensed
+  versioned document. Preserve immutable source URLs, hashes, license,
+  recorded-time semantics and a same-value/wrong-version boundary case.
+  Document any deliberately narrowed scope and add reproducible offline tests.
+- **An integration example:** connect an existing read-only retrieval
+  framework to `capture_suite` or `capture_suite_async`. Capture actual
+  emitted citations, show failing and passing suites with complete coverage,
+  and test against the pinned optional SDK with no model credentials.
+- **A reproducibility improvement:** run the pinned quickstart from a clean
+  environment and report confusing steps or platform-specific errors with
+  exact version/commit and command. Documentation fixes are welcome.
+
+Discuss the scope in an issue first for larger changes. A contribution
+should solve a concrete developer need rather than add new dependencies
+or features solely to grow the feature list.
 
 ## Local development
 
