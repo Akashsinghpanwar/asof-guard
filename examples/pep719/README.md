@@ -63,3 +63,52 @@ manifest independent of the model.
 
 Optional source verification (requests only pinned public PEP files, no
 model or credentials): `python -m examples.pep719.verify_sources`.
+
+## Replay the failure across the full fixture
+
+The [replay script](replay.py) uses the same pinned archival snapshots as
+candidate retrieval data. It passes only query fields to the retriever and
+the resulting structured answer to AsOf Guard. It never passes the
+fixture's expected answer to retrieval.
+
+```sh
+python -m examples.pep719.replay --mode latest > pep-latest.json
+python -m asof_guard suite examples/pep719/corpus.json pep-latest.json --require-complete
+# exit 1
+
+python -m examples.pep719.replay --mode as-of > pep-asof.json
+python -m asof_guard suite examples/pep719/corpus.json pep-asof.json --require-complete
+# exit 0
+```
+
+| Archive retrieval policy | Value checks passed | Evidence checks passed | Full checks passed |
+|---|---:|---:|---:|
+| Latest revision, ignoring knowledge cutoff | 96/132 | 72/132 | 72/132 |
+| Latest eligible revision within archive scope | 132/132 | 132/132 | 132/132 |
+
+24 cases pass the value check but fail the evidence check under the latest
+revision policy. The counts include abstention cases, not just answered
+queries. The strict candidate also abstains outside the documented knowledge
+window. All 132 generated cases were captured by both candidates; the failures
+are not missing-case artifacts. This is a deterministic archive lookup
+experiment, not an LLM or general RAG benchmark. The fixed effective scope
+and recorded-commit-day caveats above still apply.
+
+### Put the regression into GitHub Actions
+
+For a repository containing this example, after checkout and Python setup:
+
+```yaml
+- run: python -m examples.pep719.replay --mode as-of > pep-asof.json
+- uses: Akashsinghpanwar/asof-guard@291c1281543d372da00f3e67bb80bdb73155ee06
+  with:
+    corpus: examples/pep719/corpus.json
+    observations: pep-asof.json
+    report: pep-report.xml
+```
+
+The action is pinned to the verified composite-action commit; the
+initial v0.1.0 tag predates this integration. Switch the capture command to
+`--mode latest` to reproduce a failing CI gate. For your own pipeline,
+substitute actual versioned facts and emitted source IDs in the capture
+step, not expected answers copied from the corpus.

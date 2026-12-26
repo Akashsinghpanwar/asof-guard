@@ -68,3 +68,17 @@ jobs:
           assert bad.get("tests")=="36" and bad.get("failures")=="21"
           assert any("FUTURE_KNOWLEDGE" in f.get("message","") for f in bad.findall(".//failure"))
           PY
+  pinned-action-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m examples.pep719.replay --mode as-of > pep-asof.json
+      - uses: Akashsinghpanwar/asof-guard@291c1281543d372da00f3e67bb80bdb73155ee06
+        with:
+          corpus: examples/pep719/corpus.json
+          observations: pep-asof.json
+          report: pep-report.xml
+      - run: python -c 'from xml.etree import ElementTree as ET; r=ET.parse("pep-report.xml").getroot(); assert r.get("tests")=="132" and r.get("failures")=="0"'

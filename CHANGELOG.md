@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Complete archival replay comparison and pinned composite-action example.
+
 - GitHub composite action for complete-coverage JUnit regression checks.
 
 - Real archived public-domain PEP 719 source snapshots and a provenance verifier.

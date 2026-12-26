@@ -88,7 +88,8 @@ beta date cited from a future revision, a changed planned final date, and
 an expected-to-actual status update. The knowledge clock is the recorded
 UTC Git commit day, not verified first-publication time; the effective
 scope is deliberately fixed for this archival example. Source hashes
-and an optional verifier are included.
+and an optional verifier are included. Run the [full archival replay](examples/pep719/README.md#replay-the-failure-across-the-full-fixture)
+to see 24 correct-value but wrong-evidence cases across all 132 queries.
 
 ### Prevent silently skipped tests in CI
 
@@ -138,7 +139,7 @@ It performs no model calls and doesn't install runtime dependencies.
   with:
     python-version: '3.12'
 # Your application's test step generates observations.json here.
-- uses: Akashsinghpanwar/asof-guard@main
+- uses: Akashsinghpanwar/asof-guard@291c1281543d372da00f3e67bb80bdb73155ee06
   with:
     corpus: corpus.json
     observations: observations.json
@@ -146,9 +147,8 @@ It performs no model calls and doesn't install runtime dependencies.
     limit: '10000'
 ```
 
-This action is currently on the development branch, not the tagged v0.1.0
-alpha; pin a verified full commit SHA before using it in a reproducible
-workflow. It always enforces complete boundary coverage and fails the job
+This action is pinned to a [verified CI-green commit](https://github.com/Akashsinghpanwar/asof-guard/actions/runs/51971878060),
+not the initial v0.1.0 tag. It always enforces complete boundary coverage and fails the job
 on wrong or absent evidence. A valid but failing suite writes the JUnit
 report and exits 1. Invalid input exits 2 without a report. Paths must be
 files within the checked-out workspace; choose a fresh report path in an
