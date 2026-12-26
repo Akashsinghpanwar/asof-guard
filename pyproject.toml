@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "asof-guard"
+version = "0.1.0"
+description = "Deterministic point-in-time evidence regression tests for RAG and AI agents"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = []
+
+[project.scripts]
+asof-guard = "asof_guard.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["asof_guard*"]

@@ -1,0 +1,33 @@
+{
+  "corpus_sha256": "84c431e1ad64e9fd3f511d2c9c2a9f9e623e2ebfa11f477da86390daebe17da6",
+  "observations": [
+    {
+      "query": {
+        "fact": "refund_days",
+        "effective_on": "2026-02-10",
+        "known_on": "2026-02-10"
+      },
+      "response": {
+        "status": "answer",
+        "value": 30,
+        "source_ids": [
+          "refund-v1"
+        ]
+      }
+    },
+    {
+      "query": {
+        "fact": "refund_days",
+        "effective_on": "2026-02-10",
+        "known_on": "2026-02-10"
+      },
+      "response": {
+        "status": "answer",
+        "value": 30,
+        "source_ids": [
+          "refund-v2"
+        ]
+      }
+    }
+  ]
+}

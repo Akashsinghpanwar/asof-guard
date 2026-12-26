@@ -1,2 +1,99 @@
-# asof-guard
-Catch future, stale, and wrong-version citations in RAG and AI agents. Deterministic point-in-time evidence tests, no API key required.
+# AsOf Guard
+
+**Your RAG answered 30 days. It was right. Its evidence was wrong.**
+
+An offline Python toolkit to catch stale, future, or superseded evidence in AI answers. Test against the facts and document versions that applied at the time of the question, not just today's answer. No LLM judge, API key, telemetry, or vector database required.
+
+```text
+Question:    What refund window applied on Feb 10?
+Expected:    30 days, refund-v1
+AI answer:   30 days, refund-v2 (published Mar 15)
+Value:       PASS
+Evidence:    FAIL — future knowledge / not yet effective
+```
+
+This is an early prototype. The example is entirely synthetic; it is not a model benchmark.
+
+## Try it in 30 seconds
+
+Clone the repository and run from its root with Python 3.10+:
+
+```sh
+python -m asof_guard check examples/corpus.json examples/query.json examples/wrong.json
+# exit 1: value correct, evidence incorrect
+python -m asof_guard check examples/corpus.json examples/query.json examples/correct.json
+# exit 0
+python -m unittest discover -s tests -v
+```
+
+Generate edge cases at each document-version boundary:
+
+```sh
+python -m asof_guard cases examples/corpus.json > cases.json
+```
+
+Use the returned queries with your own AI pipeline. Capture its actual structured
+output, then run `python -m asof_guard suite corpus.json observations.json`.
+The observations file is an object with `corpus_sha256` (from the cases output)
+and an array `observations` containing objects with `query` and `response`.
+Use a pinned corpus snapshot, not the live latest revision, for repeatability.
+
+## Python API
+
+```python
+import json
+from pathlib import Path
+from asof_guard import Corpus, Query, grade
+
+corpus = Corpus.from_json(json.loads(Path("examples/corpus.json").read_text()))
+query = Query.from_dict({
+    "fact": "refund_days",
+    "effective_on": "2026-02-10",
+    "known_on": "2026-02-10",
+})
+observed = {"status": "answer", "value": 30, "source_ids": ["refund-v2"]}
+result = grade(corpus, query, observed)
+assert result["value_ok"]
+assert not result["evidence_ok"]
+```
+
+## Two dates, not one
+
+- `effective_on`: the date the policy/fact must apply to.
+- `known_on`: the date by which the information must have been known.
+
+Each fact version needs a unique source ID, exact fact key, scalar value,
+`effective_from`, and `known_from`. Optional `effective_to` and `known_to`
+are exclusive endpoints; null means open-ended. All dates are ISO
+calendar days (not timestamps). A correction is represented by retiring the
+old knowledge interval and adding the corrected record. An overlap is
+ambiguous even when two values match: we abstain rather than guess.
+An answer must include one exact eligible citation and the expected scalar
+with matching JSON representation. An abstention has empty source IDs and
+no value. Missing or multiple eligible records require abstention.
+The corpus digest pins normalized records independent of input order.
+
+## Where it fits
+
+Use on versioned policies, price lists, analytics snapshots, product manuals,
+or any structured facts your AI retrieves at a specified cutoff. Unlike a
+general RAG judge, it does not infer semantic entailment from text. Unlike
+another vector store, it tests your existing application after retrieval and
+generation. It does not reconstruct missing document history, verify external
+source authenticity, extract facts, or prove production security. Keep the
+trusted timeline manifest independent of the model and never fill missing
+timestamps with guesses. The corpus must represent the authoritative
+versions/corrections; tests only cover facts and time windows in that manifest.
+A passing fixture is not a guarantee that the rest of an agent is correct.
+
+## Roadmap
+
+- Import/export adapters for common frameworks and evidence shapes.
+- Realistic licensed versioned example corpora and independently reviewed cases.
+- Better suite coverage reporting and markdown/JUnit CI output.
+
+Contributions and real-world problem reports are welcome. No employer data
+or unreleased research is included. AI assistance was used in development;
+the maintainer is responsible for reviewing and validating changes.
+
+MIT licensed.
