@@ -12,37 +12,64 @@ Value:       PASS
 Evidence:    FAIL — future knowledge / not yet effective
 ```
 
-This is an early prototype. The example is entirely synthetic; it is not a model benchmark.
+This is an early alpha. The refund example is synthetic. In a second,
+real archived Python release-schedule replay, 24 of 132 baseline queries
+returned a correct value with the wrong evidence; the date-aware lookup
+passed all 132. This is a deterministic replay, not model-accuracy data.
 
-
-[Step-by-step article: Your RAG got the date right. Why did the citation still fail?](examples/pep719/tutorial.md)
+[Read the developer tutorial](examples/pep719/tutorial.md) ·
+[Try the offline playground](#interactive-playground) ·
+[Initial alpha release](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.1.0)
 
 ## Interactive playground
 
-[Open the offline HTML demo file](docs/index.html) locally after downloading
-or cloning the repository. Select a synthetic or real archived corpus and
-inspect actual captured results side by side, including correct-value/wrong-citation
-cases. The HTML is generated from Python suite outputs, not a separate
-JavaScript evaluator. It works offline, has no analytics, and needs no model.
-The displayed case selections are representative; summary counts include
-the entire fixture. Regenerate with `python -m examples.build_playground`.
+**No installation:** open the [pinned standalone HTML file on GitHub](https://github.com/Akashsinghpanwar/asof-guard/blob/cf15b8573810cdf81645a13871c2bf9fe7dd53c7/docs/index.html),
+use GitHub's download/raw-file control to save `index.html`, then open it
+locally in your browser. GitHub's source viewer does not execute the demo.
+
+Choose a synthetic or real archived corpus and inspect actual captured
+results side by side. The HTML is generated from Python suite outputs,
+not a separate JavaScript evaluator. It works offline, has no analytics,
+and needs no model. The displayed cases are representative; summary counts
+cover the entire fixture.
+
+The initial v0.1.0 release predates the playground and newer integrations.
+Use the demo-capable checkout below, not the initial release archive, to
+regenerate the page with `python -m examples.build_playground`.
 
 ## Install
 
-Python 3.10 or newer. Install directly from the public GitHub repository:
+**Initial alpha (v0.1.0):** Python 3.10 or newer. Install the exact published tag:
 
 ```sh
-python -m pip install 'git+https://github.com/Akashsinghpanwar/asof-guard.git'
+python -m pip install 'git+https://github.com/Akashsinghpanwar/asof-guard.git@v0.1.0'
 asof-guard --help
 ```
 
-This installs the current main branch; pin a specific commit hash for
-repeatability. No PyPI distribution is claimed yet. For development and
-the included demo files, clone the repository and use `python -m pip install -e .`.
+This installs the initial alpha core. No PyPI distribution is claimed yet.
+The interactive playground, archive fixture, async capture and LangChain
+example landed afterward on main.
+
+**Current examples and integrations:** clone a specific, CI-green
+demo-capable revision, which includes the tutorial and all the examples
+described below. You can run them from the repository without installing
+the core package.
+
+```sh
+git clone https://github.com/Akashsinghpanwar/asof-guard.git
+cd asof-guard
+git checkout --detach cf15b8573810cdf81645a13871c2bf9fe7dd53c7
+# Optional: install this checkout's CLI and Python package
+python -m pip install -e .
+```
+
+The [CI run for that revision](https://github.com/Akashsinghpanwar/asof-guard/actions/runs/51990092852)
+passed all nine jobs. Use a fresh virtual environment if switching between
+the alpha package and the development checkout.
 
 ## Try it in 30 seconds
 
-Clone the repository and run from its root with Python 3.10+:
+From the demo-capable checkout above, run:
 
 ```sh
 python -m asof_guard check examples/corpus.json examples/query.json examples/wrong.json
