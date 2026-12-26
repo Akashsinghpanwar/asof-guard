@@ -1,0 +1,58 @@
+# Maintainer release checklist
+
+The initial public GitHub release is `v0.1.0`. It is immutable; do not move
+its tag, replace its archive, or treat the newer development checkout as
+that release. Main currently uses the development identifier `0.2.0.dev0`
+to distinguish later builds. No new release or PyPI upload has been made.
+
+## 1. Verify a clean candidate
+
+- Start from a clean checkout at a reviewed commit and confirm the full
+  Python matrix, package, action, playground and optional SDK CI are green.
+- Fix release notes and choose the intended release version only when the
+  maintainer has approved the exact release. Keep `pyproject.toml` and
+  `asof_guard.__version__` consistent. Never reuse an uploaded version.
+- Build and inspect the wheel and source distribution in a fresh environment.
+  The default runtime remains dependency-free. Examples use separately
+  installed optional SDKs, not mandatory runtime packages.
+
+```sh
+python -m venv .release-venv
+# Activate the environment, then from the repository root:
+python -m pip install build twine
+python -m unittest discover -s tests -v
+python -m build
+python -m twine check --strict dist/*
+```
+
+Use an empty `dist/` for a release build (do not mix earlier artifacts).
+Install the wheel in a second clean environment; from outside the checkout,
+verify `asof-guard --help` and the synthetic correct/wrong responses, plus
+complete PEP 719 replay and paired comparison CLI. The wrong and reverse
+comparison must exit 1. Confirm package version and distribution metadata
+agree. Verify the source archive contains all pinned fixture, tutorial,
+playground generation, and test sources. Record SHA-256 hashes and the
+exact tested commit for the approved artifacts.
+
+## 2. Publish only with maintainer approval
+
+For GitHub, create a new tag and release for the exact validated commit only
+after review. The notes should distinguish real archival fixture results
+from model performance; include limitations and pinned quickstart.
+
+For potential future PyPI distribution, use
+[Trusted Publishing](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/)
+instead of long-lived upload credentials. A PyPI maintainer account and a
+pending trusted publisher for the exact repository owner/name, approved
+workflow filename and (recommended) protected release environment are required.
+The publish job should have narrowly scoped OIDC permissions and publish
+only the artifacts built and tested in the same release run. Follow
+[PyPI's official publishing guide](https://docs.pypi.org/trusted-publishers/using-a-publisher/).
+Do not put secrets in this repository or request tokens in an issue.
+A public package lookup returning 404 is not a reservation of a project name.
+
+This repository has no automatic upload workflow. Do not trigger or
+configure external distribution until the maintainer approves the exact
+destination, package name/version and artifact set. After a successful
+publication, verify package metadata and a clean installation from the
+public registry before adding a registry installation command to the README.

@@ -7,4 +7,4 @@ from .report import junit_xml
 from .capture import CaptureError, capture_suite, capture_suite_async
 
 __all__ = ["Corpus", "ContractError", "Decision", "Query", "Record", "grade", "grade_suite", "compare_suites", "junit_xml", "CaptureError", "capture_suite", "capture_suite_async"]
-__version__ = "0.1.0"
+__version__ = "0.2.0.dev0"

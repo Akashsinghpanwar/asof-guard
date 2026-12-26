@@ -47,6 +47,8 @@ asof-guard --help
 ```
 
 This installs the initial alpha core. No PyPI distribution is claimed yet.
+Newer development builds identify themselves as `0.2.0.dev0`; this is not
+a release tag or a published package.
 The interactive playground, archive fixture, async capture and LangChain
 example landed afterward on main.
 

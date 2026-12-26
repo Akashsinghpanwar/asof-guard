@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## Unreleased (0.2.0.dev0)
 
 - Paired complete-suite comparison gate for newly failing value/evidence checks.
 
