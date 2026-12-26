@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Optional LangChain Runnable integration tutorial and real SDK CI smoke test.
+
 - Bounded async capture adapter with deterministic order and failure cancellation.
 
 - Offline interactive evidence playground generated from actual evaluator results.

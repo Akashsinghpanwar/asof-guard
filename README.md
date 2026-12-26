@@ -241,6 +241,13 @@ Cancellation is cooperative: it cannot undo external requests already sent.
 Set timeouts, rate limits and spending safeguards in your own callback; use
 test-only read paths, not live action-taking agents.
 
+### LangChain: test the output of a real Runnable
+
+[Runnable integration tutorial](examples/LANGCHAIN.md): install the optional
+`langchain-core` package and run a two-stage async chain over local synthetic
+Documents. The baseline passes 15/36 cases; the date-aware chain passes 36/36.
+No model calls, API keys, or required LangChain dependency in AsOf Guard.
+
 ## Two dates, not one
 
 - `effective_on`: the date the policy/fact must apply to.

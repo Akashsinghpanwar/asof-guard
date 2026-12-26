@@ -94,3 +94,19 @@ jobs:
           node-version: '22'
       - run: python -m examples.build_playground --check
       - run: node tests/playground_ui.cjs
+  langchain-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'langchain-core==1.9.6' .
+      - run: python -m unittest discover -s tests -p test_langchain_demo.py -v
+      - run: |
+          python -m examples.langchain_demo --mode effective-only > lc-bad.json
+          python -m examples.langchain_demo --mode as-of > lc-good.json
+          python -m asof_guard suite examples/corpus.json lc-good.json --require-complete
+          rc=0
+          python -m asof_guard suite examples/corpus.json lc-bad.json --require-complete || rc=$?
+          test "$rc" -eq 1
