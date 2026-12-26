@@ -14,6 +14,16 @@ Evidence:    FAIL — future knowledge / not yet effective
 
 This is an early prototype. The example is entirely synthetic; it is not a model benchmark.
 
+## Interactive playground
+
+[Open the offline HTML demo file](docs/index.html) locally after downloading
+or cloning the repository. Select a synthetic or real archived corpus and
+inspect actual captured results side by side, including correct-value/wrong-citation
+cases. The HTML is generated from Python suite outputs, not a separate
+JavaScript evaluator. It works offline, has no analytics, and needs no model.
+The displayed case selections are representative; summary counts include
+the entire fixture. Regenerate with `python -m examples.build_playground`.
+
 ## Install
 
 Python 3.10 or newer. Install directly from the public GitHub repository:

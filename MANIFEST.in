@@ -1,3 +1,4 @@
 include LICENSE README.md CHANGELOG.md CONTRIBUTING.md action.yml .github/asof_action.py
-recursive-include examples *.json *.py *.md
+recursive-include examples *.json *.py *.md *.html
+include docs/index.html tests/playground_ui.cjs
 recursive-include tests *.py

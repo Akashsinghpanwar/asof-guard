@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Offline interactive evidence playground generated from actual evaluator results.
+
 - Complete archival replay comparison and pinned composite-action example.
 
 - GitHub composite action for complete-coverage JUnit regression checks.

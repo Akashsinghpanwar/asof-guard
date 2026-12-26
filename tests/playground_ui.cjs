@@ -1,0 +1,34 @@
+// Unit smoke of the browser script's display/selection logic; no DOM library.
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const html = fs.readFileSync("docs/index.html", "utf8");
+const payload = html.match(/<script type="application\/json" id="fixture-data">([\s\S]*?)<\/script>/)[1];
+const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const nodes = new Map();
+class Element {
+  constructor() { this.value = ""; this.textContent = ""; this.events = {}; }
+  replaceChildren(...children) { this.children = children; this.value = children[0]?.value ?? ""; }
+  addEventListener(event, cb) { this.events[event] = cb; }
+}
+const doc = {getElementById(id) {
+  assert(html.includes('id="'+id+'"'),"missing element "+id);
+  if(!nodes.has(id)) nodes.set(id,new Element());
+  return nodes.get(id);
+}, createElement(){return new Element();}};
+const $ = id => doc.getElementById(id);
+$("fixture-data").textContent=payload;
+vm.runInNewContext(script,{document:doc});
+assert.equal($("metric-value").textContent,"27/36");
+assert.equal($("metric-hidden").textContent,"12");
+assert.equal($("baseline-value-check").textContent,"Value: PASS");
+assert.equal($("baseline-evidence-check").textContent,"Evidence: FAIL");
+assert.equal($("fixed-evidence-check").textContent,"Evidence: PASS");
+$("dataset").value="1"; $("dataset").events.change();
+assert.equal($("metric-hidden").textContent,"24");
+assert.equal($("metric-fixed").textContent,"132/132");
+assert.equal($("scenario").children.length,4);
+$("scenario").value="2"; $("scenario").events.change();
+assert.equal($("expected-value").textContent,"Abstain");
+assert.equal($("fixed-value").textContent,"Abstain");
+console.log("Playground selector and result display logic passed.");
