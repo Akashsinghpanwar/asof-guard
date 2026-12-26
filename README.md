@@ -94,6 +94,12 @@ The observations file is an object with `corpus_sha256` (from the cases output)
 and an array `observations` containing objects with `query` and `response`.
 Use a pinned corpus snapshot, not the live latest revision, for repeatability.
 
+### Import an existing evidence spreadsheet
+
+For a trusted version manifest exported as CSV, use the [strict CSV importer](examples/CSV_IMPORT.md)
+in a current development checkout. Explicit JSON scalar cells and ISO dates
+keep the same normalized corpus digest without guessing values or dates.
+
 ### Reproduce a real class of retrieval bug without an API key
 
 Run a toy policy retriever against all 36 generated boundary queries:

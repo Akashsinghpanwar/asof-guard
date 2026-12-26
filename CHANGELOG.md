@@ -2,6 +2,8 @@
 
 ## Unreleased (0.2.0.dev0)
 
+- Strict CSV-to-corpus CLI import with explicit JSON scalar values and matching snapshot digest.
+
 - Document activation and rollback acceptance-test example with episode-level evidence.
 
 - Local SQLite retrieval tutorial with actual SQL replay and scalar-preservation tests.

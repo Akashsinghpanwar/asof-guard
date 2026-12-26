@@ -1,0 +1,6 @@
+source_id,fact,value_json,effective_from,effective_to,known_from,known_to
+refund-v1,refund_days,30,2026-01-01,,2025-12-01,2026-03-15
+refund-v1-closed,refund_days,30,2026-01-01,2026-04-01,2026-03-15,
+refund-v2,refund_days,30,2026-04-01,,2026-03-15,2026-06-01
+refund-v2-closed,refund_days,30,2026-04-01,2026-07-01,2026-06-01,
+refund-v3,refund_days,14,2026-07-01,,2026-06-01,

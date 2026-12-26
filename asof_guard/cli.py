@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import sys
 from .core import Corpus, ContractError, Query, grade
+from .csv_import import import_csv
 from .suite import grade_suite
 from .compare import compare_suites
 from .report import junit_xml
@@ -27,6 +28,8 @@ def emit(data):
 def main(argv=None):
     p = argparse.ArgumentParser(prog="asof-guard")
     subs = p.add_subparsers(dest="command", required=True)
+    csv_import = subs.add_parser("import-csv", help="convert a trusted typed CSV evidence manifest to JSON")
+    csv_import.add_argument("csv")
     cases = subs.add_parser("cases", help="generate boundary regression cases")
     cases.add_argument("corpus")
     cases.add_argument("--limit", type=int, default=10000)
@@ -48,6 +51,11 @@ def main(argv=None):
     compare.add_argument("--limit", type=int, default=10000)
     args = p.parse_args(argv)
     try:
+        if args.command == "import-csv":
+            with Path(args.csv).open(encoding="utf-8-sig", newline="") as stream:
+                corpus = import_csv(stream)
+            emit([r.as_dict() for r in corpus.records])
+            return 0
         corpus = Corpus.from_json(load(args.corpus))
         if args.command == "cases":
             emit({"corpus_sha256": corpus.sha256, "cases": corpus.cases(limit=args.limit)})
