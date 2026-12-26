@@ -125,6 +125,37 @@ Keep the JSON report privately if you need full expected-value diagnostics.
 The Python equivalent is `junit_xml(grade_suite(corpus, observations,
 require_complete=True))`.
 
+### Add a CI gate with the GitHub composite action
+
+Once your test pipeline has captured its actual observations, use the
+repository's [composite action](action.yml) as a workflow step. It needs
+Python 3.10+ on the runner, a trusted manifest and captured JSON files.
+It performs no model calls and doesn't install runtime dependencies.
+
+```yaml
+- uses: actions/checkout@v4
+- uses: actions/setup-python@v5
+  with:
+    python-version: '3.12'
+# Your application's test step generates observations.json here.
+- uses: Akashsinghpanwar/asof-guard@main
+  with:
+    corpus: corpus.json
+    observations: observations.json
+    report: asof-report.xml
+    limit: '10000'
+```
+
+This action is currently on the development branch, not the tagged v0.1.0
+alpha; pin a verified full commit SHA before using it in a reproducible
+workflow. It always enforces complete boundary coverage and fails the job
+on wrong or absent evidence. A valid but failing suite writes the JUnit
+report and exits 1. Invalid input exits 2 without a report. Paths must be
+files within the checked-out workspace; choose a fresh report path in an
+existing directory. The action refuses to overwrite existing files, logs
+only counts and does not automatically upload artifacts. Keep input data
+and reports within the intended trust boundary.
+
 ## Python API
 
 ```python

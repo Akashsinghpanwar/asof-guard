@@ -34,3 +34,37 @@ jobs:
           asof-guard --help
           asof-guard check "$GITHUB_WORKSPACE/examples/corpus.json" "$GITHUB_WORKSPACE/examples/query.json" "$GITHUB_WORKSPACE/examples/correct.json"
           python -c 'import asof_guard; from importlib.metadata import version; assert asof_guard.__version__ == version("asof-guard")'
+  action-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m examples.retrieval_demo --mode as-of > action-good.json
+          python -m examples.retrieval_demo --mode effective-only > action-bad.json
+      - uses: ./
+        with:
+          corpus: examples/corpus.json
+          observations: action-good.json
+          report: action-good.xml
+      - uses: ./
+        id: expected_failure
+        continue-on-error: true
+        with:
+          corpus: examples/corpus.json
+          observations: action-bad.json
+          report: action-bad.xml
+      - env:
+          BAD_OUTCOME: ${{ steps.expected_failure.outcome }}
+        run: |
+          test "$BAD_OUTCOME" = failure
+          python - <<'PY'
+          from xml.etree import ElementTree as ET
+          good=ET.parse("action-good.xml").getroot()
+          bad=ET.parse("action-bad.xml").getroot()
+          assert good.get("tests")=="36" and good.get("failures")=="0"
+          assert bad.get("tests")=="36" and bad.get("failures")=="21"
+          assert any("FUTURE_KNOWLEDGE" in f.get("message","") for f in bad.findall(".//failure"))
+          PY

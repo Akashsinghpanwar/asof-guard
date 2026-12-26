@@ -1,0 +1,29 @@
+name: AsOf Guard evidence regression
+description: Fail CI on incorrect or missing point-in-time citations in a captured boundary suite
+inputs:
+  corpus:
+    description: Trusted source manifest JSON path in the checked-out workspace
+    required: true
+  observations:
+    description: Captured observations JSON path in the checked-out workspace
+    required: true
+  report:
+    description: New JUnit XML file path in the checked-out workspace
+    required: false
+    default: asof-report.xml
+  limit:
+    description: Maximum generated boundary cases; never silently truncates
+    required: false
+    default: '10000'
+runs:
+  using: composite
+  steps:
+    - name: Grade complete evidence regression suite
+      shell: bash
+      env:
+        ASOF_ACTION_DIR: ${{ github.action_path }}
+        ASOF_CORPUS: ${{ inputs.corpus }}
+        ASOF_OBSERVATIONS: ${{ inputs.observations }}
+        ASOF_REPORT: ${{ inputs.report }}
+        ASOF_LIMIT: ${{ inputs.limit }}
+      run: python -I "$ASOF_ACTION_DIR/.github/asof_action.py"

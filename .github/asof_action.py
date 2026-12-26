@@ -1,0 +1,56 @@
+"""Isolated runner for the GitHub composite action; no package installation."""
+from pathlib import Path
+import os
+import sys
+
+# -I removes the caller's working directory from module search paths.
+# Explicitly load our own code, not a possibly shadowing caller package.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from asof_guard import Corpus, ContractError, grade_suite, junit_xml
+from asof_guard.cli import load
+
+
+def workspace_path(root, name, *, existing):
+    value = os.environ[name]
+    if not value or "\n" in value or "\r" in value:
+        raise ContractError("invalid workspace path")
+    path = root / value
+    # Resolve symlinks to keep inputs and reports inside the caller workspace.
+    if existing:
+        resolved = path.resolve(strict=True)
+        if not resolved.is_file():
+            raise ContractError("expected a file")
+    else:
+        resolved = path.parent.resolve(strict=True) / path.name
+        if resolved.exists() or resolved.is_symlink():
+            raise ContractError("report already exists; choose a new path")
+    if not resolved.is_relative_to(root):
+        raise ContractError("path outside workspace")
+    return resolved
+
+
+def main():
+    try:
+        root = Path(os.environ["GITHUB_WORKSPACE"]).resolve(strict=True)
+        corpus_path = workspace_path(root, "ASOF_CORPUS", existing=True)
+        obs_path = workspace_path(root, "ASOF_OBSERVATIONS", existing=True)
+        report_path = workspace_path(root, "ASOF_REPORT", existing=False)
+        limit = int(os.environ["ASOF_LIMIT"])
+        report = grade_suite(Corpus.from_json(load(corpus_path)), load(obs_path),
+                             require_complete=True, limit=limit)
+        xml = junit_xml(report)
+        # Never overwrite an existing file, even if a file appears after preflight.
+        with report_path.open("x", encoding="utf-8") as stream:
+            stream.write(xml + "\n")
+        summary, coverage = report["summary"], report["coverage"]
+        print(f"AsOf Guard: {summary['passed']}/{summary['total']} observations passed; "
+              f"{coverage['covered']}/{coverage['expected']} boundary cases covered.")
+        return 0 if coverage["complete"] and summary["passed"] == summary["total"] else 1
+    except (KeyError, OSError, ValueError, RuntimeError) as exc:
+        # Do not leak raw parse snippets, payloads, or untrusted workflow commands.
+        print("AsOf Guard: invalid input, file, limit, or report path.", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
