@@ -120,6 +120,36 @@ assert result["value_ok"]
 assert not result["evidence_ok"]
 ```
 
+### Plug your existing pipeline into the boundary suite
+
+The synchronous capture adapter calls your application once per generated
+query, without passing expected answers to it. No framework dependency.
+Replace the callback below with your own function returning the observed
+`status`, scalar `value` (for an answer), and actual `source_ids`:
+
+```python
+from asof_guard import capture_suite, grade_suite, junit_xml
+
+# Provide your own respond(query_dict) -> response_dict callable.
+# Preview len(corpus.cases(limit=100)) before making paid API calls.
+observations = capture_suite(corpus, respond, limit=100)
+report = grade_suite(corpus, observations, require_complete=True, limit=100)
+assert report["coverage"]["complete"]
+assert report["summary"]["passed"] == report["summary"]["total"]
+```
+
+The case cap is checked before any application calls, not used to silently
+truncate them. Capture copies the query and response, preserving exact citations
+and repeated IDs; malformed responses or callback errors abort with
+`CaptureError` containing the failing case ID, rather than fabricating an
+abstention or pretending a partial run is complete. There are no automatic
+retries, timeouts, network requests or model integrations in AsOf Guard itself.
+Your callback controls those, including cost and side effects; use a test
+environment, not action-taking production agents. See the runnable offline
+[retriever example](examples/retrieval_demo.py) for a complete implementation.
+The returned observations can be saved as JSON and graded again without
+calling the model.
+
 ## Two dates, not one
 
 - `effective_on`: the date the policy/fact must apply to.

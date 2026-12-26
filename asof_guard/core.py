@@ -237,14 +237,10 @@ class Corpus:
         return cases
 
 
-def grade(corpus: Corpus, q: Query, observed: dict[str, Any]) -> dict[str, Any]:
-    """Grade structured answer/abstention separately for value and evidence.
-
-    The source IDs must be the actual citations emitted by the application,
-    not a list reconstructed from the expected result. Never calls any tools.
-    """
+def _normalize_response(observed: dict[str, Any]) -> dict[str, Any]:
+    """Validate response shape and copy its scalar fields and citation list."""
     fields(observed, {"status", "source_ids"}, {"value"})
-    if observed["status"] not in ("answer", "abstain"):
+    if type(observed["status"]) is not str or observed["status"] not in ("answer", "abstain"):
         raise ContractError("status must be answer or abstain")
     ids = observed["source_ids"]
     if not isinstance(ids, list):
@@ -254,6 +250,20 @@ def grade(corpus: Corpus, q: Query, observed: dict[str, Any]) -> dict[str, Any]:
         scalar(observed.get("value"))
     elif observed.get("value") is not None:
         raise ContractError("abstention must not include a value")
+    response = {"status": observed["status"], "source_ids": ids}
+    if "value" in observed:
+        response["value"] = observed["value"]
+    return response
+
+
+def grade(corpus: Corpus, q: Query, observed: dict[str, Any]) -> dict[str, Any]:
+    """Grade structured answer/abstention separately for value and evidence.
+
+    The source IDs must be the actual citations emitted by the application,
+    not a list reconstructed from the expected result. Never calls any tools.
+    """
+    observed = _normalize_response(observed)
+    ids = observed["source_ids"]
     expected = corpus.decide(q)
     value_ok = (expected.status == observed["status"] and
                 (expected.status == "abstain" or canonical(expected.value) == canonical(observed.get("value"))))

@@ -8,7 +8,7 @@ import argparse
 import json
 from pathlib import Path
 
-from asof_guard import Corpus
+from asof_guard import Corpus, capture_suite
 
 
 def retrieve(rows, query, *, point_in_time):
@@ -35,14 +35,7 @@ def retrieve(rows, query, *, point_in_time):
 
 def capture(rows, *, point_in_time):
     corpus = Corpus.from_json(rows)
-    observations = []
-    for case in corpus.cases():
-        # The demo passes only the query (never case["expected"]) to retrieval.
-        q = case["query"]
-        response = retrieve(rows, q, point_in_time=point_in_time)
-        observations.append({"query": q, "case_id": case["case_id"], "response": response})
-    return {"corpus_sha256": corpus.sha256, "observations": observations}
-
+    return capture_suite(corpus, lambda query: retrieve(rows, query, point_in_time=point_in_time))
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
