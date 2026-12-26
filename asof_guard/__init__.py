@@ -2,8 +2,9 @@
 from .core import Corpus, ContractError, Decision, Query, Record, grade
 
 from .suite import grade_suite
+from .compare import compare_suites
 from .report import junit_xml
 from .capture import CaptureError, capture_suite, capture_suite_async
 
-__all__ = ["Corpus", "ContractError", "Decision", "Query", "Record", "grade", "grade_suite", "junit_xml", "CaptureError", "capture_suite", "capture_suite_async"]
+__all__ = ["Corpus", "ContractError", "Decision", "Query", "Record", "grade", "grade_suite", "compare_suites", "junit_xml", "CaptureError", "capture_suite", "capture_suite_async"]
 __version__ = "0.1.0"

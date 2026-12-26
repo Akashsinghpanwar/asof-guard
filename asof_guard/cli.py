@@ -5,6 +5,7 @@ from pathlib import Path
 import sys
 from .core import Corpus, ContractError, Query, grade
 from .suite import grade_suite
+from .compare import compare_suites
 from .report import junit_xml
 
 
@@ -40,6 +41,11 @@ def main(argv=None):
     suite.add_argument("--limit", type=int, default=10000, help="maximum generated cases in complete mode")
     suite.add_argument("--format", choices=("json", "junit"), default="json",
                        help="JSON diagnostics (default) or JUnit XML for CI")
+    compare = subs.add_parser("compare", help="compare two complete captured suites for new regressions")
+    compare.add_argument("corpus")
+    compare.add_argument("baseline")
+    compare.add_argument("candidate")
+    compare.add_argument("--limit", type=int, default=10000)
     args = p.parse_args(argv)
     try:
         corpus = Corpus.from_json(load(args.corpus))
@@ -50,6 +56,11 @@ def main(argv=None):
             result = grade(corpus, Query.from_dict(load(args.query)), load(args.response))
             emit(result)
             return 0 if result["passed"] else 1
+        if args.command == "compare":
+            report = compare_suites(corpus, load(args.baseline), load(args.candidate),
+                                    limit=args.limit)
+            emit(report)
+            return 0 if report["no_regressions"] else 1
         report = grade_suite(corpus, load(args.observations), require_complete=args.require_complete,
                              limit=args.limit)
         if args.format == "junit":

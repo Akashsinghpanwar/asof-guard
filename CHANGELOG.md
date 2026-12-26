@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Paired complete-suite comparison gate for newly failing value/evidence checks.
+
 - Optional LangChain Runnable integration tutorial and real SDK CI smoke test.
 
 - Bounded async capture adapter with deterministic order and failure cancellation.

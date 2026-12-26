@@ -1,0 +1,108 @@
+import copy
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from asof_guard import Corpus, ContractError, compare_suites
+from examples.retrieval_demo import capture
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class CompareTests(unittest.TestCase):
+    def setUp(self):
+        rows = json.loads((ROOT / "examples/corpus.json").read_text())
+        self.c = Corpus.from_json(rows)
+        self.bad = capture(rows, point_in_time=False)
+        self.good = capture(rows, point_in_time=True)
+
+    def test_actual_improvements_and_reverse_regressions(self):
+        report = compare_suites(self.c, self.bad, self.good)
+        self.assertTrue(report["no_regressions"])
+        self.assertEqual(report["transitions"], {
+            "value": {"improved": 9, "regressed": 0, "unchanged": 27},
+            "evidence": {"improved": 21, "regressed": 0, "unchanged": 15},
+            "full": {"improved": 21, "regressed": 0, "unchanged": 15},
+        })
+        reverse = compare_suites(self.c, self.good, self.bad)
+        self.assertFalse(reverse["no_regressions"])
+        self.assertEqual(reverse["transitions"]["evidence"]["regressed"], 21)
+
+    def test_no_regressions_does_not_mean_all_pass(self):
+        report = compare_suites(self.c, self.bad, self.bad)
+        self.assertTrue(report["no_regressions"])
+        self.assertEqual(report["candidate"]["summary"]["passed"], 15)
+        self.assertEqual(report["changed_cases"], [])
+
+    def test_equal_aggregate_can_hide_distinct_case_regression(self):
+        baseline, candidate = copy.deepcopy(self.good), copy.deepcopy(self.good)
+        indices = [i for i, o in enumerate(baseline["observations"])
+                   if o["response"]["status"] == "answer"]
+        a, b = indices[:2]
+        baseline["observations"][a]["response"]["source_ids"] = ["unknown"]
+        candidate["observations"][b]["response"]["source_ids"] = ["unknown"]
+        report = compare_suites(self.c, baseline, candidate)
+        self.assertEqual(report["baseline"]["summary"], report["candidate"]["summary"])
+        self.assertFalse(report["no_regressions"])
+        self.assertEqual(report["transitions"]["evidence"]["improved"], 1)
+        self.assertEqual(report["transitions"]["evidence"]["regressed"], 1)
+        self.assertEqual(report["transitions"]["value"]["regressed"], 0)
+
+    def test_component_regression_when_full_failure_unchanged(self):
+        old, new = copy.deepcopy(self.good), copy.deepcopy(self.good)
+        i = next(i for i, o in enumerate(old["observations"]) if o["response"]["status"] == "answer")
+        old["observations"][i]["response"]["source_ids"] = ["unknown"]
+        new["observations"][i]["response"]["value"] = 999999
+        report = compare_suites(self.c, old, new)
+        self.assertFalse(report["no_regressions"])
+        self.assertEqual(report["transitions"]["full"]["regressed"], 0)
+        self.assertEqual(report["transitions"]["value"]["regressed"], 1)
+        self.assertEqual(report["transitions"]["evidence"]["improved"], 1)
+
+    def test_incomplete_and_extra_fail_closed(self):
+        short = copy.deepcopy(self.good)
+        short["observations"].pop()
+        for baseline, candidate in ((short, self.good), (self.good, short), (short, short)):
+            report = compare_suites(self.c, baseline, candidate)
+            self.assertFalse(report["comparable"])
+            self.assertFalse(report["no_regressions"])
+            self.assertIsNone(report["transitions"])
+        extra = copy.deepcopy(self.good)
+        extra["observations"].append({"query": {"fact": "other", "effective_on": "2026-01-01",
+                                                 "known_on": "2026-01-01"},
+                                      "response": {"status": "abstain", "source_ids": []}})
+        self.assertFalse(compare_suites(self.c, self.good, extra)["comparable"])
+
+    def test_duplicate_and_corpus_mismatch_rejected(self):
+        duplicate = copy.deepcopy(self.good)
+        duplicate["observations"].append(duplicate["observations"][0])
+        with self.assertRaises(ContractError):
+            compare_suites(self.c, self.good, duplicate)
+        wrong = {**self.good, "corpus_sha256": "invalid"}
+        with self.assertRaises(ContractError):
+            compare_suites(self.c, wrong, self.good)
+
+    def test_order_independent(self):
+        reversed_good = {**self.good, "observations": list(reversed(self.good["observations"]))}
+        self.assertEqual(compare_suites(self.c, self.bad, self.good),
+                         compare_suites(self.c, self.bad, reversed_good))
+
+    def test_cli_exit_codes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old, new = Path(tmp)/"old.json", Path(tmp)/"new.json"
+            for baseline, candidate, code in (
+                (self.bad, self.good, 0), (self.good, self.bad, 1),
+                (self.good, {**self.good, "observations": []}, 1),
+                (self.good, {**self.good, "corpus_sha256": "wrong"}, 2),
+            ):
+                old.write_text(json.dumps(baseline))
+                new.write_text(json.dumps(candidate))
+                r = subprocess.run([sys.executable, "-m", "asof_guard", "compare",
+                                    str(ROOT/"examples/corpus.json"), str(old), str(new)],
+                                   cwd=ROOT, capture_output=True, text=True)
+                self.assertEqual(r.returncode, code, r.stderr)
+                if code != 2:
+                    self.assertEqual(json.loads(r.stdout)["no_regressions"], code == 0)

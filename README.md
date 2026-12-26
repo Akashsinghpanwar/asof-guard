@@ -51,8 +51,8 @@ The interactive playground, archive fixture, async capture and LangChain
 example landed afterward on main.
 
 **Current examples and integrations:** clone a specific, CI-green
-demo-capable revision, which includes the tutorial and all the examples
-described below. You can run them from the repository without installing
+demo-capable revision, which includes the tutorial, playground and
+archival/async examples. You can run them from the repository without installing
 the core package.
 
 ```sh
@@ -277,6 +277,35 @@ test-only read paths, not live action-taking agents.
 `langchain-core` package and run a two-stage async chain over local synthetic
 Documents. The baseline passes 15/36 cases; the date-aware chain passes 36/36.
 No model calls, API keys, or required LangChain dependency in AsOf Guard.
+
+## Compare candidate and baseline without hiding regressions
+
+The development branch now supports paired regression checks. Use current
+main (rather than the earlier pinned demo checkout) for this command; pin
+the commit you validate for your own CI.
+
+```sh
+python -m examples.retrieval_demo --mode effective-only > baseline.json
+python -m examples.retrieval_demo --mode as-of > candidate.json
+python -m asof_guard compare examples/corpus.json baseline.json candidate.json
+# exit 0: no newly failing value or evidence checks
+python -m asof_guard compare examples/corpus.json candidate.json baseline.json
+# exit 1: value/evidence regressions
+```
+
+Both inputs must be original captured observations from the same frozen
+corpus and cover every generated case exactly once. The report pairs by case
+ID rather than position, describes value, evidence and full-pass transitions,
+and lists changed case IDs with their diagnostics. Equal aggregate scores
+can still conceal a regression on an individual case.
+
+Exit 0 means **no new value or evidence failures**, not that all cases pass.
+Existing failures remain visible in the absolute summaries. Exit 1 means
+a regression or incomplete/unexpected coverage (no partial comparison);
+exit 2 means an invalid input, duplicate query, mismatched digest or limit.
+Use `suite --require-complete` alongside this command when every check must
+pass. It does not measure changes in severity within an already failing
+dimension. The Python API is `compare_suites(corpus, baseline, candidate)`.
 
 ## Two dates, not one
 
