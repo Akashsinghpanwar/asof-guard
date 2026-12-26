@@ -57,6 +57,22 @@ supported. A missing response is not a successful test.
 The same report is available in Python via
 `grade_suite(corpus, observations, require_complete=True)`.
 
+### Publish regression reports in CI
+
+```sh
+python -m asof_guard suite corpus.json observations.json --require-complete --format junit > asof-report.xml
+```
+
+Import the JUnit XML into your CI test-report viewer. Both incorrect answers
+and missing/unexpected observations appear as failures, including when every
+submitted answer passed. Exit codes stay the same as JSON mode (0 success,
+1 regression, 2 invalid input; invalid input emits no report). Repeated
+trials in partial mode receive distinct test names. XML contains case IDs,
+reason codes and corpus digest, not raw answers, fact names or source IDs.
+Keep the JSON report privately if you need full expected-value diagnostics.
+The Python equivalent is `junit_xml(grade_suite(corpus, observations,
+require_complete=True))`.
+
 ## Python API
 
 ```python
@@ -114,7 +130,7 @@ A passing fixture is not a guarantee that the rest of an agent is correct.
 
 - Import/export adapters for common frameworks and evidence shapes.
 - Realistic licensed versioned example corpora and independently reviewed cases.
-- Markdown/JUnit CI output for regression and coverage reports.
+- Markdown summaries for regression and coverage reports.
 
 Contributions and real-world problem reports are welcome. No employer data
 or unreleased research is included. AI assistance was used in development;

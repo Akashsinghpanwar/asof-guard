@@ -5,6 +5,7 @@ from pathlib import Path
 import sys
 from .core import Corpus, ContractError, Query, grade
 from .suite import grade_suite
+from .report import junit_xml
 
 
 def load(path):
@@ -37,6 +38,8 @@ def main(argv=None):
     suite.add_argument("observations")
     suite.add_argument("--require-complete", action="store_true", help="fail if generated boundary cases are missing or unexpected")
     suite.add_argument("--limit", type=int, default=10000, help="maximum generated cases in complete mode")
+    suite.add_argument("--format", choices=("json", "junit"), default="json",
+                       help="JSON diagnostics (default) or JUnit XML for CI")
     args = p.parse_args(argv)
     try:
         corpus = Corpus.from_json(load(args.corpus))
@@ -49,7 +52,10 @@ def main(argv=None):
             return 0 if result["passed"] else 1
         report = grade_suite(corpus, load(args.observations), require_complete=args.require_complete,
                              limit=args.limit)
-        emit(report)
+        if args.format == "junit":
+            print(junit_xml(report))
+        else:
+            emit(report)
         complete = report.get("coverage", {}).get("complete", True)
         return 0 if complete and all(x["passed"] for x in report["results"]) else 1
     except (ContractError, OSError, ValueError, UnicodeError) as exc:
