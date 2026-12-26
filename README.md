@@ -79,6 +79,17 @@ its test, not the accuracy of an LLM on real data. Replace
 `retrieve` in [the example](examples/retrieval_demo.py) with your own
 retrieval/generation call and return the exact emitted source IDs.
 
+### Try real archived source revisions
+
+The [PEP 719 fixture](examples/pep719/README.md) contains five pinned
+public-domain/CC0 Python 3.13 release-schedule revisions, 15 fact-version
+records and 132 generated boundary cases. It demonstrates a correct repeated
+beta date cited from a future revision, a changed planned final date, and
+an expected-to-actual status update. The knowledge clock is the recorded
+UTC Git commit day, not verified first-publication time; the effective
+scope is deliberately fixed for this archival example. Source hashes
+and an optional verifier are included.
+
 ### Prevent silently skipped tests in CI
 
 For a full boundary regression, capture one response per generated query

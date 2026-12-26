@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Real archived public-domain PEP 719 source snapshots and a provenance verifier.
+
 ## 0.1.0 (initial alpha)
 
 - Deterministic two-clock evidence validation with explicit calendar-day

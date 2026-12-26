@@ -1,0 +1,57 @@
+[
+  {
+    "commit_sha": "b59f591483df4cc9ccfd1e516238584b497ad905",
+    "committer_utc": "2024-08-01T13:40:22Z",
+    "source_url": "https://github.com/python/peps/blob/b59f591483df4cc9ccfd1e516238584b497ad905/peps/pep-0719.rst",
+    "sha256": "37f76df08b32e15aba40ba3fd66ef6738dae2c2e5244edeecd8de91a99f3dbbc",
+    "facts": {
+      "beta1_date": "2024-05-08",
+      "final_date": "2024-10-01",
+      "final_status": "expected"
+    }
+  },
+  {
+    "commit_sha": "a9fec384f2be8c13e01b20a16a1e1704f16a9365",
+    "committer_utc": "2024-09-07T09:38:37Z",
+    "source_url": "https://github.com/python/peps/blob/a9fec384f2be8c13e01b20a16a1e1704f16a9365/peps/pep-0719.rst",
+    "sha256": "3b164b048758be5fe8fc90aee6e8a0539c3f0f673f2d1533632fb98dc1e54ae0",
+    "facts": {
+      "beta1_date": "2024-05-08",
+      "final_date": "2024-10-01",
+      "final_status": "expected"
+    }
+  },
+  {
+    "commit_sha": "c778ab98543df0b72e599b8a396f459046dc0380",
+    "committer_utc": "2024-09-28T04:50:18Z",
+    "source_url": "https://github.com/python/peps/blob/c778ab98543df0b72e599b8a396f459046dc0380/peps/pep-0719.rst",
+    "sha256": "5e413fb8353176c086c32490566dfad691453de76e2db82579111b88dbdc31d7",
+    "facts": {
+      "beta1_date": "2024-05-08",
+      "final_date": "2024-10-07",
+      "final_status": "expected"
+    }
+  },
+  {
+    "commit_sha": "23530a88141158654840054ad86a74161aeeb92a",
+    "committer_utc": "2024-10-01T16:35:55Z",
+    "source_url": "https://github.com/python/peps/blob/23530a88141158654840054ad86a74161aeeb92a/peps/pep-0719.rst",
+    "sha256": "fef6def6182ca0533453db8b8df9c04f0a36050c285008dbb41d54a33143926d",
+    "facts": {
+      "beta1_date": "2024-05-08",
+      "final_date": "2024-10-07",
+      "final_status": "expected"
+    }
+  },
+  {
+    "commit_sha": "0dc7d13736397e2feffdab5190e236a2d1798834",
+    "committer_utc": "2024-10-09T02:08:08Z",
+    "source_url": "https://github.com/python/peps/blob/0dc7d13736397e2feffdab5190e236a2d1798834/peps/pep-0719.rst",
+    "sha256": "0b926d3511e9d593b949048bbbaf50526d169741bb2f1573e428df97b474d18d",
+    "facts": {
+      "beta1_date": "2024-05-08",
+      "final_date": "2024-10-07",
+      "final_status": "actual"
+    }
+  }
+]
