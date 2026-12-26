@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Bounded async capture adapter with deterministic order and failure cancellation.
+
 - Offline interactive evidence playground generated from actual evaluator results.
 
 - Complete archival replay comparison and pinned composite-action example.

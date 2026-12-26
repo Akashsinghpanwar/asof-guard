@@ -215,6 +215,32 @@ environment, not action-taking production agents. See the runnable offline
 The returned observations can be saved as JSON and graded again without
 calling the model.
 
+### Capture an async pipeline with bounded concurrency
+
+If your application already has an asynchronous API, await the async capture
+adapter with an explicit request limit and concurrency:
+
+```python
+from asof_guard import capture_suite_async, grade_suite
+
+async def run_checks(corpus, respond_async):
+    observations = await capture_suite_async(
+        corpus, respond_async, limit=100, max_concurrency=4
+    )
+    return grade_suite(corpus, observations, require_complete=True, limit=100)
+```
+
+The callback receives only the query, and must return the actual structured
+response including emitted citations. The default concurrency is 1; increase
+it deliberately for an existing async service. The adapter preflights all
+cases, runs at most the requested number of ongoing calls, and saves results
+in deterministic query order even if calls complete out of order. On a
+callback or contract failure it stops scheduling, cancels and awaits remaining
+workers, and raises an error rather than returning a partial suite.
+Cancellation is cooperative: it cannot undo external requests already sent.
+Set timeouts, rate limits and spending safeguards in your own callback; use
+test-only read paths, not live action-taking agents.
+
 ## Two dates, not one
 
 - `effective_on`: the date the policy/fact must apply to.
