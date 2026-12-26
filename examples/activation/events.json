@@ -1,0 +1,6 @@
+[
+  {"on":"2026-01-10","event":"activated","revision":"manual-v1","activation_id":"a1","value":30},
+  {"on":"2026-02-10","event":"activated","revision":"manual-v2","activation_id":"a2","value":30},
+  {"on":"2026-03-01","event":"index_failed","revision":"manual-v3","value":60},
+  {"on":"2026-03-10","event":"activated","revision":"manual-v1","activation_id":"a3","value":30}
+]

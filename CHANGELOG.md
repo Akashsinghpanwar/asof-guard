@@ -2,6 +2,8 @@
 
 ## Unreleased (0.2.0.dev0)
 
+- Document activation and rollback acceptance-test example with episode-level evidence.
+
 - Local SQLite retrieval tutorial with actual SQL replay and scalar-preservation tests.
 
 - Paired complete-suite comparison gate for newly failing value/evidence checks.

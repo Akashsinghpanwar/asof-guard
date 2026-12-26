@@ -140,6 +140,13 @@ The [SQLite tutorial](examples/SQLITE.md) runs actual parameterized queries
 on both frozen fixtures and catches the same cutoff regression without a model
 or database server. Use a current development checkout for this newer example.
 
+### Test document version activation and rollback
+
+The [activation replay](examples/activation/README.md) models a successful
+update, failed index, and rollback to an earlier revision. It demonstrates why
+a correct value need not prove the historical activation ID is correct. Use
+a current development checkout.
+
 ### Prevent silently skipped tests in CI
 
 For a full boundary regression, capture one response per generated query
