@@ -2,6 +2,8 @@
 
 ## Unreleased (0.2.0.dev0)
 
+- Tested Promptfoo Python adapter and strict coverage verifier for exported evidence regressions.
+
 - Typed Parquet copies preserve exact PEP query dates and case IDs in dataset loaders; linked public Hugging Face mirror.
 
 - Portable PEP 719 query-only and separate gold JSONL exports for other evaluation harnesses.

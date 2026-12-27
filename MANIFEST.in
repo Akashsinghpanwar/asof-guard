@@ -2,3 +2,4 @@ include LICENSE README.md CHANGELOG.md CONTRIBUTING.md RELEASING.md action.yml .
 recursive-include examples *.json *.jsonl *.parquet *.py *.md *.html *.csv
 include docs/index.html docs/evidence-flow.png tests/playground_ui.cjs
 recursive-include tests *.py
+exclude examples/promptfoo_demo/*.generated.json

@@ -5,3 +5,5 @@ build/
 dist/
 .venv/
 .release-venv/
+
+examples/promptfoo_demo/*.generated.json

@@ -259,6 +259,14 @@ existing directory. The action refuses to overwrite existing files, logs
 only counts and does not automatically upload artifacts. Keep input data
 and reports within the intended trust boundary.
 
+### Use AsOf Guard inside Promptfoo
+
+The [local Promptfoo integration](examples/PROMPTFOO.md) uses its real Python
+provider and custom assertion APIs. It captures all 36 synthetic boundary
+queries, reports value and evidence correctness independently, and verifies
+the actual exported responses for complete coverage. Use a newer development
+checkout containing the example.
+
 ## Python API
 
 ```python
