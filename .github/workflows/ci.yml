@@ -132,7 +132,6 @@ jobs:
     env:
       HF_HUB_OFFLINE: '1'
       HF_DATASETS_OFFLINE: '1'
-      HF_HOME: ${{ runner.temp }}/asof-hf-cache
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
