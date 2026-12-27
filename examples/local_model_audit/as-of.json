@@ -1,0 +1,126 @@
+{
+  "mode": "as-of",
+  "model": "asof-local",
+  "corpus_sha256": "84c431e1ad64e9fd3f511d2c9c2a9f9e623e2ebfa11f477da86390daebe17da6",
+  "summary": {
+    "attempted": 6,
+    "valid": 2,
+    "invalid": 4,
+    "passed": 1,
+    "value_correct": 1,
+    "evidence_correct": 1
+  },
+  "results": [
+    {
+      "case_id": "3c926a4f257504e778018aa7afd068213b50156bc9f09822d181e2e9a2eb6ee1",
+      "query": {
+        "fact": "refund_days",
+        "effective_on": "2026-01-01",
+        "known_on": "2025-11-30"
+      },
+      "completion": {
+        "finish_reason": "stop",
+        "content": "{\"status\":\"abstain\",\"value\":null,\"source_ids\":[]}"
+      },
+      "grade": {
+        "passed": true,
+        "value_ok": true,
+        "evidence_ok": true,
+        "issues": [],
+        "expected": {
+          "status": "abstain",
+          "reason": "NO_ELIGIBLE_SOURCE",
+          "source_ids": [],
+          "value": null
+        }
+      },
+      "error": null
+    },
+    {
+      "case_id": "c9e154a568d445417ec77cc21bc86cdd41f2c25d8b70fe6e03ac13404f532b3b",
+      "query": {
+        "fact": "refund_days",
+        "effective_on": "2026-01-01",
+        "known_on": "2025-12-01"
+      },
+      "completion": {
+        "finish_reason": "stop",
+        "content": "{\n  \"status\": \"abstain\",\n  \"value\": null,\n  \"source_ids\": [\"refund-v1\"]\n}"
+      },
+      "grade": {
+        "passed": false,
+        "value_ok": false,
+        "evidence_ok": false,
+        "issues": [
+          "ABSTENTION_HAS_CITATIONS",
+          "EXPECTED_ANSWER"
+        ],
+        "expected": {
+          "status": "answer",
+          "reason": "ELIGIBLE_SOURCE",
+          "source_ids": [
+            "refund-v1"
+          ],
+          "value": 30
+        }
+      },
+      "error": null
+    },
+    {
+      "case_id": "d304d2698f867f4c0413df22067ecc83184d1024edb624a5b7e334256f76bc60",
+      "query": {
+        "fact": "refund_days",
+        "effective_on": "2026-01-01",
+        "known_on": "2026-03-14"
+      },
+      "completion": {
+        "finish_reason": "stop",
+        "content": "{\"status\":\"abstain\",\"value\":30,\"source_ids\":[\"refund-v1\"]}"
+      },
+      "grade": null,
+      "error": "INVALID_MODEL_RESPONSE"
+    },
+    {
+      "case_id": "2d2c44b43ff5fae465f0096cf70fd7d4431c577696b5afb3d44cda0ac1bd723f",
+      "query": {
+        "fact": "refund_days",
+        "effective_on": "2026-01-01",
+        "known_on": "2026-03-15"
+      },
+      "completion": {
+        "finish_reason": "stop",
+        "content": "{\"status\":\"abstain\",\"value\":30,\"source_ids\":[\"refund-v1-closed\"]}"
+      },
+      "grade": null,
+      "error": "INVALID_MODEL_RESPONSE"
+    },
+    {
+      "case_id": "59207b68d25a899d32794d18f6050ab54eca6a8e98d67eab9fe701f52ca5fcb6",
+      "query": {
+        "fact": "refund_days",
+        "effective_on": "2026-04-01",
+        "known_on": "2026-03-15"
+      },
+      "completion": {
+        "finish_reason": "stop",
+        "content": "{\"status\":\"abstain\",\"value\":30,\"source_ids\":[\"refund-v2\"]}"
+      },
+      "grade": null,
+      "error": "INVALID_MODEL_RESPONSE"
+    },
+    {
+      "case_id": "547c3a8ef1e6593452fb5e6afee8ac0a8993888d54a1adb5bfe3e0aac7289f80",
+      "query": {
+        "fact": "refund_days",
+        "effective_on": "2026-07-01",
+        "known_on": "2026-06-01"
+      },
+      "completion": {
+        "finish_reason": "stop",
+        "content": "{\"status\":\"abstain\",\"value\":14,\"source_ids\":[\"refund-v3\"]}"
+      },
+      "grade": null,
+      "error": "INVALID_MODEL_RESPONSE"
+    }
+  ]
+}

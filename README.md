@@ -267,6 +267,15 @@ queries, reports value and evidence correctness independently, and verifies
 the actual exported responses for complete coverage. Use a newer development
 checkout containing the example.
 
+### Capture actual local-model responses
+
+The [local llama.cpp-compatible example](examples/LOCAL_MODEL.md) sends
+the synthetic refund scenario to a user-started loopback model server,
+captures its emitted JSON and citation IDs, and grades them without an LLM
+judge. The default six-case smoke test is deliberately small; full boundary
+coverage is optional. Use a newer development checkout containing the
+example.
+
 ## Python API
 
 ```python
