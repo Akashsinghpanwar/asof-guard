@@ -1,7 +1,9 @@
 # PEP 719: testing an archived release schedule
 
 [Read the step-by-step developer tutorial](tutorial.md) for the two-clock
-testing pattern and how to adapt it to an existing RAG pipeline.
+testing pattern and how to adapt it to an existing RAG pipeline. The
+[portable JSONL evaluation files](dataset/README.md) separate test inputs
+from gold labels for other evaluation harnesses.
 
 This small, real-source fixture uses five consecutive revisions of [PEP 719:
 Python 3.13 release schedule](https://peps.python.org/pep-0719/) between August

@@ -2,6 +2,8 @@
 
 ## Unreleased (0.2.0.dev0)
 
+- Portable PEP 719 query-only and separate gold JSONL exports for other evaluation harnesses.
+
 - Immutable fact index avoids scanning unrelated facts during decision and
   boundary generation, with full-scan parity and deterministic work tests.
 

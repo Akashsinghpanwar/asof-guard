@@ -146,6 +146,7 @@ UTC Git commit day, not verified first-publication time; the effective
 scope is deliberately fixed for this archival example. Source hashes
 and an optional verifier are included. Run the [full archival replay](examples/pep719/README.md#replay-the-failure-across-the-full-fixture)
 to see 24 correct-value but wrong-evidence cases across all 132 queries.
+For other evaluation harnesses, use the [portable query and gold JSONL files](examples/pep719/dataset/README.md).
 
 ### Test SQL-backed retrieval
 
