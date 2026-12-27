@@ -18,9 +18,12 @@ returned a correct value with the wrong evidence; the date-aware lookup
 passed all 132. This is a deterministic replay, not model-accuracy data.
 
 [Read the developer tutorial](examples/pep719/tutorial.md) ·
+[Watch the animated explanation on DEV](https://dev.to/akashsinghpanwar/your-rag-got-the-date-right-why-did-the-citation-still-fail-4577) ·
 [Try the offline playground](#interactive-playground) ·
 [Initial alpha release](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.1.0) ·
 [Share a use case or issue](https://github.com/Akashsinghpanwar/asof-guard/issues/new/choose)
+
+![Archived Python 3.13 schedule replay: same May 8 value, October 9 citation fails a September 15 cutoff; date-aware September 7 citation passes. Latest-only passes 72 of 132 cases; date-aware passes 132 of 132.](docs/evidence-flow.png)
 
 ## Interactive playground
 
@@ -55,19 +58,19 @@ SQLite examples, paired comparison, and CSV import landed afterward on main.
 
 **Current examples and integrations:** clone a specific, CI-green
 development revision containing the playground, CSV import, paired comparison
-and Markdown summaries. Any newer example is marked separately. You can run
+and Markdown summaries, plus the pytest example. Any newer example is marked separately. You can run
 the examples from the repository without installing the core package.
 
 ```sh
 git clone https://github.com/Akashsinghpanwar/asof-guard.git
 cd asof-guard
-git checkout --detach 5d35ecffe79e4d67767663922a2dcd9d90900aad
+git checkout --detach 045b09ee112655c9620de0ce631bc4beaa98524b
 # Optional: install this checkout's CLI and Python package
 python -m pip install -e .
 ```
 
-The [CI run for that revision](https://github.com/Akashsinghpanwar/asof-guard/actions/runs/52022211845)
-passed all nine jobs. Use a fresh virtual environment if switching between
+The [CI run for that revision](https://github.com/Akashsinghpanwar/asof-guard/actions/runs/52025657576)
+passed all ten jobs. Use a fresh virtual environment if switching between
 the alpha package and the development checkout.
 
 ## Try it in 30 seconds
@@ -272,8 +275,7 @@ assert not result["evidence_ok"]
 ### Use your existing pytest suite
 
 The [pytest integration example](examples/PYTEST.md) runs a complete evidence
-regression as one ordinary pytest test. Use a newer development checkout
-containing the example (after the pinned checkout above).
+regression as one ordinary pytest test. Use the pinned development checkout above.
 
 ### Plug your existing pipeline into the boundary suite
 
