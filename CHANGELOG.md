@@ -2,6 +2,8 @@
 
 ## Unreleased (0.2.0.dev0)
 
+- Typed Parquet copies preserve exact PEP query dates and case IDs in dataset loaders; linked public Hugging Face mirror.
+
 - Portable PEP 719 query-only and separate gold JSONL exports for other evaluation harnesses.
 
 - Immutable fact index avoids scanning unrelated facts during decision and

@@ -6,6 +6,8 @@ document revision, not merely whether it returns the same scalar value.
 - [queries.jsonl](queries.jsonl): 132 query-only rows (no expected answers).
 - [labels.jsonl](labels.jsonl): 132 separate gold rows, keyed by the same
   `case_id` and `corpus_sha256`.
+- [queries.parquet](queries.parquet) and [labels.parquet](labels.parquet):
+  the same rows in typed Parquet; calendar days are explicitly strings.
 - [corpus.json](../corpus.json): 15 independently maintained fact-version
   records. [snapshots.json](../snapshots.json) contains pinned source URLs,
   extracted factual values and original-file hashes.
@@ -89,6 +91,22 @@ timestamp strings even with requested string features, invalidating the
 case IDs. Parsing each JSON line before `Dataset.from_list` avoids that.
 Keep labels in a separate local dataset for evaluation.
 
+## Load typed Parquet without date inference
+
+The public dataset viewer originally inferred two query dates as timestamps.
+The typed Parquet files preserve the exact date strings used to compute case
+IDs. They contain the identical rows as the JSONL, with no additional data.
+
+```python
+from datasets import Dataset
+
+queries = Dataset.from_parquet(str(folder / "queries.parquet"))
+assert len(queries) == 132
+```
+
+Keep `labels.parquet` separate for evaluation. The tests compare all Parquet
+rows to the canonical JSONL and verify each query ID.
+
 ## Regenerate
 
 From the repository root:
@@ -97,6 +115,10 @@ From the repository root:
 python -m examples.pep719.export_dataset --kind queries > queries.jsonl
 python -m examples.pep719.export_dataset --kind labels > labels.jsonl
 python -m unittest discover -s tests -p test_pep_dataset.py -v
+# Optional typed Parquet export (write to new paths):
+python -m pip install pyarrow==25.0.1
+python -m examples.pep719.export_parquet --kind queries --output queries.parquet
+python -m examples.pep719.export_parquet --kind labels --output labels.parquet
 ```
 
 The checked-in JSONL files are deterministic exports, not newly collected
@@ -118,5 +140,6 @@ first-publication time. Effective scope is deliberately fixed at
 These conventions and limitations are described in the
 [fixture documentation](../README.md#clock-semantics-and-limitations).
 
-The files are hosted in the public GitHub repository and have not been
-uploaded to a separate dataset service.
+The public [Hugging Face dataset](https://huggingface.co/datasets/akash018/asof-guard-pep719)
+mirrors the same source fixture. The initial JSONL files are also retained here.
+No paid service or model evaluation is required.

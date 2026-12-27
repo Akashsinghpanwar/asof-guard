@@ -85,3 +85,51 @@ class HuggingFaceDatasetTests(unittest.TestCase):
                 for row in dataset:
                     query = {k: row[k] for k in ("fact", "effective_on", "known_on")}
                     self.assertEqual(Query.from_dict(query).case_id, row["case_id"])
+
+    def test_hugging_face_parquet_loader_preserves_case_ids(self):
+        from datasets import Dataset
+        for kind in ("queries", "labels"):
+            local = Dataset.from_parquet(str(HERE / "dataset" / f"{kind}.parquet"))
+            self.assertEqual(local.to_list(), list(rows(kind)))
+            if kind == "queries":
+                for row in local:
+                    self.assertEqual(Query.from_dict({k:row[k] for k in
+                        ("fact", "effective_on", "known_on")}).case_id, row["case_id"])
+
+
+try:
+    import pyarrow
+    PARQUET_SUPPORTED = True
+except ImportError:
+    PARQUET_SUPPORTED = False
+
+
+@unittest.skipUnless(PARQUET_SUPPORTED, "optional Parquet test requires pyarrow")
+class TypedParquetTests(unittest.TestCase):
+    def test_packaged_parquet_values_and_schema_match_jsonl(self):
+        import pyarrow as pa
+        import pyarrow.parquet as pq
+        from examples.pep719.export_parquet import table
+        for kind in ("queries", "labels"):
+            shipped = pq.read_table(HERE / "dataset" / f"{kind}.parquet")
+            self.assertEqual(shipped.schema, table(kind).schema)
+            self.assertEqual(shipped.to_pylist(), list(rows(kind)))
+            if kind == "queries":
+                self.assertEqual(shipped.schema.field("known_on").type, pa.string())
+                self.assertEqual(shipped.schema.field("effective_on").type, pa.string())
+                for row in shipped.to_pylist():
+                    self.assertEqual(Query.from_dict({k:row[k] for k in
+                        ("fact", "effective_on", "known_on")}).case_id, row["case_id"])
+
+    def test_export_refuses_to_overwrite(self):
+        import tempfile
+        import pyarrow.parquet as pq
+        from examples.pep719.export_parquet import write
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "queries.parquet"
+            write("queries", output)
+            original = output.read_bytes()
+            self.assertEqual(pq.read_table(output).to_pylist(), list(rows("queries")))
+            with self.assertRaises(FileExistsError):
+                write("labels", output)
+            self.assertEqual(output.read_bytes(), original)
