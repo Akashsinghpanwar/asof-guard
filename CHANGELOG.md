@@ -2,6 +2,9 @@
 
 ## Unreleased (0.2.0.dev0)
 
+- Immutable fact index avoids scanning unrelated facts during decision and
+  boundary generation, with full-scan parity and deterministic work tests.
+
 - Optional pytest integration example and passing/failing CI checks.
 
 - Aggregate Markdown evidence and coverage summaries with unchanged CLI exit codes.

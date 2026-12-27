@@ -97,6 +97,10 @@ The observations file is an object with `corpus_sha256` (from the cases output)
 and an array `observations` containing objects with `query` and `response`.
 Use a pinned corpus snapshot, not the live latest revision, for repeatability.
 
+For many independent facts, the newer development checkout also includes a
+[reproducible scale benchmark](examples/SCALE.md) for indexed boundary
+generation. It preserves the complete matrix and evidence rules.
+
 ### Import an existing evidence spreadsheet
 
 For a trusted version manifest exported as CSV, use the [strict CSV importer](examples/CSV_IMPORT.md)

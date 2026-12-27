@@ -5,7 +5,7 @@ or vector-store dependency. Does not infer factual truth from arbitrary prose.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, timedelta
 import hashlib
 import json
@@ -166,6 +166,7 @@ class Corpus:
 
     records: tuple[Record, ...]
     by_id: Mapping[str, Record]
+    _by_fact: Mapping[str, tuple[Record, ...]] = field(repr=False)
     sha256: str
 
     def __init__(self, records: Iterable[Record]):
@@ -179,8 +180,13 @@ class Corpus:
         by_id = {r.source_id: r for r in ordered}
         if len(by_id) != len(ordered):
             raise ContractError("duplicate source_id (use a distinct ID for each fact version)")
+        grouped: dict[str, list[Record]] = {}
+        for record in ordered:
+            grouped.setdefault(record.fact, []).append(record)
+        by_fact = {fact: tuple(group) for fact, group in grouped.items()}
         object.__setattr__(self, "records", ordered)
         object.__setattr__(self, "by_id", MappingProxyType(by_id))
+        object.__setattr__(self, "_by_fact", MappingProxyType(by_fact))
         object.__setattr__(self, "sha256", hashlib.sha256(canonical([r.as_dict() for r in ordered]).encode()).hexdigest())
 
     @classmethod
@@ -192,7 +198,7 @@ class Corpus:
     def decide(self, q: Query) -> Decision:
         if type(q) is not Query:
             raise ContractError("expected a Query")
-        rows = [r for r in self.records if r.eligible(q)]
+        rows = [r for r in self._by_fact.get(q.fact, ()) if r.eligible(q)]
         if not rows:
             return Decision("abstain", "NO_ELIGIBLE_SOURCE", ())
         if len(rows) > 1:
@@ -207,9 +213,6 @@ class Corpus:
         """
         if type(limit) is not int or limit < 1:
             raise ContractError("limit must be a positive integer")
-        grouped: dict[str, list[Record]] = {}
-        for r in self.records:
-            grouped.setdefault(r.fact, []).append(r)
         def neighbors(dates: Iterable[date | None]) -> list[date]:
             result: set[date] = set()
             for d in dates:
@@ -220,7 +223,7 @@ class Corpus:
             return sorted(result)
         axes = []
         count = 0
-        for fact, rows in sorted(grouped.items()):
+        for fact, rows in sorted(self._by_fact.items()):
             effective = neighbors(d for r in rows for d in (r.effective_from, r.effective_to))
             known = neighbors(d for r in rows for d in (r.known_from, r.known_to))
             count += len(effective) * len(known)
