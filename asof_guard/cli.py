@@ -6,6 +6,7 @@ import sys
 from .core import Corpus, ContractError, Query, grade
 from .csv_import import import_csv
 from .suite import grade_suite
+from .schema import response_schema
 from .compare import compare_suites
 from .report import junit_xml, markdown_summary
 
@@ -28,6 +29,7 @@ def emit(data):
 def main(argv=None):
     p = argparse.ArgumentParser(prog="asof-guard")
     subs = p.add_subparsers(dest="command", required=True)
+    subs.add_parser("response-schema", help="export the strict structured generation JSON Schema")
     csv_import = subs.add_parser("import-csv", help="convert a trusted typed CSV evidence manifest to JSON")
     csv_import.add_argument("csv")
     cases = subs.add_parser("cases", help="generate boundary regression cases")
@@ -51,6 +53,9 @@ def main(argv=None):
     compare.add_argument("--limit", type=int, default=10000)
     args = p.parse_args(argv)
     try:
+        if args.command == "response-schema":
+            emit(response_schema())
+            return 0
         if args.command == "import-csv":
             with Path(args.csv).open(encoding="utf-8-sig", newline="") as stream:
                 corpus = import_csv(stream)

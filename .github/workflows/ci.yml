@@ -26,7 +26,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install build twine
+      - run: python -m pip install build twine jsonschema==4.26.0
+      - run: python -m unittest discover -s tests -p test_response_schema.py -v
       - run: python -m build
       - run: python -m twine check --strict dist/*
       - run: python -m pip install --no-deps dist/*.whl

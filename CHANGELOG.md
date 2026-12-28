@@ -2,6 +2,9 @@
 
 ## Unreleased (0.2.0.dev0)
 
+- Export a stricter, provider-neutral answer/abstention generation schema;
+  retain existing grading diagnostics and replay archived invalid completions.
+
 - Local llama.cpp-compatible structured model-output example, bounded smoke/full capture and strict errors.
 
 - Tested Promptfoo Python adapter and strict coverage verifier for exported evidence regressions.
