@@ -37,7 +37,7 @@ Full boundary replay: 15/36 -> 36/36
 This is actual scripted retrieval on a synthetic fixture, not a model accuracy
 benchmark. Use `asof-guard demo --format json` for machine-readable diagnostics.
 
-[Full developer guide](GUIDE.md) · [Animated explanation](https://dev.to/akashsinghpanwar/your-rag-got-the-date-right-why-did-the-citation-still-fail-4577) · [Public benchmark dataset](https://huggingface.co/datasets/akash018/asof-guard-pep719)
+[Open in Colab](https://colab.research.google.com/github/Akashsinghpanwar/asof-guard/blob/main/examples/quickstart.ipynb) · [Notebook source](examples/quickstart.ipynb) · [Full developer guide](GUIDE.md) · [Animated explanation](https://dev.to/akashsinghpanwar/your-rag-got-the-date-right-why-did-the-citation-still-fail-4577) · [Public benchmark dataset](https://huggingface.co/datasets/akash018/asof-guard-pep719)
 
 ## Why two dates?
 

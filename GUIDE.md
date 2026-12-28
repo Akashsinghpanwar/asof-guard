@@ -76,6 +76,8 @@ the alpha package and the development checkout.
 
 ## Try it in 30 seconds
 
+Prefer notebooks? [Open the quickstart in Colab](https://colab.research.google.com/github/Akashsinghpanwar/asof-guard/blob/main/examples/quickstart.ipynb) or run [the notebook](examples/quickstart.ipynb) in a fresh Jupyter kernel. It installs a CI-pinned revision and runs the bundled demonstration and a small custom manifest. No API key or model call.
+
 The CI-pinned development package now includes a self-contained CLI demo.
 Install in a fresh environment with Python and Git; no repository checkout,
 API key, model or external fixture is required:
