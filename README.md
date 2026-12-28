@@ -37,7 +37,7 @@ Full boundary replay: 15/36 -> 36/36
 This is actual scripted retrieval on a synthetic fixture, not a model accuracy
 benchmark. Use `asof-guard demo --format json` for machine-readable diagnostics.
 
-[Open in Colab](https://colab.research.google.com/github/Akashsinghpanwar/asof-guard/blob/main/examples/quickstart.ipynb) · [Notebook source](examples/quickstart.ipynb) · [Full developer guide](GUIDE.md) · [Animated explanation](https://dev.to/akashsinghpanwar/your-rag-got-the-date-right-why-did-the-citation-still-fail-4577) · [Public benchmark dataset](https://huggingface.co/datasets/akash018/asof-guard-pep719)
+[Download v0.2.0](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.2.0) · [Open in Colab](https://colab.research.google.com/github/Akashsinghpanwar/asof-guard/blob/main/examples/quickstart.ipynb) · [Notebook source](examples/quickstart.ipynb) · [Full developer guide](GUIDE.md) · [Animated explanation](https://dev.to/akashsinghpanwar/your-rag-got-the-date-right-why-did-the-citation-still-fail-4577) · [Public benchmark dataset](https://huggingface.co/datasets/akash018/asof-guard-pep719)
 
 ## Why two dates?
 
@@ -102,12 +102,21 @@ without network access or model calls.
 
 ## Install
 
-The initial public [v0.1.0 alpha release](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.1.0)
-contains the core evaluator. It predates the bundled demo and newer adapters.
-The 30-second demo above uses the development version `0.2.0.dev0`, pinned to
-a commit that [passed all 12 CI jobs](https://github.com/Akashsinghpanwar/asof-guard/actions/runs/52326367834).
-There is no PyPI release yet. See [the full guide](GUIDE.md#install) for
-installing the original alpha or cloning reproducible examples.
+The verified [v0.2.0 GitHub pre-release](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.2.0)
+contains the SDK, CLI, archive benchmark, query-only exports, external JSONL
+assembly and several integrations. It includes a wheel, source package and SHA-256
+checksums. Install the fixed tag with Python 3.10+ and Git:
+
+```sh
+python -m pip install 'git+https://github.com/Akashsinghpanwar/asof-guard.git@v0.2.0'
+asof-guard --help
+```
+
+The 30-second installed demo, Qdrant example, cache replay and custom query
+plans landed on main **after** the reviewed v0.2.0 snapshot. The demo
+above pins an older CI-green development commit; current main identifies
+itself as `0.3.0.dev0`, not a published release. There is no PyPI release.
+See [the full guide](GUIDE.md#install) for a reproducible development checkout.
 
 ## Where it fits
 

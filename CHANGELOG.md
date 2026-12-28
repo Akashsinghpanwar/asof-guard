@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (0.2.0.dev0)
+## Unreleased (0.3.0.dev0)
 
 - Reusable GitHub composite action supports exact custom query-plan coverage with scoped JUnit diagnostics.
 
@@ -15,6 +15,8 @@
 - Self-contained installed CLI demo with bundled synthetic fixture; actual retrieval comparison in text or JSON without a source checkout.
 
 - Actual SQLite FTS5 ranking example exposes false abstentions from filtering after top-k; 168 boundary queries and ambiguity tests.
+
+## 0.2.0 (early alpha, 2026-12-28)
 
 - Assemble unordered external JSONL batches by trusted corpus digest and case ID; reject mismatched, duplicate or invalid records and retain missing-case coverage.
 

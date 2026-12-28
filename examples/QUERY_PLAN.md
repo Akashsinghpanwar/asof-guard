@@ -61,7 +61,7 @@ report = grade_suite(corpus, observations, query_plan=plan)
 
 The latest development composite action accepts a `query-plan` input in
 addition to the corpus and observation files. Use a reviewed commit
-containing this input (the original v0.1.0 action does not support it).
+containing this input (the published v0.2.0 action does not support it).
 For a checkout of this repository, the following local action invocation
 generates an explicit-plan JUnit report and fails CI on any missing case:
 
@@ -75,7 +75,7 @@ generates an explicit-plan JUnit report and fails CI on any missing case:
 ```
 
 For an external workflow, replace `./` with a verified immutable
-`Akashsinghpanwar/asof-guard@<commit-sha>` reference. Keep the plan and
+`Akashsinghpanwar/asof-guard@3a7c03b1149ccd355cf99abf5d63e68b93bb64a3` reference. Keep the plan and
 corpus under evaluator control; use a new report path and generate
 observations in an earlier read-only step. Without the optional input,
 the original boundary gate remains unchanged.
