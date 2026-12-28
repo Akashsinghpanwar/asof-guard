@@ -5,6 +5,7 @@ import asyncio
 from typing import Any, Awaitable, Callable
 
 from .core import ContractError, Corpus, _normalize_response
+from .plan import _planned_cases
 
 
 class CaptureError(RuntimeError):
@@ -17,10 +18,10 @@ class CaptureError(RuntimeError):
 
 
 def capture_suite(corpus: Corpus, respond: Callable[[dict[str, str]], dict[str, Any]],
-                  *, limit: int = 10000) -> dict[str, Any]:
-    """Run one synchronous application call per generated boundary query.
+                  *, limit: int = 10000, query_plan: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Run one synchronous application call per generated boundary or explicit plan query.
 
-    Preflight the full matrix and case limit before invoking the callback. The
+    Preflight the full matrix or explicit plan and case limit before invoking the callback. The
     callback receives a fresh query dict, never an expected answer. Snapshot
     the returned structured response so later mutations cannot change results.
     Abort on errors without silently skipping cases or substituting abstentions.
@@ -28,7 +29,7 @@ def capture_suite(corpus: Corpus, respond: Callable[[dict[str, str]], dict[str, 
     """
     if not callable(respond):
         raise ContractError("respond must be callable")
-    cases = corpus.query_cases(limit=limit)
+    cases = _planned_cases(corpus, query_plan, limit=limit)
     if not cases:
         raise ContractError("capture requires a nonempty boundary matrix")
     observations = []
@@ -53,6 +54,7 @@ async def capture_suite_async(
     *,
     limit: int = 10000,
     max_concurrency: int = 1,
+    query_plan: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Capture complete observations with a bounded number of async workers.
 
@@ -66,7 +68,7 @@ async def capture_suite_async(
         raise ContractError("respond must be callable")
     if type(max_concurrency) is not int or max_concurrency < 1:
         raise ContractError("max_concurrency must be a positive integer")
-    cases = corpus.query_cases(limit=limit)
+    cases = _planned_cases(corpus, query_plan, limit=limit)
     if not cases:
         raise ContractError("capture requires a nonempty boundary matrix")
     observations: list[dict[str, Any] | None] = [None] * len(cases)

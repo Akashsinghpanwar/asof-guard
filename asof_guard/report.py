@@ -22,6 +22,10 @@ def junit_xml(report: dict[str, Any]) -> str:
         for key in ("complete", "expected", "observed", "covered"):
             ET.SubElement(properties, "property", name="coverage." + key, value=str(coverage[key]).lower())
 
+        if coverage.get("scope") == "query_plan":
+            for key in ("scope", "plan_sha256"):
+                ET.SubElement(properties, "property", name="coverage." + key, value=coverage[key])
+
     counts = Counter()
     tests = failures = 0
     for row in report["results"]:
@@ -83,12 +87,15 @@ def markdown_summary(report: dict[str, Any]) -> str:
         f"| Correct evidence | {summary['evidence_correct']} |",
         f"| Correct value, incorrect evidence | {value_only} |",
         "",
-        "## Boundary coverage",
+        "## Explicit query-plan coverage" if coverage and coverage.get("scope") == "query_plan"
+        else "## Boundary coverage",
         "",
     ]
     if coverage is None:
         lines.append("Not checked. Only the supplied observations were graded.")
     else:
+        if coverage.get("scope") == "query_plan":
+            lines.extend([f"Query plan SHA-256: `{coverage['plan_sha256']}`", ""])
         lines.extend([
             "| Coverage metric | Count |",
             "| --- | ---: |",

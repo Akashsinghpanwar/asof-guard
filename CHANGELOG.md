@@ -2,6 +2,8 @@
 
 ## Unreleased (0.2.0.dev0)
 
+- Explicit query-only plans for curated regression queries, enforced through capture, assembly, suite coverage and paired comparison.
+
 - Actual Qdrant local-mode vector queries with two-date payload filtering and complete synthetic/archive replays.
 
 - Warm-cache regression replay across both boundary orders; incomplete cache keys leak future or stale evidence despite correct retrieval.

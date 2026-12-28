@@ -1,0 +1,5 @@
+[
+  {"fact":"refund_days","effective_on":"2026-02-10","known_on":"2026-02-10"},
+  {"fact":"refund_days","effective_on":"2026-02-10","known_on":"2026-03-15"},
+  {"fact":"unpublished_policy","effective_on":"2026-02-10","known_on":"2026-02-10"}
+]

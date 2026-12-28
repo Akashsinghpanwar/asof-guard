@@ -5,6 +5,7 @@ import json
 from typing import Iterable, Any
 
 from .core import Corpus, ContractError, fields, ident, _normalize_response
+from .plan import _planned_cases
 
 
 def _unique(pairs):
@@ -20,8 +21,12 @@ def _invalid_constant(value):
     raise ContractError(f"invalid JSON constant: {value}")
 
 
-def assemble_batch(corpus: Corpus, lines: Iterable[str], *, limit: int = 10000) -> dict[str, Any]:
+def assemble_batch(corpus: Corpus, lines: Iterable[str], *, limit: int = 10000,
+                   query_plan: dict[str, Any] | None = None) -> dict[str, Any]:
     """Join JSONL responses by digest and case ID, in evaluator query order.
+
+    With query_plan, join against its exact trusted queries instead of the
+    generated boundary matrix. Supply the same plan when grading.
 
     Each row must carry corpus_sha256, case_id and response only.
     Unknown/duplicate IDs, stale digests and invalid rows abort the entire
@@ -29,7 +34,7 @@ def assemble_batch(corpus: Corpus, lines: Iterable[str], *, limit: int = 10000) 
     to report coverage failures. No candidate-authored query or gold fields
     are accepted. Assembly validates structure, not factual accuracy.
     """
-    cases = corpus.query_cases(limit=limit)
+    cases = _planned_cases(corpus, query_plan, limit=limit)
     if not cases:
         raise ContractError("assembly requires a nonempty boundary matrix")
     queries = {case["case_id"]: case["query"] for case in cases}

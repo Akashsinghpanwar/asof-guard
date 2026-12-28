@@ -7,6 +7,7 @@ from .core import Corpus, ContractError, Query, grade
 from .csv_import import import_csv
 from .batch import assemble_batch
 from .audit import audit_corpus
+from .plan import make_query_plan
 from .demo import demo_report, render_demo
 from .suite import grade_suite
 from .schema import response_schema
@@ -41,6 +42,10 @@ def main(argv=None):
     cases.add_argument("corpus")
     cases.add_argument("--limit", type=int, default=10000)
     cases.add_argument("--queries-only", action="store_true", help="omit gold decisions from candidate inputs")
+    plan = subs.add_parser("plan", help="create a query-only plan from explicit application queries")
+    plan.add_argument("corpus")
+    plan.add_argument("queries")
+    plan.add_argument("--limit", type=int, default=10000)
     audit = subs.add_parser("audit", help="preflight a trusted corpus for boundary scope and ambiguity")
     audit.add_argument("corpus")
     audit.add_argument("--limit", type=int, default=10000)
@@ -50,6 +55,7 @@ def main(argv=None):
     assemble.add_argument("corpus")
     assemble.add_argument("responses")
     assemble.add_argument("--limit", type=int, default=10000)
+    assemble.add_argument("--plan", help="use an explicit trusted query plan instead of generated boundaries")
     check = subs.add_parser("check", help="grade a single observed response")
     check.add_argument("corpus")
     check.add_argument("query")
@@ -61,11 +67,13 @@ def main(argv=None):
     suite.add_argument("--limit", type=int, default=10000, help="maximum generated cases in complete mode")
     suite.add_argument("--format", choices=("json", "junit", "markdown"), default="json",
                        help="JSON diagnostics, JUnit XML, or Markdown summary")
+    suite.add_argument("--plan", help="enforce exact coverage of an explicit trusted query plan")
     compare = subs.add_parser("compare", help="compare two complete captured suites for new regressions")
     compare.add_argument("corpus")
     compare.add_argument("baseline")
     compare.add_argument("candidate")
     compare.add_argument("--limit", type=int, default=10000)
+    compare.add_argument("--plan", help="compare against the same explicit trusted query plan")
     args = p.parse_args(argv)
     try:
         if args.command == "demo":
@@ -87,6 +95,14 @@ def main(argv=None):
             emit([r.as_dict() for r in corpus.records])
             return 0
         corpus = Corpus.from_json(load(args.corpus))
+        if args.command == "plan":
+            emit(make_query_plan(corpus, load(args.queries), limit=args.limit))
+            return 0
+        query_plan = None
+        if getattr(args, "plan", None) is not None:
+            query_plan = load(args.plan)
+            if not isinstance(query_plan, dict):
+                raise ContractError("expected a query plan object")
         if args.command == "audit":
             report = audit_corpus(corpus, limit=args.limit)
             emit(report)
@@ -97,7 +113,7 @@ def main(argv=None):
             return 0
         if args.command == "assemble":
             with Path(args.responses).open(encoding="utf-8") as stream:
-                emit(assemble_batch(corpus, stream, limit=args.limit))
+                emit(assemble_batch(corpus, stream, limit=args.limit, query_plan=query_plan))
             return 0
         if args.command == "check":
             result = grade(corpus, Query.from_dict(load(args.query)), load(args.response))
@@ -105,11 +121,11 @@ def main(argv=None):
             return 0 if result["passed"] else 1
         if args.command == "compare":
             report = compare_suites(corpus, load(args.baseline), load(args.candidate),
-                                    limit=args.limit)
+                                    limit=args.limit, query_plan=query_plan)
             emit(report)
             return 0 if report["no_regressions"] else 1
         report = grade_suite(corpus, load(args.observations), require_complete=args.require_complete,
-                             limit=args.limit)
+                             limit=args.limit, query_plan=query_plan)
         if args.format == "junit":
             print(junit_xml(report))
         elif args.format == "markdown":

@@ -8,15 +8,15 @@ from .suite import grade_suite
 
 
 def compare_suites(corpus: Corpus, baseline: dict[str, Any], candidate: dict[str, Any], *,
-                   limit: int = 10000) -> dict[str, Any]:
+                   limit: int = 10000, query_plan: dict[str, Any] | None = None) -> dict[str, Any]:
     """Check for newly failing value or evidence dimensions on matched case IDs.
 
-    Both captures must cover the complete generated matrix exactly once.
+    Both captures must cover the complete generated matrix or explicit query plan exactly once.
     Pre-existing failures do not cause a new regression, but they remain in the
     absolute summaries. Never infer stability from only an aggregate score.
     """
-    old = grade_suite(corpus, baseline, require_complete=True, limit=limit)
-    new = grade_suite(corpus, candidate, require_complete=True, limit=limit)
+    old = grade_suite(corpus, baseline, require_complete=True, limit=limit, query_plan=query_plan)
+    new = grade_suite(corpus, candidate, require_complete=True, limit=limit, query_plan=query_plan)
     comparable = old["coverage"]["complete"] and new["coverage"]["complete"]
     report = {
         "corpus_sha256": corpus.sha256,
