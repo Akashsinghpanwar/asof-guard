@@ -8,6 +8,7 @@ from .csv_import import import_csv
 from .batch import assemble_batch
 from .audit import audit_corpus
 from .plan import make_query_plan
+from .explain import explain_response, render_explanation
 from .demo import demo_report, render_demo
 from .suite import grade_suite
 from .schema import response_schema
@@ -60,6 +61,11 @@ def main(argv=None):
     check.add_argument("corpus")
     check.add_argument("query")
     check.add_argument("response")
+    explain = subs.add_parser("explain", help="show eligibility and version intervals for each emitted citation")
+    explain.add_argument("corpus")
+    explain.add_argument("query")
+    explain.add_argument("response")
+    explain.add_argument("--format", choices=("text", "json"), default="text")
     suite = subs.add_parser("suite", help="grade a frozen list of observed cases")
     suite.add_argument("corpus")
     suite.add_argument("observations")
@@ -119,6 +125,13 @@ def main(argv=None):
             result = grade(corpus, Query.from_dict(load(args.query)), load(args.response))
             emit(result)
             return 0 if result["passed"] else 1
+        if args.command == "explain":
+            report = explain_response(corpus, Query.from_dict(load(args.query)), load(args.response))
+            if args.format == "json":
+                emit(report)
+            else:
+                print(render_explanation(report))
+            return 0 if report["grade"]["passed"] else 1
         if args.command == "compare":
             report = compare_suites(corpus, load(args.baseline), load(args.candidate),
                                     limit=args.limit, query_plan=query_plan)

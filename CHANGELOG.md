@@ -2,6 +2,8 @@
 
 ## Unreleased (0.3.0.dev0)
 
+- Per-citation local debugging with actual emitted IDs, shared eligibility diagnostics and exact version intervals.
+
 - Reusable GitHub composite action supports exact custom query-plan coverage with scoped JUnit diagnostics.
 
 - Explicit query-only plans for curated regression queries, enforced through capture, assembly, suite coverage and paired comparison.

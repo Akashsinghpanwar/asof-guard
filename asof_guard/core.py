@@ -271,6 +271,24 @@ def _normalize_response(observed: dict[str, Any]) -> dict[str, Any]:
     return response
 
 
+def _citation_issues(record: Record | None, q: Query) -> list[str]:
+    """Shared, citation-specific scope and date checks."""
+    if record is None:
+        return ["UNKNOWN_CITATION"]
+    if record.fact != q.fact:
+        return ["WRONG_FACT"]
+    issues = []
+    if record.known_from > q.known_on:
+        issues.append("FUTURE_KNOWLEDGE")
+    elif record.known_to is not None and q.known_on >= record.known_to:
+        issues.append("SUPERSEDED_KNOWLEDGE")
+    if record.effective_from > q.effective_on:
+        issues.append("NOT_YET_EFFECTIVE")
+    elif record.effective_to is not None and q.effective_on >= record.effective_to:
+        issues.append("EXPIRED_EFFECTIVE_VERSION")
+    return issues
+
+
 def grade(corpus: Corpus, q: Query, observed: dict[str, Any]) -> dict[str, Any]:
     """Grade structured answer/abstention separately for value and evidence.
 
@@ -295,20 +313,7 @@ def grade(corpus: Corpus, q: Query, observed: dict[str, Any]) -> dict[str, Any]:
         if len(set(ids)) != len(ids):
             issues.append("DUPLICATE_CITATION")
         for source_id in ids:
-            r = corpus.by_id.get(source_id)
-            if r is None:
-                issues.append("UNKNOWN_CITATION")
-            elif r.fact != q.fact:
-                issues.append("WRONG_FACT")
-            else:
-                if r.known_from > q.known_on:
-                    issues.append("FUTURE_KNOWLEDGE")
-                elif r.known_to is not None and q.known_on >= r.known_to:
-                    issues.append("SUPERSEDED_KNOWLEDGE")
-                if r.effective_from > q.effective_on:
-                    issues.append("NOT_YET_EFFECTIVE")
-                elif r.effective_to is not None and q.effective_on >= r.effective_to:
-                    issues.append("EXPIRED_EFFECTIVE_VERSION")
+            issues.extend(_citation_issues(corpus.by_id.get(source_id), q))
         evidence_ok = expected.status == "answer" and ids == list(expected.source_ids)
         if not evidence_ok:
             issues.append("CITATION_MISMATCH")
