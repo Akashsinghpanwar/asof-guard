@@ -6,6 +6,7 @@ import sys
 from .core import Corpus, ContractError, Query, grade
 from .csv_import import import_csv
 from .batch import assemble_batch
+from .audit import audit_corpus
 from .demo import demo_report, render_demo
 from .suite import grade_suite
 from .schema import response_schema
@@ -40,6 +41,11 @@ def main(argv=None):
     cases.add_argument("corpus")
     cases.add_argument("--limit", type=int, default=10000)
     cases.add_argument("--queries-only", action="store_true", help="omit gold decisions from candidate inputs")
+    audit = subs.add_parser("audit", help="preflight a trusted corpus for boundary scope and ambiguity")
+    audit.add_argument("corpus")
+    audit.add_argument("--limit", type=int, default=10000)
+    audit.add_argument("--require-unambiguous", action="store_true",
+                       help="exit 1 if any boundary query has multiple eligible revisions")
     assemble = subs.add_parser("assemble", help="join external JSONL responses to trusted boundary queries")
     assemble.add_argument("corpus")
     assemble.add_argument("responses")
@@ -81,6 +87,10 @@ def main(argv=None):
             emit([r.as_dict() for r in corpus.records])
             return 0
         corpus = Corpus.from_json(load(args.corpus))
+        if args.command == "audit":
+            report = audit_corpus(corpus, limit=args.limit)
+            emit(report)
+            return 1 if args.require_unambiguous and not report["unambiguous"] else 0
         if args.command == "cases":
             rows = corpus.query_cases(limit=args.limit) if args.queries_only else corpus.cases(limit=args.limit)
             emit({"corpus_sha256": corpus.sha256, "cases": rows})

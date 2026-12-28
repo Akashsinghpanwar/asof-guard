@@ -87,7 +87,7 @@ with a read-only application callback. No gold labels are passed to it.
 | Existing tests | [pytest](examples/PYTEST.md), [paired regression gate](GUIDE.md#compare-candidate-and-baseline-without-hiding-regressions) |
 | Agent frameworks | [LangChain](examples/LANGCHAIN.md), [Promptfoo](examples/PROMPTFOO.md) |
 | SQL or search | [SQLite](examples/SQLITE.md), [FTS5 cutoff starvation](examples/FTS.md) |
-| Versioned data | [CSV import](examples/CSV_IMPORT.md), [activation and rollback](examples/activation/README.md) |
+| Versioned data | [CSV import](examples/CSV_IMPORT.md), [activation and rollback](examples/activation/README.md), [manifest audit (latest main)](examples/AUDIT.md) |
 | Structured model output | [Response schema](examples/RESPONSE_SCHEMA.md), [local model audit](examples/LOCAL_MODEL.md) |
 
 ## Interactive playground

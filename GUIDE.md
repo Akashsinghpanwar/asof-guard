@@ -139,6 +139,12 @@ limitations and a replay of actual malformed model responses, plus a [paired loc
 audit](examples/LOCAL_MODEL.md#paired-decoder-audit-28-dec-2026). The grader still
 checks values and evidence independently.
 
+### Audit a version manifest before model calls
+
+The latest development checkout includes `audit`; review ambiguous
+eligible revisions and the exact boundary-query count before dispatching
+your application. See [the manifest audit guide](examples/AUDIT.md).
+
 ### Import an existing evidence spreadsheet
 
 For a trusted version manifest exported as CSV, use the [strict CSV importer](examples/CSV_IMPORT.md)

@@ -2,6 +2,8 @@
 
 ## Unreleased (0.2.0.dev0)
 
+- Offline corpus audit with exact boundary-query counts, ambiguity diagnostics and an opt-in strict ambiguity gate.
+
 - Self-contained installed CLI demo with bundled synthetic fixture; actual retrieval comparison in text or JSON without a source checkout.
 
 - Actual SQLite FTS5 ranking example exposes false abstentions from filtering after top-k; 168 boundary queries and ambiguity tests.
