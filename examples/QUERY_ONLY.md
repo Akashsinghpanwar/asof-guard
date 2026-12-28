@@ -67,3 +67,55 @@ callbacks. Complete-coverage grading now computes only the expected
 query IDs for its coverage preflight, then grades actual observations.
 `corpus.cases()` and default CLI behavior still emit the full labelled
 matrix for backward compatibility.
+
+## Join asynchronous or external batch results
+
+When a query runner returns responses in a different order, you do not
+need it to repeat the query fields. Export one JSON object per line with
+exactly these fields:
+
+```json
+{"corpus_sha256":"<digest copied from candidate query export>","case_id":"<case ID copied from query>","response":{"status":"answer","value":30,"source_ids":["refund-v1"]}}
+```
+
+On the evaluator, use the original trusted corpus to reconstruct the queries:
+
+```sh
+python -m asof_guard assemble examples/corpus.json responses.jsonl > observations.json
+python -m asof_guard suite examples/corpus.json observations.json --require-complete
+```
+
+The development command `assemble` (Python: `assemble_batch(corpus, lines)`)
+accepts unordered output and rejects stale corpus digests, unknown or duplicate
+case IDs, candidate-supplied query fields, malformed responses and duplicate
+JSON keys. It produces no partial output on malformed input. It does **not**
+invent missing responses or decide whether the returned evidence is correct.
+An empty or incomplete result file can be assembled, but the required
+complete-suite command exits 1 and reports missing cases. Use both commands
+in CI, with shell error handling, and match the `--limit` values if needed.
+
+Reproduce a shuffled, independent offline candidate run (no model or network):
+
+```sh
+python -m asof_guard cases examples/corpus.json --queries-only > queries.json
+python - <<'PY'
+import json
+from pathlib import Path
+from examples.retrieval_demo import retrieve
+batch = json.loads(Path("queries.json").read_text())
+records = json.loads(Path("examples/corpus.json").read_text())
+with Path("responses.jsonl").open("w") as out:
+    for case in reversed(batch["cases"]):
+        row = {"corpus_sha256": batch["corpus_sha256"],
+               "case_id": case["case_id"],
+               "response": retrieve(records, case["query"], point_in_time=True)}
+        out.write(json.dumps(row) + "\n")
+PY
+python -m asof_guard assemble examples/corpus.json responses.jsonl > observations.json
+python -m asof_guard suite examples/corpus.json observations.json --require-complete --format markdown
+```
+
+A digest detects snapshot mismatches but is not an authentication mechanism:
+an untrusted candidate can copy IDs or report fabricated outputs, so maintain
+independent capture controls. For a public PEP 719 dataset runner, carry
+the dataset's `corpus_sha256` and `case_id` through the same JSONL pipeline.

@@ -5,6 +5,7 @@ from pathlib import Path
 import sys
 from .core import Corpus, ContractError, Query, grade
 from .csv_import import import_csv
+from .batch import assemble_batch
 from .suite import grade_suite
 from .schema import response_schema
 from .compare import compare_suites
@@ -36,6 +37,10 @@ def main(argv=None):
     cases.add_argument("corpus")
     cases.add_argument("--limit", type=int, default=10000)
     cases.add_argument("--queries-only", action="store_true", help="omit gold decisions from candidate inputs")
+    assemble = subs.add_parser("assemble", help="join external JSONL responses to trusted boundary queries")
+    assemble.add_argument("corpus")
+    assemble.add_argument("responses")
+    assemble.add_argument("--limit", type=int, default=10000)
     check = subs.add_parser("check", help="grade a single observed response")
     check.add_argument("corpus")
     check.add_argument("query")
@@ -66,6 +71,10 @@ def main(argv=None):
         if args.command == "cases":
             rows = corpus.query_cases(limit=args.limit) if args.queries_only else corpus.cases(limit=args.limit)
             emit({"corpus_sha256": corpus.sha256, "cases": rows})
+            return 0
+        if args.command == "assemble":
+            with Path(args.responses).open(encoding="utf-8") as stream:
+                emit(assemble_batch(corpus, stream, limit=args.limit))
             return 0
         if args.command == "check":
             result = grade(corpus, Query.from_dict(load(args.query)), load(args.response))

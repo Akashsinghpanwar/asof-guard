@@ -65,12 +65,12 @@ the examples from the repository without installing the core package.
 ```sh
 git clone https://github.com/Akashsinghpanwar/asof-guard.git
 cd asof-guard
-git checkout --detach 3ea4869f053c76f90e4e79bfee1f7ea094362bf6
+git checkout --detach 96cc9b13782e20fe502ffb09a51c2e42b2d48135
 # Optional: install this checkout's CLI and Python package
 python -m pip install -e .
 ```
 
-The [CI run for that revision](https://github.com/Akashsinghpanwar/asof-guard/actions/runs/52296700386)
+The [CI run for that revision](https://github.com/Akashsinghpanwar/asof-guard/actions/runs/52301090892)
 passed all twelve jobs. Use a fresh virtual environment if switching between
 the alpha package and the development checkout.
 
@@ -99,6 +99,9 @@ without calculating or disclosing expected labels to your candidate. See
 [the external runner guide](examples/QUERY_ONLY.md). Use the returned
 query fields with your own AI pipeline. Capture its actual structured
 output, then run `python -m asof_guard suite corpus.json observations.json`.
+For unordered external JSONL results, the latest development checkout also
+includes `assemble`, which joins responses to trusted queries by snapshot
+digest and case ID ([batch guide](examples/QUERY_ONLY.md#join-asynchronous-or-external-batch-results)).
 The observations file is an object with `corpus_sha256` (from the cases output)
 and an array `observations` containing objects with `query` and `response`.
 Use a pinned corpus snapshot, not the live latest revision, for repeatability.

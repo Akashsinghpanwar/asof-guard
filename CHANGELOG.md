@@ -2,6 +2,8 @@
 
 ## Unreleased (0.2.0.dev0)
 
+- Assemble unordered external JSONL batches by trusted corpus digest and case ID; reject mismatched, duplicate or invalid records and retain missing-case coverage.
+
 - Query-only boundary export for external runners; capture and coverage preflight no longer compute unused gold labels.
 
 - Optional disjoint answer/abstention decoder target in the local integer fixture.
