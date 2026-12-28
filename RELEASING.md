@@ -1,9 +1,8 @@
 # Maintainer release checklist
 
-The initial public GitHub release is `v0.1.0`. It is immutable; do not move
-its tag, replace its archive, or treat the newer development checkout as
-that release. Main currently uses the development identifier `0.2.0.dev0`
-to distinguish later builds. No new release or PyPI upload has been made.
+Release tags must be immutable; do not move a tag or replace its archive.
+This v0.2.0 candidate is based on the reviewed snapshot from 28 December
+2026, separate from newer development on main. No PyPI upload is included.
 
 ## 1. Verify a clean candidate
 

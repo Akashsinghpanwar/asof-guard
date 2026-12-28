@@ -9,4 +9,4 @@ from .report import junit_xml, markdown_summary
 from .capture import CaptureError, capture_suite, capture_suite_async
 
 __all__ = ["Corpus", "ContractError", "Decision", "Query", "Record", "grade", "grade_suite", "assemble_batch", "compare_suites", "junit_xml", "markdown_summary", "CaptureError", "capture_suite", "capture_suite_async", "response_schema"]
-__version__ = "0.2.0.dev0"
+__version__ = "0.2.0"

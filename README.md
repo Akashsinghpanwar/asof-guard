@@ -20,7 +20,7 @@ passed all 132. This is a deterministic replay, not model-accuracy data.
 [Read the developer tutorial](examples/pep719/tutorial.md) ·
 [Watch the animated explanation on DEV](https://dev.to/akashsinghpanwar/your-rag-got-the-date-right-why-did-the-citation-still-fail-4577) ·
 [Try the offline playground](#interactive-playground) ·
-[Initial alpha release](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.1.0) ·
+[v0.2.0 release](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.2.0) ·
 [Share a use case or issue](https://github.com/Akashsinghpanwar/asof-guard/issues/new/choose)
 
 ![Archived Python 3.13 schedule replay: same May 8 value, October 9 citation fails a September 15 cutoff; date-aware September 7 citation passes. Latest-only passes 72 of 132 cases; date-aware passes 132 of 132.](docs/evidence-flow.png)
@@ -43,36 +43,29 @@ regenerate the page with `python -m examples.build_playground`.
 
 ## Install
 
-**Initial alpha (v0.1.0):** Python 3.10 or newer. Install the exact published tag:
+**Early alpha (v0.2.0):** Python 3.10 or newer. Install the exact GitHub tag:
 
 ```sh
-python -m pip install 'git+https://github.com/Akashsinghpanwar/asof-guard.git@v0.1.0'
+python -m pip install 'git+https://github.com/Akashsinghpanwar/asof-guard.git@v0.2.0'
 asof-guard --help
 ```
 
-This installs the initial alpha core. No PyPI distribution is claimed yet.
-Newer development builds identify themselves as `0.2.0.dev0`; this is not
-a release tag or a published package.
-The interactive playground, archive fixture, async capture, LangChain and
-SQLite examples, paired comparison, and CSV import landed afterward on main.
+No PyPI distribution is claimed. The [initial v0.1.0 release](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.1.0)
+predates the later examples and adapters.
 
-**Current examples and integrations:** clone a specific, CI-green
-development revision containing the playground, CSV import, paired comparison,
-Markdown summaries, pytest and Promptfoo examples, and the paired local
-decoder audit. Any newer example is marked separately. You can run
-the examples from the repository without installing the core package.
+**Examples and integrations:** clone the released snapshot for reproducibility:
 
 ```sh
-git clone https://github.com/Akashsinghpanwar/asof-guard.git
+git clone --branch v0.2.0 https://github.com/Akashsinghpanwar/asof-guard.git
 cd asof-guard
-git checkout --detach 96cc9b13782e20fe502ffb09a51c2e42b2d48135
 # Optional: install this checkout's CLI and Python package
 python -m pip install -e .
 ```
 
-The [CI run for that revision](https://github.com/Akashsinghpanwar/asof-guard/actions/runs/52301090892)
-passed all twelve jobs. Use a fresh virtual environment if switching between
-the alpha package and the development checkout.
+This tag contains the frozen archive, playground, async capture, LangChain,
+SQLite, Promptfoo, query-only export and JSONL assembly. Main may contain
+newer development features. Use separate virtual environments for different
+versions.
 
 ## Try it in 30 seconds
 

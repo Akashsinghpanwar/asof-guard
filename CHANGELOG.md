@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (0.2.0.dev0)
+## 0.2.0 (early alpha, 2026-12-28)
 
 - Assemble unordered external JSONL batches by trusted corpus digest and case ID; reject mismatched, duplicate or invalid records and retain missing-case coverage.
 
