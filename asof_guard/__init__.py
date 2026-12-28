@@ -7,11 +7,12 @@ from .audit import audit_corpus
 from .plan import make_query_plan
 from .delta import plan_changes
 from .history import audit_history
+from .repeat import grade_repeated_suites
 from .explain import explain_response
 from .schema import response_schema
 from .compare import compare_suites
 from .report import junit_xml, markdown_summary
 from .capture import CaptureError, capture_suite, capture_suite_async
 
-__all__ = ["Corpus", "ContractError", "Decision", "Query", "Record", "grade", "grade_suite", "assemble_batch", "audit_corpus", "compare_suites", "junit_xml", "markdown_summary", "CaptureError", "capture_suite", "capture_suite_async", "response_schema", "make_query_plan", "explain_response", "plan_changes", "audit_history"]
+__all__ = ["Corpus", "ContractError", "Decision", "Query", "Record", "grade", "grade_suite", "assemble_batch", "audit_corpus", "compare_suites", "junit_xml", "markdown_summary", "CaptureError", "capture_suite", "capture_suite_async", "response_schema", "make_query_plan", "explain_response", "plan_changes", "audit_history", "grade_repeated_suites"]
 __version__ = "0.3.0.dev0"

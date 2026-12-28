@@ -10,6 +10,7 @@ from .audit import audit_corpus
 from .plan import make_query_plan
 from .delta import plan_changes
 from .history import audit_history
+from .repeat import grade_repeated_suites
 from .explain import explain_response, render_explanation
 from .demo import demo_report, render_demo
 from .suite import grade_suite
@@ -86,6 +87,13 @@ def main(argv=None):
     suite.add_argument("--format", choices=("json", "junit", "markdown"), default="json",
                        help="JSON diagnostics, JUnit XML, or Markdown summary")
     suite.add_argument("--plan", help="enforce exact coverage of an explicit trusted query plan")
+    repeated = subs.add_parser("repeat-suite", help="gate independently captured repeated runs on exact coverage")
+    repeated.add_argument("corpus")
+    repeated.add_argument("observations", nargs="*")
+    repeated.add_argument("--trials", type=int, required=True, help="exact expected number of trial captures")
+    repeated.add_argument("--limit", type=int, default=10000)
+    repeated.add_argument("--max-observations", type=int, default=100000)
+    repeated.add_argument("--plan", help="use an explicit trusted query plan")
     compare = subs.add_parser("compare", help="compare two complete captured suites for new regressions")
     compare.add_argument("corpus")
     compare.add_argument("baseline")
@@ -153,6 +161,12 @@ def main(argv=None):
             else:
                 print(render_explanation(report))
             return 0 if report["grade"]["passed"] else 1
+        if args.command == "repeat-suite":
+            report = grade_repeated_suites(corpus, [load(path) for path in args.observations],
+                                           expected_trials=args.trials, limit=args.limit,
+                                           max_observations=args.max_observations, query_plan=query_plan)
+            emit(report)
+            return 0 if report["all_passed"] else 1
         if args.command == "compare":
             report = compare_suites(corpus, load(args.baseline), load(args.candidate),
                                     limit=args.limit, query_plan=query_plan)
