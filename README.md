@@ -16,26 +16,63 @@ Evidence:     FAIL — FUTURE_KNOWLEDGE
 No LLM judge, API key, telemetry, or vector database required. MIT licensed;
 early alpha with a dependency-free runtime.
 
-## Try it in 30 seconds
+## Try the released version
 
-Install the tested development revision in a fresh Python 3.10+ environment
-with Git, then run its bundled offline demo:
+Install the verified v0.2.0 wheel in a fresh Python 3.10+ environment. No Git
+checkout, API credentials or extra runtime packages required.
+
+```sh
+python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.2.0/asof_guard-0.2.0-py3-none-any.whl#sha256=40de5eeca4d75259dc82566073f79ce4ca24417eee63ae572cb1802873a41e86'
+```
+
+Paste this into a Python file or interpreter. Both revisions say 30 days,
+but the correction was not known until March 15.
+
+<!-- release-quickstart:start -->
+```python
+from asof_guard import Corpus, Query, grade
+
+corpus = Corpus.from_json([
+    dict(source_id="old", fact="refund_days", value=30,
+         effective_from="2026-01-01", known_from="2025-12-01",
+         known_to="2026-03-15"),
+    dict(source_id="corrected", fact="refund_days", value=30,
+         effective_from="2026-01-01", known_from="2026-03-15"),
+])
+query = Query.from_dict(dict(fact="refund_days",
+                            effective_on="2026-02-10", known_on="2026-02-10"))
+for source in ("corrected", "old"):
+    result = grade(corpus, query, dict(status="answer", value=30,
+                                      source_ids=[source]))
+    print(source, result["value_ok"], result["evidence_ok"])
+```
+<!-- release-quickstart:end -->
+
+```text
+corrected True False
+old True True
+```
+
+The third column checks the cited version, not the answer value. The
+[copyable CI starter](examples/starter/README.md) runs a complete boundary
+replay against the same release.
+
+<details>
+<summary>Try the larger 36-case development demo (requires Git)</summary>
+
+In a separate fresh environment:
 
 ```sh
 python -m pip install 'git+https://github.com/Akashsinghpanwar/asof-guard.git@eaa7c2183da0f7a1fd39bf9b70d46ca6c1f6cde6'
 asof-guard demo
 ```
 
-```text
-Effective-date only: 30 days, refund-v1-closed
-  Value: PASS | Evidence: FAIL
-Both dates: 30 days, refund-v1
-  Value: PASS | Evidence: PASS
-Full boundary replay: 15/36 -> 36/36
-```
+The full replay improves from 15/36 to 36/36 passes. This tested
+development snapshot postdates v0.2.0.
 
-This is actual scripted retrieval on a synthetic fixture, not a model accuracy
-benchmark. Use `asof-guard demo --format json` for machine-readable diagnostics.
+</details>
+
+These examples are scripted, not model-accuracy benchmarks.
 
 [Download v0.2.0](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.2.0) · [Open in Colab](https://colab.research.google.com/github/Akashsinghpanwar/asof-guard/blob/main/examples/quickstart.ipynb) · [Notebook source](examples/quickstart.ipynb) · [Full developer guide](GUIDE.md) · [Animated explanation](https://dev.to/akashsinghpanwar/your-rag-got-the-date-right-why-did-the-citation-still-fail-4577) · [Public benchmark dataset](https://huggingface.co/datasets/akash018/asof-guard-pep719)
 
@@ -114,8 +151,8 @@ asof-guard --help
 ```
 
 The 30-second installed demo, Qdrant example, cache replay and custom query
-plans landed on main **after** the reviewed v0.2.0 snapshot. The demo
-above pins an older CI-green development commit; current main identifies
+plans landed on main **after** the reviewed v0.2.0 snapshot. The optional larger demo
+above links to an older CI-green development commit; current main identifies
 itself as `0.3.0.dev0`, not a published release. There is no PyPI release.
 See [the full guide](GUIDE.md#install) for a reproducible development checkout.
 

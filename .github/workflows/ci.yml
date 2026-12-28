@@ -300,3 +300,24 @@ jobs:
               assert r["modes"]["value-only"]["value_correct"]==total
               assert r["modes"]["value-only"]["passed"]==expected_bad
           PY
+
+  released-wheel-quickstart:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.2.0/asof_guard-0.2.0-py3-none-any.whl#sha256=40de5eeca4d75259dc82566073f79ce4ca24417eee63ae572cb1802873a41e86'
+      - working-directory: ${{ runner.temp }}
+        run: |
+          python - <<'PY'
+          import os, re, subprocess, sys
+          from pathlib import Path
+          from importlib.metadata import version
+          assert version("asof-guard") == "0.2.0"
+          text = (Path(os.environ["GITHUB_WORKSPACE"]) / "README.md").read_text()
+          snippet = re.search(r"<!-- release-quickstart:start -->\s*```python\n(.*?)\n```", text, re.S).group(1)
+          output = subprocess.check_output([sys.executable, "-c", snippet], text=True)
+          assert output == "corrected True False\nold True True\n", output
+          PY
