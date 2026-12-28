@@ -44,3 +44,8 @@ are **offline validation results**, not a new model run or evidence that a
 constrained decoder will improve model accuracy. A response with the
 right JSON shape and future citation still passes schema validation but
 fails the AsOf Guard evidence check.
+
+A subsequent [actual paired decoder smoke test](LOCAL_MODEL.md#paired-decoder-audit-28-dec-2026)
+used a narrower integer/one-citation variant. Structural compliance
+improved, but all strict responses abstained. A valid structure is still
+not evidence of a correct answer.

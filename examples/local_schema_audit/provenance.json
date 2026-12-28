@@ -1,0 +1,41 @@
+{
+  "date_utc": "2026-12-28",
+  "model": {
+    "repo": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+    "revision": "12145bd1d629190a4d44254073650877954d02c9",
+    "filename": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "source": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+    "license": "Apache-2.0"
+  },
+  "runtime": {
+    "name": "llama.cpp",
+    "release": "b13731",
+    "commit_short": "3c13a6e30",
+    "archive": "llama-b13731-bin-ubuntu-x64.tar.gz",
+    "archive_sha256": "c5bc6cea4854fb976cfe0c642f18802ed32f66dd6ba33f745b3f731beeb2d1db",
+    "source": "https://github.com/ggml-org/llama.cpp/releases/tag/b13731",
+    "server_options": "-c 2048 -t 4 -ngl 0 --parallel 1 --alias asof-local --host 127.0.0.1"
+  },
+  "configuration": {
+    "temperature": 0,
+    "seed": 42,
+    "max_tokens": 128,
+    "stream": false,
+    "cases_per_condition": 6,
+    "conditions_order": [
+      "broad-as-of",
+      "broad-effective-only",
+      "strict-as-of",
+      "strict-effective-only"
+    ],
+    "fresh_server": true,
+    "schema_sha256": {
+      "broad": "232f8254d843672609f529653f7eb859c11926de47bc75bf72a3f1d19b95b9ea",
+      "strict": "fc872cb5ff5aa0c0d2da7fe57d805aaf89f363a399a6922e154f6e019746a36a"
+    },
+    "fixture": "examples/corpus.json",
+    "prompt_and_fixed_queries": "examples/local_llm_demo.py",
+    "notes": "Same loopback model server for all four conditions, in declared order. The exact model and runtime archives were hash-verified. Only the schema differs within a retrieval policy. All attempts are retained; server cache/order effects and nonrepresentative sample limit inference. No answer was reconstructed or repaired. Broad results matched the previous archive exactly. No paid calls."
+  }
+}

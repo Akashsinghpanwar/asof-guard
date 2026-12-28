@@ -28,6 +28,23 @@ SCHEMA = {"type":"object","properties":{
     "required":["status","value","source_ids"],"additionalProperties":False}
 
 
+def strict_fixture_schema():
+    """Decoder target specialized to the sample: integer, at most one card.
+
+    Avoid provider-dependent pattern and uniqueItems keywords. No expected
+    answer values or source IDs are used. This is narrower than the generic
+    exported schema and leaves temporal/citation correctness to the grader.
+    """
+    def branch(status, value_type, count):
+        return {"type": "object", "properties": {
+            "status": {"const": status},
+            "value": {"type": value_type},
+            "source_ids": {"type": "array", "items": {"type": "string"},
+                           "minItems": count, "maxItems": count},
+        }, "required": ["status", "value", "source_ids"], "additionalProperties": False}
+    return {"oneOf": [branch("answer", "integer", 1), branch("abstain", "null", 0)]}
+
+
 def unique(pairs):
     out = {}
     for k,v in pairs:
@@ -55,11 +72,14 @@ def candidates(raw, query, mode):
     return [max(selected,key=lambda r:(r["known_from"],r["effective_from"],r["source_id"]))]
 
 
-def request_body(raw, query, mode, model):
+def request_body(raw, query, mode, model, *, schema_mode="broad"):
     cards = candidates(raw,query,mode)
+    if schema_mode not in ("broad", "strict"):
+        raise ContractError("Unknown schema mode.")
+    schema = SCHEMA if schema_mode == "broad" else strict_fixture_schema()
     return {
         "model":model, "temperature":0, "seed":42, "max_tokens":128, "stream":False,
-        "response_format":{"type":"json_object","schema":SCHEMA},
+        "response_format":{"type":"json_object","schema":schema},
         "messages":[{"role":"system","content":
             "Answer the refund_days question from the supplied evidence only. "
             "A record applies if effective_on is within [effective_from,effective_to) "
@@ -113,7 +133,7 @@ def local_call(body, port, *, timeout=90):
     return parse_completion(local_completion(body,port,timeout=timeout))
 
 
-def audit(raw,mode,port,model,full=False):
+def audit(raw,mode,port,model,full=False, *, schema_mode="broad"):
     """Preserve every attempt, including malformed model output, without inventing abstentions.
 
     Audit output is a diagnostic report, not an observations file accepted by
@@ -126,7 +146,7 @@ def audit(raw,mode,port,model,full=False):
     for q in queries:
         row={"case_id":q.case_id,"query":q.as_dict(),"completion":None,"grade":None,"error":None}
         try:
-            row["completion"]=local_completion(request_body(raw,q.as_dict(),mode,model),port)
+            row["completion"]=local_completion(request_body(raw,q.as_dict(),mode,model,schema_mode=schema_mode),port)
         except ContractError:
             row["error"]="LOCAL_CALL_FAILED"
         if row["error"] is None:
@@ -137,7 +157,7 @@ def audit(raw,mode,port,model,full=False):
                 row["error"]="INVALID_MODEL_RESPONSE"
         results.append(row)
     valid=[r["grade"] for r in results if r["grade"] is not None]
-    return {"mode":mode,"model":model,"corpus_sha256":corpus.sha256,
+    return {"mode":mode,"model":model,"schema_mode":schema_mode,"corpus_sha256":corpus.sha256,
             "summary":{"attempted":len(results),"valid":len(valid),"invalid":len(results)-len(valid),
                        "passed":sum(g["passed"] for g in valid),
                        "value_correct":sum(g["value_ok"] for g in valid),
@@ -145,10 +165,10 @@ def audit(raw,mode,port,model,full=False):
             "results":results}
 
 
-def capture(raw,mode,port,model,full=False):
+def capture(raw,mode,port,model,full=False, *, schema_mode="broad"):
     corpus = Corpus.from_json(raw)
     def respond(query):
-        return local_call(request_body(raw,query,mode,model),port)
+        return local_call(request_body(raw,query,mode,model,schema_mode=schema_mode),port)
     if full:
         return capture_suite(corpus,respond,limit=36)
     observations=[]
@@ -166,15 +186,17 @@ def main():
     parser.add_argument("--port",type=int,default=8097)
     parser.add_argument("--model",default="asof-local")
     parser.add_argument("--full",action="store_true",help="capture the complete 36-case matrix instead of six smoke queries")
+    parser.add_argument("--schema-mode", choices=("broad", "strict"), default="broad",
+                        help="choose original or disjoint answer/abstention decoder target")
     parser.add_argument("--audit",action="store_true",help="emit every model attempt including invalid completions, not a strict observations file")
     args=parser.parse_args()
     raw=json.loads((HERE/"corpus.json").read_text(encoding="utf-8"))
     if args.audit:
-        report=audit(raw,args.mode,args.port,args.model,args.full)
+        report=audit(raw,args.mode,args.port,args.model,args.full,schema_mode=args.schema_mode)
         print(json.dumps(report,indent=2))
         return 1 if report["summary"]["passed"]!=report["summary"]["attempted"] else 0
     try:
-        result=capture(raw,args.mode,args.port,args.model,args.full)
+        result=capture(raw,args.mode,args.port,args.model,args.full,schema_mode=args.schema_mode)
     except (ContractError,CaptureError):
         print("Local model capture failed; no partial observations emitted.",file=sys.stderr)
         return 2

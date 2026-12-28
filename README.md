@@ -107,7 +107,8 @@ In the latest development checkout, run `python -m asof_guard response-schema`
 (or call `response_schema()` in Python). The optional generation contract
 separates answers (non-null scalar and citations) from abstentions (null and
 no citations). [See the schema guide](examples/RESPONSE_SCHEMA.md) for provider
-limitations and a replay of actual malformed model responses. The grader still
+limitations and a replay of actual malformed model responses, plus a [paired local decoder
+audit](examples/LOCAL_MODEL.md#paired-decoder-audit-28-dec-2026). The grader still
 checks values and evidence independently.
 
 ### Import an existing evidence spreadsheet

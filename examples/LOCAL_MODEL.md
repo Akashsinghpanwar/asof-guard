@@ -88,6 +88,26 @@ The real local-model test is manual because the model file is large and
 the CPU run can take several minutes.
 
 
+## Compare an optional disjoint decoder target
+
+The default `--schema-mode broad` preserves the original reproduction.
+Use `--schema-mode strict` to change only the fixture-specific JSON Schema:
+one branch requires an integer answer and exactly one citation, the other
+requires a null abstention and no citations. This target avoids the more
+general schema's pattern and uniqueness features because decoder support
+varies. It never embeds the expected value or source ID and cannot guarantee
+evidence correctness. The retrieval policy, prompt, model, token limit,
+seed and grading remain unchanged.
+
+```sh
+python -m examples.local_llm_demo --mode as-of --schema-mode strict --audit
+```
+
+The audit still evaluates actual emitted responses, not reconstructed
+answers. A server may reject unsupported schemas; failed calls remain
+failures in the audit. See [the general schema guide](RESPONSE_SCHEMA.md)
+for a provider-neutral generation schema.
+
 ## Recorded local smoke test (27 Dec 2026)
 
 A real CPU run used Qwen2.5-0.5B-Instruct Q4_K_M (Apache-2.0)
@@ -128,3 +148,44 @@ python -m examples.verify_local_audit examples/local_model_audit/effective-only.
 Do not generalize the six synthetic boundary cases to deployed systems or
 other models. The results are not a statistically representative benchmark,
 and a different prompt, model, schema or decoding setup could change them.
+
+## Paired decoder audit (28 Dec 2026)
+
+Re-ran both retrieval policies using the same verified Qwen2.5-0.5B GGUF
+and llama.cpp archive. Each of the four conditions used the same six
+preselected queries. Within each retrieval policy, **only the decoder
+schema changed**. The exact broad completions reproduced the prior
+recording. All 24 actual completions finished normally.
+
+| Decoder target | Retrieval | Valid strict structure | Gradeable | Full pass |
+|---|---|---:|---:|---:|
+| Broad | Both clocks | 1/6 | 2/6 | 1/6 |
+| Broad | Effective-only | 0/6 | 2/6 | 0/6 |
+| Disjoint | Both clocks | 6/6 | 6/6 | 1/6 |
+| Disjoint | Effective-only | 6/6 | 6/6 | 1/6 |
+
+The disjoint target prevented contradictory output structures in these
+12 attempts, but **every strict completion abstained**. All ten
+answerable attempts under that target still failed exact-value and
+evidence grading. The two passing abstentions were the no-evidence
+case in each retrieval condition. Formatting compliance improved from
+1/12 to 12/12 under the fixture-specific schema while full passes moved
+from 1/12 to 2/12. Do not equate valid JSON with useful answers.
+
+Original broad and strict completions and the exact settings are archived
+in [local_schema_audit/](local_schema_audit/). The same offline verifier
+regrades them without inference:
+
+```sh
+for schema in broad strict; do
+  for mode in as-of effective-only; do
+    python -m examples.verify_local_audit examples/local_schema_audit/$schema-$mode.json
+  done
+done
+```
+
+The regression test also checks the archived outputs against the disjoint
+schema using an optional JSON Schema validator. This is a single small
+synthetic smoke test, not a general estimate of constrained decoding
+accuracy. Order and server cache effects were not randomized or controlled
+across runs; other models, prompts and decoders can behave differently.

@@ -2,6 +2,8 @@
 
 ## Unreleased (0.2.0.dev0)
 
+- Optional disjoint answer/abstention decoder target in the local integer fixture.
+
 - Export a stricter, provider-neutral answer/abstention generation schema;
   retain existing grading diagnostics and replay archived invalid completions.
 
