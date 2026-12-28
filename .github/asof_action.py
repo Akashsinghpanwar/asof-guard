@@ -36,15 +36,21 @@ def main():
         obs_path = workspace_path(root, "ASOF_OBSERVATIONS", existing=True)
         report_path = workspace_path(root, "ASOF_REPORT", existing=False)
         limit = int(os.environ["ASOF_LIMIT"])
+        query_plan = None
+        if os.environ.get("ASOF_QUERY_PLAN", ""):
+            query_plan = load(workspace_path(root, "ASOF_QUERY_PLAN", existing=True))
+            if not isinstance(query_plan, dict):
+                raise ContractError("expected a query plan object")
         report = grade_suite(Corpus.from_json(load(corpus_path)), load(obs_path),
-                             require_complete=True, limit=limit)
+                             require_complete=True, limit=limit, query_plan=query_plan)
         xml = junit_xml(report)
         # Never overwrite an existing file, even if a file appears after preflight.
         with report_path.open("x", encoding="utf-8") as stream:
             stream.write(xml + "\n")
         summary, coverage = report["summary"], report["coverage"]
+        scope = "explicit plan" if query_plan is not None else "boundary"
         print(f"AsOf Guard: {summary['passed']}/{summary['total']} observations passed; "
-              f"{coverage['covered']}/{coverage['expected']} boundary cases covered.")
+              f"{coverage['covered']}/{coverage['expected']} {scope} cases covered.")
         return 0 if coverage["complete"] and summary["passed"] == summary["total"] else 1
     except (KeyError, OSError, ValueError, RuntimeError) as exc:
         # Do not leak raw parse snippets, payloads, or untrusted workflow commands.

@@ -7,7 +7,8 @@ import tempfile
 import unittest
 from xml.etree import ElementTree as ET
 
-from examples.retrieval_demo import capture
+from asof_guard import Corpus, make_query_plan, capture_suite
+from examples.retrieval_demo import capture, retrieve
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / ".github" / "asof_action.py"
@@ -21,9 +22,10 @@ class ActionRunnerTests(unittest.TestCase):
         raw = json.loads((ROOT / "examples/corpus.json").read_text())
         (self.cwd / "corpus.json").write_text(json.dumps(raw))
         self.data = capture(raw, point_in_time=True)
+        self.raw = raw
         self.env = {**os.environ, "GITHUB_WORKSPACE": str(self.cwd),
                     "ASOF_CORPUS": "corpus.json", "ASOF_OBSERVATIONS": "observations.json",
-                    "ASOF_REPORT": "report.xml", "ASOF_LIMIT": "10000"}
+                    "ASOF_REPORT": "report.xml", "ASOF_LIMIT": "10000", "ASOF_QUERY_PLAN": ""}
 
     def run_action(self, data, **overrides):
         (self.cwd / "observations.json").write_text(json.dumps(data))
@@ -70,3 +72,37 @@ class ActionRunnerTests(unittest.TestCase):
         proc=self.run_action(self.data,ASOF_REPORT=weird)
         self.assertEqual(proc.returncode,0,proc.stderr)
         self.assertTrue((self.cwd/weird).is_file())
+
+    def test_explicit_plan_and_missing_coverage(self):
+        corpus = Corpus.from_json(self.raw)
+        queries = json.loads((ROOT / "examples/custom_queries.json").read_text())
+        plan = make_query_plan(corpus, queries)
+        name = "plan; literal path.json"
+        (self.cwd / name).write_text(json.dumps(plan))
+        data = capture_suite(corpus, lambda q: retrieve(self.raw, q, point_in_time=True),
+                             query_plan=plan)
+        proc = self.run_action(data, ASOF_QUERY_PLAN=name)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("3/3 explicit plan cases covered", proc.stdout)
+        xml = ET.parse(self.cwd / "report.xml").getroot()
+        self.assertEqual(xml.get("tests"), "3")
+        self.assertEqual(xml.get("failures"), "0")
+        self.assertEqual(xml.find(".//property[@name='coverage.scope']").get("value"), "query_plan")
+        self.assertEqual(len(xml.find(".//property[@name='coverage.plan_sha256']").get("value")), 64)
+        partial = {**data, "observations": data["observations"][:-1]}
+        proc = self.run_action(partial, ASOF_QUERY_PLAN=name, ASOF_REPORT="partial.xml")
+        self.assertEqual(proc.returncode, 1, proc.stderr)
+        xml = ET.parse(self.cwd / "partial.xml").getroot()
+        self.assertEqual(xml.get("tests"), "3")
+        self.assertEqual(xml.get("failures"), "1")
+        self.assertEqual(xml.find(".//failure").get("message"), "MISSING_OBSERVATION")
+
+    def test_explicit_invalid_plan_does_not_fallback(self):
+        (self.cwd / "null.json").write_text("null")
+        (self.cwd / "wrong.json").write_text(json.dumps({"corpus_sha256":"secret","cases":[]}))
+        for path in ["null.json", "wrong.json", "absent.json", str(ROOT/"examples/custom_queries.json")]:
+            with self.subTest(path=path):
+                proc = self.run_action(self.data, ASOF_QUERY_PLAN=path)
+                self.assertEqual(proc.returncode, 2)
+                self.assertFalse((self.cwd / "report.xml").exists())
+                self.assertNotIn("secret", proc.stderr)

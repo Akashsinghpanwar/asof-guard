@@ -57,6 +57,29 @@ observations = capture_suite(corpus, app_callback, query_plan=plan)
 report = grade_suite(corpus, observations, query_plan=plan)
 ```
 
+## Use it in GitHub Actions
+
+The latest development composite action accepts a `query-plan` input in
+addition to the corpus and observation files. Use a reviewed commit
+containing this input (the original v0.1.0 action does not support it).
+For a checkout of this repository, the following local action invocation
+generates an explicit-plan JUnit report and fails CI on any missing case:
+
+```yaml
+- uses: ./
+  with:
+    corpus: examples/corpus.json
+    observations: observed.json
+    query-plan: plan.json
+    report: plan-report.xml
+```
+
+For an external workflow, replace `./` with a verified immutable
+`Akashsinghpanwar/asof-guard@<commit-sha>` reference. Keep the plan and
+corpus under evaluator control; use a new report path and generate
+observations in an earlier read-only step. Without the optional input,
+the original boundary gate remains unchanged.
+
 The plan contains no expected decisions or citations; grade the observations
 against the trusted corpus. A corpus digest and case IDs detect mismatches,
 not an untrusted runner deliberately fabricating outputs. This validates

@@ -2,6 +2,8 @@
 
 ## Unreleased (0.2.0.dev0)
 
+- Reusable GitHub composite action supports exact custom query-plan coverage with scoped JUnit diagnostics.
+
 - Explicit query-only plans for curated regression queries, enforced through capture, assembly, suite coverage and paired comparison.
 
 - Actual Qdrant local-mode vector queries with two-date payload filtering and complete synthetic/archive replays.

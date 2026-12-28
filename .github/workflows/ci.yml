@@ -74,6 +74,46 @@ jobs:
           assert bad.get("tests")=="36" and bad.get("failures")=="21"
           assert any("FUTURE_KNOWLEDGE" in f.get("message","") for f in bad.findall(".//failure"))
           PY
+      - run: |
+          python -m asof_guard plan examples/corpus.json examples/custom_queries.json > action-plan.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from asof_guard import Corpus, capture_suite
+          from examples.retrieval_demo import retrieve
+          rows=json.loads(Path("examples/corpus.json").read_text())
+          plan=json.loads(Path("action-plan.json").read_text())
+          good=capture_suite(Corpus.from_json(rows),lambda q: retrieve(rows,q,point_in_time=True),query_plan=plan)
+          Path("plan-good.json").write_text(json.dumps(good))
+          Path("plan-missing.json").write_text(json.dumps({**good,"observations":good["observations"][:-1]}))
+          PY
+      - uses: ./
+        with:
+          corpus: examples/corpus.json
+          observations: plan-good.json
+          query-plan: action-plan.json
+          report: plan-good.xml
+      - uses: ./
+        id: missing_plan_case
+        continue-on-error: true
+        with:
+          corpus: examples/corpus.json
+          observations: plan-missing.json
+          query-plan: action-plan.json
+          report: plan-missing.xml
+      - env:
+          MISSING_OUTCOME: ${{ steps.missing_plan_case.outcome }}
+        run: |
+          test "$MISSING_OUTCOME" = failure
+          python - <<'PY'
+          from xml.etree import ElementTree as ET
+          good=ET.parse("plan-good.xml").getroot()
+          bad=ET.parse("plan-missing.xml").getroot()
+          assert good.get("tests")=="3" and good.get("failures")=="0"
+          assert bad.get("tests")=="3" and bad.get("failures")=="1"
+          assert bad.find(".//failure").get("message")=="MISSING_OBSERVATION"
+          assert good.find(".//property[@name='coverage.scope']").get("value")=="query_plan"
+          PY
   pinned-action-smoke:
     runs-on: ubuntu-latest
     steps:
