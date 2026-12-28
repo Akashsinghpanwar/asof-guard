@@ -8,34 +8,8 @@ import argparse
 import json
 from pathlib import Path
 
-from asof_guard import Corpus, capture_suite
+from asof_guard.demo import capture, retrieve
 
-
-def retrieve(rows, query, *, point_in_time):
-    """Simulate effective-time lookup with/without knowledge-time filtering."""
-    candidates = []
-    for row in rows:
-        if row["fact"] != query["fact"]:
-            continue
-        effective = query["effective_on"]
-        if effective < row["effective_from"] or (row.get("effective_to") and effective >= row["effective_to"]):
-            continue
-        if point_in_time:
-            known = query["known_on"]
-            if known < row["known_from"] or (row.get("known_to") and known >= row["known_to"]):
-                continue
-        candidates.append(row)
-    if not candidates or (point_in_time and len(candidates) != 1):
-        return {"status": "abstain", "source_ids": []}
-    # A common bug: use the most recently published candidate even when
-    # the question asks about an earlier knowledge cutoff.
-    selected = max(candidates, key=lambda r: (r["known_from"], r["effective_from"], r["source_id"]))
-    return {"status": "answer", "value": selected["value"], "source_ids": [selected["source_id"]]}
-
-
-def capture(rows, *, point_in_time):
-    corpus = Corpus.from_json(rows)
-    return capture_suite(corpus, lambda query: retrieve(rows, query, point_in_time=point_in_time))
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

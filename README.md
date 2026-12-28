@@ -65,16 +65,35 @@ the examples from the repository without installing the core package.
 ```sh
 git clone https://github.com/Akashsinghpanwar/asof-guard.git
 cd asof-guard
-git checkout --detach 058d3d6e916ec83a3a39d13031782c505437d970
+git checkout --detach dd883c7401d6784f0e0719bf5460fd73fbc2d3dc
 # Optional: install this checkout's CLI and Python package
 python -m pip install -e .
 ```
 
-The [CI run for that revision](https://github.com/Akashsinghpanwar/asof-guard/actions/runs/52311833872)
+The [CI run for that revision](https://github.com/Akashsinghpanwar/asof-guard/actions/runs/52322345929)
 passed all twelve jobs. Use a fresh virtual environment if switching between
 the alpha package and the development checkout.
 
 ## Try it in 30 seconds
+
+The latest development package now includes a self-contained CLI demo.
+Install in a fresh environment with Python and Git; no repository checkout,
+API key, model or external fixture is required:
+
+```sh
+python -m pip install 'git+https://github.com/Akashsinghpanwar/asof-guard.git@main'
+asof-guard demo
+# Value: PASS | Evidence: FAIL (future revision)
+# Full boundary replay: 15/36 -> 36/36
+asof-guard demo --format json
+```
+
+This uses a moving development branch, not the published v0.1.0 release.
+The demo computes both retrieval paths and grades actual outputs from the
+bundled synthetic corpus. A successful demo returns exit 0; it intentionally
+shows baseline failures and does not grade your own application. The JSON
+format includes the actual sample responses, issue codes, counts and corpus
+digest. For a reproducible revision use the CI-pinned checkout when updated.
 
 From the demo-capable checkout above, run:
 

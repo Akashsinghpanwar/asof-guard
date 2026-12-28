@@ -1,0 +1,7 @@
+[
+  {"source_id":"refund-v1","fact":"refund_days","value":30,"effective_from":"2026-01-01","known_from":"2025-12-01","known_to":"2026-03-15"},
+  {"source_id":"refund-v1-closed","fact":"refund_days","value":30,"effective_from":"2026-01-01","effective_to":"2026-04-01","known_from":"2026-03-15"},
+  {"source_id":"refund-v2","fact":"refund_days","value":30,"effective_from":"2026-04-01","known_from":"2026-03-15","known_to":"2026-06-01"},
+  {"source_id":"refund-v2-closed","fact":"refund_days","value":30,"effective_from":"2026-04-01","effective_to":"2026-07-01","known_from":"2026-06-01"},
+  {"source_id":"refund-v3","fact":"refund_days","value":14,"effective_from":"2026-07-01","known_from":"2026-06-01"}
+]

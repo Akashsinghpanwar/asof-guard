@@ -35,3 +35,6 @@ asof-guard = "asof_guard.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["asof_guard*"]
+
+[tool.setuptools.package-data]
+asof_guard = ["demo_corpus.json"]

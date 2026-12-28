@@ -6,6 +6,7 @@ import sys
 from .core import Corpus, ContractError, Query, grade
 from .csv_import import import_csv
 from .batch import assemble_batch
+from .demo import demo_report, render_demo
 from .suite import grade_suite
 from .schema import response_schema
 from .compare import compare_suites
@@ -30,6 +31,8 @@ def emit(data):
 def main(argv=None):
     p = argparse.ArgumentParser(prog="asof-guard")
     subs = p.add_subparsers(dest="command", required=True)
+    demo = subs.add_parser("demo", help="run the bundled offline citation failure demonstration")
+    demo.add_argument("--format", choices=("text", "json"), default="text")
     subs.add_parser("response-schema", help="export the strict structured generation JSON Schema")
     csv_import = subs.add_parser("import-csv", help="convert a trusted typed CSV evidence manifest to JSON")
     csv_import.add_argument("csv")
@@ -59,6 +62,16 @@ def main(argv=None):
     compare.add_argument("--limit", type=int, default=10000)
     args = p.parse_args(argv)
     try:
+        if args.command == "demo":
+            report = demo_report()
+            if args.format == "json":
+                emit(report)
+            else:
+                print(render_demo(report))
+            # The demonstration intentionally includes a failing baseline.
+            # Zero means the corrected replay completed with full coverage.
+            fixed = report["boundary_replay"]["as_of"]
+            return 0 if fixed["coverage_complete"] and fixed["passed"] == fixed["total"] else 1
         if args.command == "response-schema":
             emit(response_schema())
             return 0

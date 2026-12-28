@@ -34,6 +34,8 @@ jobs:
       - working-directory: ${{ runner.temp }}
         run: |
           asof-guard --help
+          asof-guard demo --format json > demo.json
+          python -c 'import json; r=json.load(open("demo.json")); assert r["boundary_replay"]["effective_only"]["passed"] == 15 and r["boundary_replay"]["as_of"]["passed"] == 36'
           asof-guard cases "$GITHUB_WORKSPACE/examples/corpus.json" --queries-only > queries.json
           python -c 'import json; rows=json.load(open("queries.json"))["cases"]; assert len(rows)==36 and all(set(r)=={"case_id","query"} for r in rows)'
           asof-guard check "$GITHUB_WORKSPACE/examples/corpus.json" "$GITHUB_WORKSPACE/examples/query.json" "$GITHUB_WORKSPACE/examples/correct.json"
