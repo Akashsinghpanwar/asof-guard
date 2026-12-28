@@ -2,6 +2,8 @@
 
 ## Unreleased (0.3.0.dev0)
 
+- Targeted two-snapshot query planning preserves old and new version boundaries, including removed facts.
+
 - Copyable GitHub Actions starter kit tested against the published v0.2.0 release.
 
 - Per-citation local debugging with actual emitted IDs, shared eligibility diagnostics and exact version intervals.

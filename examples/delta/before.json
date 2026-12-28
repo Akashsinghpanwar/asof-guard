@@ -1,0 +1,5 @@
+[
+  {"source_id":"refund-old","fact":"refund_days","value":30,"effective_from":"2026-01-01","known_from":"2025-12-01"},
+  {"source_id":"retired-notice","fact":"notice_days","value":7,"effective_from":"2025-06-01","known_from":"2025-05-01"},
+  {"source_id":"support-unchanged","fact":"support_days","value":5,"effective_from":"2026-01-01","known_from":"2025-12-01"}
+]

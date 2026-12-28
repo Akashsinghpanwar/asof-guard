@@ -8,6 +8,7 @@ from .csv_import import import_csv
 from .batch import assemble_batch
 from .audit import audit_corpus
 from .plan import make_query_plan
+from .delta import plan_changes
 from .explain import explain_response, render_explanation
 from .demo import demo_report, render_demo
 from .suite import grade_suite
@@ -47,6 +48,11 @@ def main(argv=None):
     plan.add_argument("corpus")
     plan.add_argument("queries")
     plan.add_argument("--limit", type=int, default=10000)
+    delta = subs.add_parser("delta-plan", help="plan targeted regression tests for changed evidence manifests")
+    delta.add_argument("corpus", metavar="previous_corpus")
+    delta.add_argument("current_corpus")
+    delta.add_argument("--limit", type=int, default=10000)
+    delta.add_argument("--plan-only", action="store_true", help="emit just the current-bound query plan, or null if unchanged")
     audit = subs.add_parser("audit", help="preflight a trusted corpus for boundary scope and ambiguity")
     audit.add_argument("corpus")
     audit.add_argument("--limit", type=int, default=10000)
@@ -103,6 +109,10 @@ def main(argv=None):
         corpus = Corpus.from_json(load(args.corpus))
         if args.command == "plan":
             emit(make_query_plan(corpus, load(args.queries), limit=args.limit))
+            return 0
+        if args.command == "delta-plan":
+            report = plan_changes(corpus, Corpus.from_json(load(args.current_corpus)), limit=args.limit)
+            emit(report["query_plan"] if args.plan_only else report)
             return 0
         query_plan = None
         if getattr(args, "plan", None) is not None:

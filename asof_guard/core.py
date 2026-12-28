@@ -160,6 +160,34 @@ class Decision:
         return {"status": self.status, "reason": self.reason, "source_ids": list(self.source_ids), "value": self.value}
 
 
+def _boundary_queries_for(groups: Mapping[str, Iterable[Record]], *, limit: int) -> Iterable[Query]:
+    """Preflight the full boundary count before generating any query."""
+    if type(limit) is not int or limit < 1:
+        raise ContractError("limit must be a positive integer")
+    def neighbors(dates: Iterable[date | None]) -> list[date]:
+        result: set[date] = set()
+        for d in dates:
+            if d is not None:
+                result.add(d)
+                if d > date.min:
+                    result.add(d - timedelta(days=1))
+        return sorted(result)
+    axes = []
+    count = 0
+    for fact, rows in sorted(groups.items()):
+        rows = tuple(rows)
+        effective = neighbors(d for r in rows for d in (r.effective_from, r.effective_to))
+        known = neighbors(d for r in rows for d in (r.known_from, r.known_to))
+        count += len(effective) * len(known)
+        if count > limit:
+            raise ContractError(f"case count exceeds limit {limit}; narrow corpus or increase limit")
+        axes.append((fact, effective, known))
+    for fact, effective, known in axes:
+        for e in effective:
+            for k in known:
+                yield Query(fact, e, k)
+
+
 @dataclass(frozen=True, slots=True, init=False, eq=False)
 class Corpus:
     """Immutable snapshot of validated records with a read-only citation index."""
@@ -206,30 +234,7 @@ class Corpus:
         return Decision("answer", "ELIGIBLE_SOURCE", (rows[0].source_id,), rows[0].value)
 
     def _boundary_queries(self, *, limit: int) -> Iterable[Query]:
-        """Preflight the full boundary count before generating any query."""
-        if type(limit) is not int or limit < 1:
-            raise ContractError("limit must be a positive integer")
-        def neighbors(dates: Iterable[date | None]) -> list[date]:
-            result: set[date] = set()
-            for d in dates:
-                if d is not None:
-                    result.add(d)
-                    if d > date.min:
-                        result.add(d - timedelta(days=1))
-            return sorted(result)
-        axes = []
-        count = 0
-        for fact, rows in sorted(self._by_fact.items()):
-            effective = neighbors(d for r in rows for d in (r.effective_from, r.effective_to))
-            known = neighbors(d for r in rows for d in (r.known_from, r.known_to))
-            count += len(effective) * len(known)
-            if count > limit:
-                raise ContractError(f"case count exceeds limit {limit}; narrow corpus or increase limit")
-            axes.append((fact, effective, known))
-        for fact, effective, known in axes:
-            for e in effective:
-                for k in known:
-                    yield Query(fact, e, k)
+        return _boundary_queries_for(self._by_fact, limit=limit)
 
     def query_cases(self, *, limit: int = 10000) -> list[dict[str, Any]]:
         """Return stable query IDs and date fields, without generating gold labels.
