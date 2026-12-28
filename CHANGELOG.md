@@ -2,6 +2,8 @@
 
 ## Unreleased (0.2.0.dev0)
 
+- Actual SQLite FTS5 ranking example exposes false abstentions from filtering after top-k; 168 boundary queries and ambiguity tests.
+
 - Assemble unordered external JSONL batches by trusted corpus digest and case ID; reject mismatched, duplicate or invalid records and retain missing-case coverage.
 
 - Query-only boundary export for external runners; capture and coverage preflight no longer compute unused gold labels.

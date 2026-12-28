@@ -65,12 +65,12 @@ the examples from the repository without installing the core package.
 ```sh
 git clone https://github.com/Akashsinghpanwar/asof-guard.git
 cd asof-guard
-git checkout --detach 96cc9b13782e20fe502ffb09a51c2e42b2d48135
+git checkout --detach 058d3d6e916ec83a3a39d13031782c505437d970
 # Optional: install this checkout's CLI and Python package
 python -m pip install -e .
 ```
 
-The [CI run for that revision](https://github.com/Akashsinghpanwar/asof-guard/actions/runs/52301090892)
+The [CI run for that revision](https://github.com/Akashsinghpanwar/asof-guard/actions/runs/52311833872)
 passed all twelve jobs. Use a fresh virtual environment if switching between
 the alpha package and the development checkout.
 
@@ -173,6 +173,14 @@ or the [public Hugging Face dataset](https://huggingface.co/datasets/akash018/as
 The [SQLite tutorial](examples/SQLITE.md) runs actual parameterized queries
 on both frozen fixtures and catches the same cutoff regression without a model
 or database server. Use the pinned development checkout above.
+
+### Catch cutoff filters applied after top-k retrieval
+
+In the latest development checkout, the [SQLite FTS5 example](examples/FTS.md)
+shows a different failure: filtering a future revision out *after* top-1
+ranking causes false abstentions even when an eligible older version exists.
+The controlled archival replay improves from 84/132 to 132/132 full passes
+when knowledge eligibility is applied before the limit.
 
 ### Test document version activation and rollback
 
