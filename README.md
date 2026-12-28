@@ -91,6 +91,7 @@ application-specific regression queries. [Explain individual citation failures](
 | Vector search | [Qdrant local mode](examples/QDRANT.md) |
 | SQL or search | [SQLite](examples/SQLITE.md), [FTS5 cutoff starvation](examples/FTS.md), [cache cutoff contamination](examples/CACHE.md) |
 | Versioned data | [CSV import](examples/CSV_IMPORT.md), [activation and rollback](examples/activation/README.md), [manifest audit (latest main)](examples/AUDIT.md) |
+| Tool payloads | [Preserve evidence while shrinking JSON with ToolSlice](examples/cross_project/README.md) |
 | Structured model output | [Response schema](examples/RESPONSE_SCHEMA.md), [local model audit](examples/LOCAL_MODEL.md) |
 
 ## Interactive playground

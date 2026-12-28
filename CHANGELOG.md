@@ -2,6 +2,8 @@
 
 ## Unreleased (0.3.0.dev0)
 
+- Reproducible two-project integration tests exact citation preservation under ToolSlice projection, using both published v0.2.0 packages.
+
 - Exact repeated-trial coverage and per-query value/evidence stability reports; every planned trial must pass.
 
 - Frozen-cutoff manifest history audit catches accidental changes to historical reference decisions, independently of candidate responses.
