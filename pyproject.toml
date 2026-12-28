@@ -28,6 +28,7 @@ dependencies = []
 Homepage = "https://github.com/Akashsinghpanwar/asof-guard"
 Repository = "https://github.com/Akashsinghpanwar/asof-guard"
 Issues = "https://github.com/Akashsinghpanwar/asof-guard/issues"
+Documentation = "https://github.com/Akashsinghpanwar/asof-guard/blob/main/GUIDE.md"
 Changelog = "https://github.com/Akashsinghpanwar/asof-guard/blob/main/CHANGELOG.md"
 
 [project.scripts]

@@ -2,483 +2,119 @@
 
 **Your RAG answered 30 days. It was right. Its evidence was wrong.**
 
-An offline Python toolkit to catch stale, future, or superseded evidence in AI answers. Test against the facts and document versions that applied at the time of the question, not just today's answer. No LLM judge, API key, telemetry, or vector database required.
+An offline Python toolkit to catch stale, future, or superseded citations in AI
+answers. Check the document version that was eligible at the requested date,
+not just whether the answer matches today's value.
 
 ```text
-Question:    What refund window applied on Feb 10?
-Expected:    30 days, refund-v1
-AI answer:   30 days, refund-v2 (published Mar 15)
-Value:       PASS
-Evidence:    FAIL — future knowledge / not yet effective
+Question:     What refund window applied on Feb 10, as known that day?
+AI answer:    30 days, refund-v1-closed (not known until Mar 15)
+Value:        PASS
+Evidence:     FAIL — FUTURE_KNOWLEDGE
 ```
 
-This is an early alpha. The refund example is synthetic. In a second,
-real archived Python release-schedule replay, 24 of 132 baseline queries
-returned a correct value with the wrong evidence; the date-aware lookup
-passed all 132. This is a deterministic replay, not model-accuracy data.
-
-[Read the developer tutorial](examples/pep719/tutorial.md) ·
-[Watch the animated explanation on DEV](https://dev.to/akashsinghpanwar/your-rag-got-the-date-right-why-did-the-citation-still-fail-4577) ·
-[Try the offline playground](#interactive-playground) ·
-[Initial alpha release](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.1.0) ·
-[Share a use case or issue](https://github.com/Akashsinghpanwar/asof-guard/issues/new/choose)
-
-![Archived Python 3.13 schedule replay: same May 8 value, October 9 citation fails a September 15 cutoff; date-aware September 7 citation passes. Latest-only passes 72 of 132 cases; date-aware passes 132 of 132.](docs/evidence-flow.png)
-
-## Interactive playground
-
-**No installation:** open the [pinned standalone HTML file on GitHub](https://github.com/Akashsinghpanwar/asof-guard/blob/cf15b8573810cdf81645a13871c2bf9fe7dd53c7/docs/index.html),
-use GitHub's download/raw-file control to save `index.html`, then open it
-locally in your browser. GitHub's source viewer does not execute the demo.
-
-Choose a synthetic or real archived corpus and inspect actual captured
-results side by side. The HTML is generated from Python suite outputs,
-not a separate JavaScript evaluator. It works offline, has no analytics,
-and needs no model. The displayed cases are representative; summary counts
-cover the entire fixture.
-
-The initial v0.1.0 release predates the playground and newer integrations.
-Use the demo-capable checkout below, not the initial release archive, to
-regenerate the page with `python -m examples.build_playground`.
-
-## Install
-
-**Initial alpha (v0.1.0):** Python 3.10 or newer. Install the exact published tag:
-
-```sh
-python -m pip install 'git+https://github.com/Akashsinghpanwar/asof-guard.git@v0.1.0'
-asof-guard --help
-```
-
-This installs the initial alpha core. No PyPI distribution is claimed yet.
-Newer development builds identify themselves as `0.2.0.dev0`; this is not
-a release tag or a published package.
-The interactive playground, archive fixture, async capture, LangChain and
-SQLite examples, paired comparison, and CSV import landed afterward on main.
-
-**Current examples and integrations:** clone a specific, CI-green
-development revision containing the playground, CSV import, paired comparison,
-Markdown summaries, pytest and Promptfoo examples, and the paired local
-decoder audit. Any newer example is marked separately. You can run
-the examples from the repository without installing the core package.
-
-```sh
-git clone https://github.com/Akashsinghpanwar/asof-guard.git
-cd asof-guard
-git checkout --detach dd883c7401d6784f0e0719bf5460fd73fbc2d3dc
-# Optional: install this checkout's CLI and Python package
-python -m pip install -e .
-```
-
-The [CI run for that revision](https://github.com/Akashsinghpanwar/asof-guard/actions/runs/52322345929)
-passed all twelve jobs. Use a fresh virtual environment if switching between
-the alpha package and the development checkout.
+No LLM judge, API key, telemetry, or vector database required. MIT licensed;
+early alpha with a dependency-free runtime.
 
 ## Try it in 30 seconds
 
-The latest development package now includes a self-contained CLI demo.
-Install in a fresh environment with Python and Git; no repository checkout,
-API key, model or external fixture is required:
+Install the tested development revision in a fresh Python 3.10+ environment
+with Git, then run its bundled offline demo:
 
 ```sh
-python -m pip install 'git+https://github.com/Akashsinghpanwar/asof-guard.git@main'
+python -m pip install 'git+https://github.com/Akashsinghpanwar/asof-guard.git@eaa7c2183da0f7a1fd39bf9b70d46ca6c1f6cde6'
 asof-guard demo
-# Value: PASS | Evidence: FAIL (future revision)
-# Full boundary replay: 15/36 -> 36/36
-asof-guard demo --format json
 ```
 
-This uses a moving development branch, not the published v0.1.0 release.
-The demo computes both retrieval paths and grades actual outputs from the
-bundled synthetic corpus. A successful demo returns exit 0; it intentionally
-shows baseline failures and does not grade your own application. The JSON
-format includes the actual sample responses, issue codes, counts and corpus
-digest. For a reproducible revision use the CI-pinned checkout when updated.
+```text
+Effective-date only: 30 days, refund-v1-closed
+  Value: PASS | Evidence: FAIL
+Both dates: 30 days, refund-v1
+  Value: PASS | Evidence: PASS
+Full boundary replay: 15/36 -> 36/36
+```
 
-From the demo-capable checkout above, run:
+This is actual scripted retrieval on a synthetic fixture, not a model accuracy
+benchmark. Use `asof-guard demo --format json` for machine-readable diagnostics.
+
+[Full developer guide](GUIDE.md) · [Animated explanation](https://dev.to/akashsinghpanwar/your-rag-got-the-date-right-why-did-the-citation-still-fail-4577) · [Public benchmark dataset](https://huggingface.co/datasets/akash018/asof-guard-pep719)
+
+## Why two dates?
+
+An effective date tells you *when the fact applied*. A knowledge cutoff tells
+you *which revision was available then*. A correction may be effective
+retroactively, so the dates are not interchangeable.
+
+![Archived Python 3.13 schedule replay: same May 8 value, October 9 citation fails a September 15 cutoff; date-aware September 7 citation passes. Latest-only passes 72 of 132 cases; date-aware passes 132 of 132.](docs/evidence-flow.png)
+
+In the frozen Python release-schedule archive, 24 of 132 queries passed the
+value check but failed evidence validation under latest-only retrieval.
+
+| Offline fixture | Baseline full passes | Corrected full passes |
+| --- | ---: | ---: |
+| Synthetic refund policy | 15/36 | 36/36 |
+| Archived PEP 719 (5 pinned revisions) | 72/132 | 132/132 |
+
+[Reproduce the archive and inspect source provenance](examples/pep719/README.md).
+These replays evaluate retrieval logic on specific frozen data, not LLM quality
+or a general production failure rate.
+
+## Use it with your RAG pipeline
+
+1. Export an independently trusted version manifest: fact key, scalar value,
+   unique source ID, effective and knowledge intervals.
+2. Generate boundary queries, without giving gold labels to the candidate.
+3. Capture the actual answers and emitted source IDs; gate releases on both
+   value/evidence correctness and complete coverage.
 
 ```sh
-python -m asof_guard check examples/corpus.json examples/query.json examples/wrong.json
-# exit 1: value correct, evidence incorrect
-python -m asof_guard check examples/corpus.json examples/query.json examples/correct.json
-# exit 0
-python -m unittest discover -s tests -v
+asof-guard cases corpus.json --queries-only > queries.json
+# Run your application for each query; save emitted responses.
+asof-guard assemble corpus.json responses.jsonl > observations.json
+asof-guard suite corpus.json observations.json --require-complete --format markdown
 ```
 
-Generate edge cases at each document-version boundary:
-
-```sh
-python -m asof_guard cases examples/corpus.json > cases.json
-```
-
-The default matrix includes gold labels for evaluator use. In the latest
-development checkout (`git switch main` if you used the pinned revision),
-use `--queries-only` to export the same IDs and dates
-without calculating or disclosing expected labels to your candidate. See
-[the external runner guide](examples/QUERY_ONLY.md). Use the returned
-query fields with your own AI pipeline. Capture its actual structured
-output, then run `python -m asof_guard suite corpus.json observations.json`.
-For unordered external JSONL results, the latest development checkout also
-includes `assemble`, which joins responses to trusted queries by snapshot
-digest and case ID ([batch guide](examples/QUERY_ONLY.md#join-asynchronous-or-external-batch-results)).
-The observations file is an object with `corpus_sha256` (from the cases output)
-and an array `observations` containing objects with `query` and `response`.
-Use a pinned corpus snapshot, not the live latest revision, for repeatability.
-
-For many independent facts, the newer development checkout also includes a
-[reproducible scale benchmark](examples/SCALE.md) for indexed boundary
-generation. It preserves the complete matrix and evidence rules.
-
-### Export a structured generation schema
-
-In the latest development checkout, run `python -m asof_guard response-schema`
-(or call `response_schema()` in Python). The optional generation contract
-separates answers (non-null scalar and citations) from abstentions (null and
-no citations). [See the schema guide](examples/RESPONSE_SCHEMA.md) for provider
-limitations and a replay of actual malformed model responses, plus a [paired local decoder
-audit](examples/LOCAL_MODEL.md#paired-decoder-audit-28-dec-2026). The grader still
-checks values and evidence independently.
-
-### Import an existing evidence spreadsheet
-
-For a trusted version manifest exported as CSV, use the [strict CSV importer](examples/CSV_IMPORT.md)
-in the pinned development checkout above. Explicit JSON scalar cells and ISO dates
-keep the same normalized corpus digest without guessing values or dates.
-
-### Reproduce a real class of retrieval bug without an API key
-
-Run a toy policy retriever against all 36 generated boundary queries:
-
-```sh
-python -m examples.retrieval_demo --mode effective-only > baseline.json
-python -m asof_guard suite examples/corpus.json baseline.json --require-complete
-# exit 1: 21 evidence failures, including 12 correct-value/wrong-citation answers
-
-python -m examples.retrieval_demo --mode as-of > fixed.json
-python -m asof_guard suite examples/corpus.json fixed.json --require-complete
-# exit 0: all 36 cases pass
-```
-
-| Synthetic retriever | Value correct | Evidence correct | Full pass |
-| --- | ---: | ---: | ---: |
-| Effective date only | 27/36 | 15/36 | 15/36 |
-| Effective date + knowledge cutoff | 36/36 | 36/36 | 36/36 |
-
-The first retriever picks the newest published version matching the effective
-date, even if published after the requested knowledge cutoff. The second
-filters on both dates and abstains on ambiguous matches. Neither consumes the
-expected answers; both return actual outputs from their independent retrieval
-logic. This deliberately small synthetic fixture demonstrates the bug and
-its test, not the accuracy of an LLM on real data. Replace
-`retrieve` in [the example](examples/retrieval_demo.py) with your own
-retrieval/generation call and return the exact emitted source IDs.
-
-### Try real archived source revisions
-
-The [PEP 719 fixture](examples/pep719/README.md) contains five pinned
-public-domain/CC0 Python 3.13 release-schedule revisions, 15 fact-version
-records and 132 generated boundary cases. It demonstrates a correct repeated
-beta date cited from a future revision, a changed planned final date, and
-an expected-to-actual status update. The knowledge clock is the recorded
-UTC Git commit day, not verified first-publication time; the effective
-scope is deliberately fixed for this archival example. Source hashes
-and an optional verifier are included. Run the [full archival replay](examples/pep719/README.md#replay-the-failure-across-the-full-fixture)
-to see 24 correct-value but wrong-evidence cases across all 132 queries.
-For other evaluation harnesses, use the [portable query and gold files](examples/pep719/dataset/README.md)
-or the [public Hugging Face dataset](https://huggingface.co/datasets/akash018/asof-guard-pep719).
-
-### Test SQL-backed retrieval
-
-The [SQLite tutorial](examples/SQLITE.md) runs actual parameterized queries
-on both frozen fixtures and catches the same cutoff regression without a model
-or database server. Use the pinned development checkout above.
-
-### Catch cutoff filters applied after top-k retrieval
-
-In the latest development checkout, the [SQLite FTS5 example](examples/FTS.md)
-shows a different failure: filtering a future revision out *after* top-1
-ranking causes false abstentions even when an eligible older version exists.
-The controlled archival replay improves from 84/132 to 132/132 full passes
-when knowledge eligibility is applied before the limit.
-
-### Test document version activation and rollback
-
-The [activation replay](examples/activation/README.md) models a successful
-update, failed index, and rollback to an earlier revision. It demonstrates why
-a correct value need not prove the historical activation ID is correct. Use
-the pinned development checkout above.
-
-### Prevent silently skipped tests in CI
-
-For a full boundary regression, capture one response per generated query
-(with its optional `case_id`) and enforce exact coverage:
-
-```sh
-python -m asof_guard suite corpus.json observations.json --require-complete
-```
-
-Complete mode reports covered, missing and unexpected case IDs, returning exit
-1 if any are missing or unexpected even when all captured answers are correct.
-Duplicate queries, mismatched IDs and invalid input return exit 2. Use the
-same `--limit` for generation and complete grading when increasing the default
-10,000-case cap. Without this flag, custom subsets and repeat trials remain
-supported. A missing response is not a successful test.
-
-The same report is available in Python via
-`grade_suite(corpus, observations, require_complete=True)`.
-
-### Publish regression reports in CI
-
-```sh
-python -m asof_guard suite corpus.json observations.json --require-complete --format junit > asof-report.xml
-```
-
-Import the JUnit XML into your CI test-report viewer. Both incorrect answers
-and missing/unexpected observations appear as failures, including when every
-submitted answer passed. Exit codes stay the same as JSON mode (0 success,
-1 regression, 2 invalid input; invalid input emits no report). Repeated
-trials in partial mode receive distinct test names. XML contains case IDs,
-reason codes and corpus digest, not raw answers, fact names or source IDs.
-Keep the JSON report privately if you need full expected-value diagnostics.
-The Python equivalent is `junit_xml(grade_suite(corpus, observations,
-require_complete=True))`.
-
-### Read a concise CI job summary
-
-The pinned development checkout above supports `--format markdown` for
-aggregate diagnostics. Capture your observations and run:
-
-```sh
-python -m asof_guard suite corpus.json observations.json --require-complete --format markdown
-```
-
-The report distinguishes a full pass from an observations-only pass, and
-shows incorrect evidence even when values were correct. Missing and unexpected
-cases still fail complete mode. The CLI keeps its existing 0/1/2 exit codes.
-Use `markdown_summary(grade_suite(...))` in Python. A GitHub Actions step
-can preserve the exit code while adding the summary:
-
-```yaml
-- name: Evidence regression summary
-  shell: bash
-  run: |
-    summary=$(mktemp)
-    rc=0
-    python -m asof_guard suite corpus.json observations.json --require-complete --format markdown > "$summary" || rc=$?
-    if [ -s "$summary" ]; then cat "$summary" >> "$GITHUB_STEP_SUMMARY"; fi
-    rm -f "$summary"
-    exit "$rc"
-```
-
-The summary uses aggregate counts, fixed issue codes and the corpus digest,
-not raw values, fact names, dates or source IDs. Review even aggregates and
-digests before publishing. This snippet is independent of the composite
-action below, which continues to emit JUnit XML.
-
-### Add a CI gate with the GitHub composite action
-
-Once your test pipeline has captured its actual observations, use the
-repository's [composite action](action.yml) as a workflow step. It needs
-Python 3.10+ on the runner, a trusted manifest and captured JSON files.
-It performs no model calls and doesn't install runtime dependencies.
-
-```yaml
-- uses: actions/checkout@v4
-- uses: actions/setup-python@v5
-  with:
-    python-version: '3.12'
-# Your application's test step generates observations.json here.
-- uses: Akashsinghpanwar/asof-guard@291c1281543d372da00f3e67bb80bdb73155ee06
-  with:
-    corpus: corpus.json
-    observations: observations.json
-    report: asof-report.xml
-    limit: '10000'
-```
-
-This action is pinned to a [verified CI-green commit](https://github.com/Akashsinghpanwar/asof-guard/actions/runs/51971878060),
-not the initial v0.1.0 tag. It always enforces complete boundary coverage and fails the job
-on wrong or absent evidence. A valid but failing suite writes the JUnit
-report and exits 1. Invalid input exits 2 without a report. Paths must be
-files within the checked-out workspace; choose a fresh report path in an
-existing directory. The action refuses to overwrite existing files, logs
-only counts and does not automatically upload artifacts. Keep input data
-and reports within the intended trust boundary.
-
-### Use AsOf Guard inside Promptfoo
-
-The [local Promptfoo integration](examples/PROMPTFOO.md) uses its real Python
-provider and custom assertion APIs. It captures all 36 synthetic boundary
-queries, reports value and evidence correctness independently, and verifies
-the actual exported responses for complete coverage. Use a newer development
-checkout containing the example.
-
-### Capture actual local-model responses
-
-The [local llama.cpp-compatible example](examples/LOCAL_MODEL.md) sends
-the synthetic refund scenario to a user-started loopback model server,
-captures its emitted JSON and citation IDs, and grades them without an LLM
-judge. The default six-case smoke test is deliberately small; full boundary
-coverage is optional. Use a newer development checkout containing the
-example.
-
-## Python API
-
-```python
-import json
-from pathlib import Path
-from asof_guard import Corpus, Query, grade
-
-corpus = Corpus.from_json(json.loads(Path("examples/corpus.json").read_text()))
-query = Query.from_dict({
-    "fact": "refund_days",
-    "effective_on": "2026-02-10",
-    "known_on": "2026-02-10",
-})
-observed = {"status": "answer", "value": 30, "source_ids": ["refund-v2"]}
-result = grade(corpus, query, observed)
-assert result["value_ok"]
-assert not result["evidence_ok"]
-```
-
-### Use your existing pytest suite
-
-The [pytest integration example](examples/PYTEST.md) runs a complete evidence
-regression as one ordinary pytest test. Use the pinned development checkout above.
-
-### Plug your existing pipeline into the boundary suite
-
-The synchronous capture adapter calls your application once per generated
-query, without passing expected answers to it. No framework dependency.
-Replace the callback below with your own function returning the observed
-`status`, scalar `value` (for an answer), and actual `source_ids`:
-
-```python
-from asof_guard import capture_suite, grade_suite, junit_xml
-
-# Provide your own respond(query_dict) -> response_dict callable.
-# Preview len(corpus.cases(limit=100)) before making paid API calls.
-observations = capture_suite(corpus, respond, limit=100)
-report = grade_suite(corpus, observations, require_complete=True, limit=100)
-assert report["coverage"]["complete"]
-assert report["summary"]["passed"] == report["summary"]["total"]
-```
-
-The case cap is checked before any application calls, not used to silently
-truncate them. Capture copies the query and response, preserving exact citations
-and repeated IDs; malformed responses or callback errors abort with
-`CaptureError` containing the failing case ID, rather than fabricating an
-abstention or pretending a partial run is complete. There are no automatic
-retries, timeouts, network requests or model integrations in AsOf Guard itself.
-Your callback controls those, including cost and side effects; use a test
-environment, not action-taking production agents. See the runnable offline
-[retriever example](examples/retrieval_demo.py) for a complete implementation.
-The returned observations can be saved as JSON and graded again without
-calling the model.
-
-### Capture an async pipeline with bounded concurrency
-
-If your application already has an asynchronous API, await the async capture
-adapter with an explicit request limit and concurrency:
-
-```python
-from asof_guard import capture_suite_async, grade_suite
-
-async def run_checks(corpus, respond_async):
-    observations = await capture_suite_async(
-        corpus, respond_async, limit=100, max_concurrency=4
-    )
-    return grade_suite(corpus, observations, require_complete=True, limit=100)
-```
-
-The callback receives only the query, and must return the actual structured
-response including emitted citations. The default concurrency is 1; increase
-it deliberately for an existing async service. The adapter preflights all
-cases, runs at most the requested number of ongoing calls, and saves results
-in deterministic query order even if calls complete out of order. On a
-callback or contract failure it stops scheduling, cancels and awaits remaining
-workers, and raises an error rather than returning a partial suite.
-Cancellation is cooperative: it cannot undo external requests already sent.
-Set timeouts, rate limits and spending safeguards in your own callback; use
-test-only read paths, not live action-taking agents.
-
-### LangChain: test the output of a real Runnable
-
-[Runnable integration tutorial](examples/LANGCHAIN.md): install the optional
-`langchain-core` package and run a two-stage async chain over local synthetic
-Documents. The baseline passes 15/36 cases; the date-aware chain passes 36/36.
-No model calls, API keys, or required LangChain dependency in AsOf Guard.
-
-## Compare candidate and baseline without hiding regressions
-
-The pinned development checkout above supports paired regression checks.
-Use the exact commit you validate for your own CI.
-
-```sh
-python -m examples.retrieval_demo --mode effective-only > baseline.json
-python -m examples.retrieval_demo --mode as-of > candidate.json
-python -m asof_guard compare examples/corpus.json baseline.json candidate.json
-# exit 0: no newly failing value or evidence checks
-python -m asof_guard compare examples/corpus.json candidate.json baseline.json
-# exit 1: value/evidence regressions
-```
-
-Both inputs must be original captured observations from the same frozen
-corpus and cover every generated case exactly once. The report pairs by case
-ID rather than position, describes value, evidence and full-pass transitions,
-and lists changed case IDs with their diagnostics. Equal aggregate scores
-can still conceal a regression on an individual case.
-
-Exit 0 means **no new value or evidence failures**, not that all cases pass.
-Existing failures remain visible in the absolute summaries. Exit 1 means
-a regression or incomplete/unexpected coverage (no partial comparison);
-exit 2 means an invalid input, duplicate query, mismatched digest or limit.
-Use `suite --require-complete` alongside this command when every check must
-pass. It does not measure changes in severity within an already failing
-dimension. The Python API is `compare_suites(corpus, baseline, candidate)`.
-
-## Two dates, not one
-
-- `effective_on`: the date the policy/fact must apply to.
-- `known_on`: the date by which the information must have been known.
-
-Each fact version needs a unique source ID, exact fact key, scalar value,
-`effective_from`, and `known_from`. Optional `effective_to` and `known_to`
-are exclusive endpoints; null means open-ended. All dates are ISO
-calendar days (not timestamps). A correction is represented by retiring the
-old knowledge interval and adding the corrected record. An overlap is
-ambiguous even when two values match: we abstain rather than guess.
-An answer must include one exact eligible citation and the expected scalar
-with matching JSON representation. An abstention has empty source IDs and
-no value. Missing or multiple eligible records require abstention.
-The corpus digest pins normalized records independent of input order. A corpus
-snapshot is read-only: its records, citation index and digest cannot be
-reassigned through the public API. Build a new Corpus to change the manifest.
-Direct Python Record and Query constructors validate the same contracts as
-the JSON loaders; pass datetime.date objects (not datetime timestamps).
-Invalid fields and intervals raise ContractError.
+The [external batch guide](examples/QUERY_ONLY.md) shows the exact JSONL
+format and a working offline runner. For Python, use
+[`capture_suite` or `capture_suite_async`](GUIDE.md#plug-your-existing-pipeline-into-the-boundary-suite)
+with a read-only application callback. No gold labels are passed to it.
+
+## Integrations and examples
+
+| If you use… | Start here |
+| --- | --- |
+| GitHub Actions / CI | [JUnit, Markdown and composite action](GUIDE.md#publish-regression-reports-in-ci) |
+| Existing tests | [pytest](examples/PYTEST.md), [paired regression gate](GUIDE.md#compare-candidate-and-baseline-without-hiding-regressions) |
+| Agent frameworks | [LangChain](examples/LANGCHAIN.md), [Promptfoo](examples/PROMPTFOO.md) |
+| SQL or search | [SQLite](examples/SQLITE.md), [FTS5 cutoff starvation](examples/FTS.md) |
+| Versioned data | [CSV import](examples/CSV_IMPORT.md), [activation and rollback](examples/activation/README.md) |
+| Structured model output | [Response schema](examples/RESPONSE_SCHEMA.md), [local model audit](examples/LOCAL_MODEL.md) |
+
+## Interactive playground
+
+[Download the standalone HTML playground](https://github.com/Akashsinghpanwar/asof-guard/blob/cf15b8573810cdf81645a13871c2bf9fe7dd53c7/docs/index.html)
+using GitHub's download/raw-file control, then open it locally. GitHub's code
+viewer does not execute the page. It shows captured results for both fixtures
+without network access or model calls.
+
+## Install
+
+The initial public [v0.1.0 alpha release](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.1.0)
+contains the core evaluator. It predates the bundled demo and newer adapters.
+The 30-second demo above uses the development version `0.2.0.dev0`, pinned to
+a commit that [passed all 12 CI jobs](https://github.com/Akashsinghpanwar/asof-guard/actions/runs/52326367834).
+There is no PyPI release yet. See [the full guide](GUIDE.md#install) for
+installing the original alpha or cloning reproducible examples.
 
 ## Where it fits
 
-Use on versioned policies, price lists, analytics snapshots, product manuals,
-or any structured facts your AI retrieves at a specified cutoff. Unlike a
-general RAG judge, it does not infer semantic entailment from text. Unlike
-another vector store, it tests your existing application after retrieval and
-generation. It does not reconstruct missing document history, verify external
-source authenticity, extract facts, or prove production security. Keep the
-trusted timeline manifest independent of the model and never fill missing
-timestamps with guesses. The corpus must represent the authoritative
-versions/corrections; tests only cover facts and time windows in that manifest.
-A passing fixture is not a guarantee that the rest of an agent is correct.
+Use AsOf Guard for structured facts in versioned policies, product manuals,
+analytics snapshots and other historical knowledge bases. It checks scalar
+facts and exact citation IDs. It does not infer semantic entailment, verify
+the authenticity of source documents, reconstruct missing history, or
+guarantee a production agent's correctness. The reference manifest must be
+independently trusted.
 
-## Roadmap
+[Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Report a use case or issue](https://github.com/Akashsinghpanwar/asof-guard/issues/new/choose)
 
-- Import/export adapters for common frameworks and evidence shapes.
-- Realistic licensed versioned example corpora and independently reviewed cases.
-- More integrations based on reproducible developer use cases.
-
-Contributions and real-world problem reports are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). No employer data
-or unreleased research is included. AI assistance was used in development;
-the maintainer is responsible for reviewing and validating changes.
-
-MIT licensed.
+AI-assisted development; no employer or unpublished research data is included.
