@@ -205,12 +205,8 @@ class Corpus:
             return Decision("abstain", "AMBIGUOUS_SOURCE", tuple(r.source_id for r in rows))
         return Decision("answer", "ELIGIBLE_SOURCE", (rows[0].source_id,), rows[0].value)
 
-    def cases(self, *, limit: int = 10000) -> list[dict[str, Any]]:
-        """Cartesian product of boundary-neighbour dates for each fact.
-
-        Includes the preceding day where representable and the boundary itself.
-        Refuses to silently truncate. Cases use stable IDs and a corpus digest.
-        """
+    def _boundary_queries(self, *, limit: int) -> Iterable[Query]:
+        """Preflight the full boundary count before generating any query."""
         if type(limit) is not int or limit < 1:
             raise ContractError("limit must be a positive integer")
         def neighbors(dates: Iterable[date | None]) -> list[date]:
@@ -230,14 +226,30 @@ class Corpus:
             if count > limit:
                 raise ContractError(f"case count exceeds limit {limit}; narrow corpus or increase limit")
             axes.append((fact, effective, known))
-        cases = []
         for fact, effective, known in axes:
             for e in effective:
                 for k in known:
-                    q = Query(fact, e, k)
-                    query = q.as_dict()
-                    cases.append({"case_id": q.case_id, "query": query, "expected": self.decide(q).as_dict()})
-        return cases
+                    yield Query(fact, e, k)
+
+    def query_cases(self, *, limit: int = 10000) -> list[dict[str, Any]]:
+        """Return stable query IDs and date fields, without generating gold labels.
+
+        Same complete ordered boundary matrix as cases(). No value, citation
+        or expected status is materialized. Keep the trusted corpus and gold
+        reports with the evaluator rather than in the candidate's prompt.
+        """
+        return [{"case_id": q.case_id, "query": q.as_dict()}
+                for q in self._boundary_queries(limit=limit)]
+
+    def cases(self, *, limit: int = 10000) -> list[dict[str, Any]]:
+        """Cartesian product of boundary-neighbour dates and gold decisions.
+
+        Includes the preceding day where representable and the boundary itself.
+        Refuses to silently truncate; use query_cases() for candidate inputs.
+        """
+        return [{"case_id": q.case_id, "query": q.as_dict(),
+                 "expected": self.decide(q).as_dict()}
+                for q in self._boundary_queries(limit=limit)]
 
 
 def _normalize_response(observed: dict[str, Any]) -> dict[str, Any]:

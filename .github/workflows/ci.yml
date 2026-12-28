@@ -34,6 +34,8 @@ jobs:
       - working-directory: ${{ runner.temp }}
         run: |
           asof-guard --help
+          asof-guard cases "$GITHUB_WORKSPACE/examples/corpus.json" --queries-only > queries.json
+          python -c 'import json; rows=json.load(open("queries.json"))["cases"]; assert len(rows)==36 and all(set(r)=={"case_id","query"} for r in rows)'
           asof-guard check "$GITHUB_WORKSPACE/examples/corpus.json" "$GITHUB_WORKSPACE/examples/query.json" "$GITHUB_WORKSPACE/examples/correct.json"
           python -c 'import asof_guard; from importlib.metadata import version; assert asof_guard.__version__ == version("asof-guard")'
   action-smoke:

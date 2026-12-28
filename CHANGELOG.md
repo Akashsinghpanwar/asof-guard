@@ -2,6 +2,8 @@
 
 ## Unreleased (0.2.0.dev0)
 
+- Query-only boundary export for external runners; capture and coverage preflight no longer compute unused gold labels.
+
 - Optional disjoint answer/abstention decoder target in the local integer fixture.
 
 - Export a stricter, provider-neutral answer/abstention generation schema;

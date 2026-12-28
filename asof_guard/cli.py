@@ -35,6 +35,7 @@ def main(argv=None):
     cases = subs.add_parser("cases", help="generate boundary regression cases")
     cases.add_argument("corpus")
     cases.add_argument("--limit", type=int, default=10000)
+    cases.add_argument("--queries-only", action="store_true", help="omit gold decisions from candidate inputs")
     check = subs.add_parser("check", help="grade a single observed response")
     check.add_argument("corpus")
     check.add_argument("query")
@@ -63,7 +64,8 @@ def main(argv=None):
             return 0
         corpus = Corpus.from_json(load(args.corpus))
         if args.command == "cases":
-            emit({"corpus_sha256": corpus.sha256, "cases": corpus.cases(limit=args.limit)})
+            rows = corpus.query_cases(limit=args.limit) if args.queries_only else corpus.cases(limit=args.limit)
+            emit({"corpus_sha256": corpus.sha256, "cases": rows})
             return 0
         if args.command == "check":
             result = grade(corpus, Query.from_dict(load(args.query)), load(args.response))

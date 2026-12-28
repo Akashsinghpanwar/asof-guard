@@ -28,7 +28,7 @@ def capture_suite(corpus: Corpus, respond: Callable[[dict[str, str]], dict[str, 
     """
     if not callable(respond):
         raise ContractError("respond must be callable")
-    cases = corpus.cases(limit=limit)
+    cases = corpus.query_cases(limit=limit)
     if not cases:
         raise ContractError("capture requires a nonempty boundary matrix")
     observations = []
@@ -66,7 +66,7 @@ async def capture_suite_async(
         raise ContractError("respond must be callable")
     if type(max_concurrency) is not int or max_concurrency < 1:
         raise ContractError("max_concurrency must be a positive integer")
-    cases = corpus.cases(limit=limit)
+    cases = corpus.query_cases(limit=limit)
     if not cases:
         raise ContractError("capture requires a nonempty boundary matrix")
     observations: list[dict[str, Any] | None] = [None] * len(cases)

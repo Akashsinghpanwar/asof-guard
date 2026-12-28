@@ -21,7 +21,7 @@ def grade_suite(corpus: Corpus, data: dict[str, Any], *, require_complete: bool 
         raise ContractError("observations must be a nonempty array (empty allowed in complete mode)")
     expected_ids = None
     if require_complete:
-        expected_ids = {case["case_id"] for case in corpus.cases(limit=limit)}
+        expected_ids = {case["case_id"] for case in corpus.query_cases(limit=limit)}
         if not expected_ids:
             raise ContractError("complete mode requires a nonempty boundary matrix")
     seen: set[str] = set()

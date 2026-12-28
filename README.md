@@ -57,20 +57,21 @@ The interactive playground, archive fixture, async capture, LangChain and
 SQLite examples, paired comparison, and CSV import landed afterward on main.
 
 **Current examples and integrations:** clone a specific, CI-green
-development revision containing the playground, CSV import, paired comparison
-and Markdown summaries, plus the pytest example. Any newer example is marked separately. You can run
+development revision containing the playground, CSV import, paired comparison,
+Markdown summaries, pytest and Promptfoo examples, and the paired local
+decoder audit. Any newer example is marked separately. You can run
 the examples from the repository without installing the core package.
 
 ```sh
 git clone https://github.com/Akashsinghpanwar/asof-guard.git
 cd asof-guard
-git checkout --detach 045b09ee112655c9620de0ce631bc4beaa98524b
+git checkout --detach 3ea4869f053c76f90e4e79bfee1f7ea094362bf6
 # Optional: install this checkout's CLI and Python package
 python -m pip install -e .
 ```
 
-The [CI run for that revision](https://github.com/Akashsinghpanwar/asof-guard/actions/runs/52025657576)
-passed all ten jobs. Use a fresh virtual environment if switching between
+The [CI run for that revision](https://github.com/Akashsinghpanwar/asof-guard/actions/runs/52296700386)
+passed all twelve jobs. Use a fresh virtual environment if switching between
 the alpha package and the development checkout.
 
 ## Try it in 30 seconds
@@ -91,7 +92,12 @@ Generate edge cases at each document-version boundary:
 python -m asof_guard cases examples/corpus.json > cases.json
 ```
 
-Use the returned queries with your own AI pipeline. Capture its actual structured
+The default matrix includes gold labels for evaluator use. In the latest
+development checkout (`git switch main` if you used the pinned revision),
+use `--queries-only` to export the same IDs and dates
+without calculating or disclosing expected labels to your candidate. See
+[the external runner guide](examples/QUERY_ONLY.md). Use the returned
+query fields with your own AI pipeline. Capture its actual structured
 output, then run `python -m asof_guard suite corpus.json observations.json`.
 The observations file is an object with `corpus_sha256` (from the cases output)
 and an array `observations` containing objects with `query` and `response`.
