@@ -2,6 +2,8 @@
 
 ## Unreleased (0.3.0.dev0)
 
+- Copyable GitHub Actions starter kit tested against the published v0.2.0 release.
+
 - Per-citation local debugging with actual emitted IDs, shared eligibility diagnostics and exact version intervals.
 
 - Reusable GitHub composite action supports exact custom query-plan coverage with scoped JUnit diagnostics.

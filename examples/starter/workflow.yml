@@ -1,0 +1,19 @@
+name: Historical citation regression
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'git+https://github.com/Akashsinghpanwar/asof-guard.git@v0.2.0'
+      - run: python asof-regression/run_capture.py > observations.json
+      - uses: Akashsinghpanwar/asof-guard@bf76a341e1f2145605577b441ac90bd3f081582a
+        with:
+          corpus: asof-regression/corpus.json
+          observations: observations.json
+          report: asof-report.xml

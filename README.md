@@ -85,7 +85,7 @@ application-specific regression queries. [Explain individual citation failures](
 
 | If you use… | Start here |
 | --- | --- |
-| GitHub Actions / CI | [JUnit, Markdown and composite action](GUIDE.md#publish-regression-reports-in-ci) |
+| GitHub Actions / CI | [Copyable v0.2.0 starter kit](examples/starter/README.md), [JUnit, Markdown and composite action](GUIDE.md#publish-regression-reports-in-ci) |
 | Existing tests | [pytest](examples/PYTEST.md), [paired regression gate](GUIDE.md#compare-candidate-and-baseline-without-hiding-regressions) |
 | Agent frameworks | [LangChain](examples/LANGCHAIN.md), [Promptfoo](examples/PROMPTFOO.md) |
 | Vector search | [Qdrant local mode](examples/QDRANT.md) |
