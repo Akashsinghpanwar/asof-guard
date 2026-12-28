@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Smaller payloads, intact evidence</title>
+  <desc id="desc">Offline replay of 168 cases with released ToolSlice and AsOf Guard version 0.2.0. Raw payloads total 210218 bytes and pass all cases. Projection retaining citations uses 12102 bytes and passes all cases. Value-only projection uses 5807 bytes but loses evidence on 79 cases. All three retain correct values.</desc>
+  <rect width="1200" height="700" rx="24" fill="#101d30"/>
+  <g font-family="DejaVu Sans, sans-serif">
+    <text x="50" y="48" font-size="18" font-weight="bold" fill="#7dd3fc">TOOLSLICE + ASOF GUARD · v0.2.0</text>
+    <text x="50" y="106" font-size="42" font-weight="bold" fill="#f8fafc">Smaller payloads, intact evidence</text>
+    <text x="50" y="143" font-size="20" fill="#bdc9da">The correct answer is not enough if you lose its citation.</text>
+    <rect x="50" y="172" width="1100" height="104" rx="16" fill="#183b3b"/>
+    <text x="77" y="229" font-size="38" font-weight="bold" fill="#6ee7b7">94.2% smaller</text>
+    <text x="398" y="229" font-size="38" font-weight="bold" fill="#6ee7b7">168/168 pass</text>
+    <text x="78" y="255" font-size="17" fill="#cceadd">with every emitted citation ID retained</text>
+    <text x="800" y="220" font-size="17" fill="#cceadd">36 synthetic + 132</text>
+    <text x="800" y="245" font-size="17" fill="#cceadd">archived PEP 719 cases</text>
+    <text x="58" y="315" font-size="16" font-weight="bold" fill="#94a3b8">PROJECTION</text>
+    <text x="452" y="315" font-size="16" font-weight="bold" fill="#94a3b8">PAYLOAD BYTES</text>
+    <text x="775" y="315" font-size="16" font-weight="bold" fill="#94a3b8">VALUE</text>
+    <text x="989" y="315" font-size="16" font-weight="bold" fill="#94a3b8">FULL PASS</text>
+    <rect x="50" y="336" width="1100" height="73" rx="12" fill="#1c2b42"/>
+    <text x="68" y="379" font-size="21" font-weight="bold" fill="#f8fafc">Raw + diagnostic trace</text>
+    <text x="452" y="368" font-size="20" font-weight="bold" fill="#f8fafc">210,218</text>
+    <rect x="452" y="381" width="230" height="8" rx="4" fill="#40516a"/>
+    <rect x="452" y="381" width="230.000" height="8" rx="4" fill="#cbd5e1"/>
+    <text x="775" y="379" font-size="23" font-weight="bold" fill="#f8fafc">168/168</text>
+    <text x="989" y="379" font-size="23" font-weight="bold" fill="#cbd5e1">168/168</text>
+    <rect x="50" y="420" width="1100" height="73" rx="12" fill="#1c2b42"/>
+    <text x="68" y="463" font-size="21" font-weight="bold" fill="#f8fafc">Keep value + citation IDs</text>
+    <text x="452" y="452" font-size="20" font-weight="bold" fill="#f8fafc">12,102</text>
+    <rect x="452" y="465" width="230" height="8" rx="4" fill="#40516a"/>
+    <rect x="452" y="465" width="13.241" height="8" rx="4" fill="#6ee7b7"/>
+    <text x="775" y="463" font-size="23" font-weight="bold" fill="#f8fafc">168/168</text>
+    <text x="989" y="463" font-size="23" font-weight="bold" fill="#6ee7b7">168/168</text>
+    <rect x="50" y="504" width="1100" height="73" rx="12" fill="#1c2b42"/>
+    <text x="68" y="547" font-size="21" font-weight="bold" fill="#f8fafc">Keep value only</text>
+    <text x="452" y="536" font-size="20" font-weight="bold" fill="#f8fafc">5,807</text>
+    <rect x="452" y="549" width="230" height="8" rx="4" fill="#40516a"/>
+    <rect x="452" y="549" width="6.353" height="8" rx="4" fill="#fca5a5"/>
+    <text x="775" y="547" font-size="23" font-weight="bold" fill="#f8fafc">168/168</text>
+    <text x="989" y="547" font-size="23" font-weight="bold" fill="#fca5a5">89/168</text>
+    <text x="50" y="616" font-size="23" font-weight="bold" fill="#fca5a5">79 correct values fail evidence checks when citation IDs are removed.</text>
+    <text x="50" y="653" font-size="16" fill="#bdc9da">Summed compact UTF-8 JSON bytes, including an illustrative raw retrieval trace.</text>
+    <text x="50" y="677" font-size="16" fill="#bdc9da">Deterministic offline replay, not model accuracy, token billing, or network performance.</text>
+  </g>
+</svg>

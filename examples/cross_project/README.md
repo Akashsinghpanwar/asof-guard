@@ -14,6 +14,8 @@ illustrative verbose retrieval trace containing inspected version metadata.
 The scripted answer stage reads only its visible payload, never gold labels
 or hidden evidence. There are no model calls.
 
+![Measured offline replay: citation-preserving projection is 94.2% smaller and passes all 168 cases; value-only projection misses evidence on 79 cases.](results.svg)
+
 ## Reproduce
 
 Copy this example script and the two fixture files into an external
