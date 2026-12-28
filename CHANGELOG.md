@@ -2,6 +2,8 @@
 
 ## Unreleased (0.2.0.dev0)
 
+- Actual Qdrant local-mode vector queries with two-date payload filtering and complete synthetic/archive replays.
+
 - Warm-cache regression replay across both boundary orders; incomplete cache keys leak future or stale evidence despite correct retrieval.
 
 - Offline corpus audit with exact boundary-query counts, ambiguity diagnostics and an opt-in strict ambiguity gate.
