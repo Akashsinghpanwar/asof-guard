@@ -2,6 +2,8 @@
 
 ## Unreleased (0.3.0.dev0)
 
+- Frozen-cutoff manifest history audit catches accidental changes to historical reference decisions, independently of candidate responses.
+
 - Targeted two-snapshot query planning preserves old and new version boundaries, including removed facts.
 
 - Copyable GitHub Actions starter kit tested against the published v0.2.0 release.

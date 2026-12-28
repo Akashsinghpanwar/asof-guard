@@ -9,6 +9,7 @@ from .batch import assemble_batch
 from .audit import audit_corpus
 from .plan import make_query_plan
 from .delta import plan_changes
+from .history import audit_history
 from .explain import explain_response, render_explanation
 from .demo import demo_report, render_demo
 from .suite import grade_suite
@@ -53,6 +54,11 @@ def main(argv=None):
     delta.add_argument("current_corpus")
     delta.add_argument("--limit", type=int, default=10000)
     delta.add_argument("--plan-only", action="store_true", help="emit just the current-bound query plan, or null if unchanged")
+    history = subs.add_parser("audit-history", help="detect reference decisions rewritten before a frozen cutoff")
+    history.add_argument("corpus", metavar="previous_corpus")
+    history.add_argument("current_corpus")
+    history.add_argument("--known-through", required=True, metavar="YYYY-MM-DD")
+    history.add_argument("--limit", type=int, default=10000)
     audit = subs.add_parser("audit", help="preflight a trusted corpus for boundary scope and ambiguity")
     audit.add_argument("corpus")
     audit.add_argument("--limit", type=int, default=10000)
@@ -114,6 +120,11 @@ def main(argv=None):
             report = plan_changes(corpus, Corpus.from_json(load(args.current_corpus)), limit=args.limit)
             emit(report["query_plan"] if args.plan_only else report)
             return 0
+        if args.command == "audit-history":
+            report = audit_history(corpus, Corpus.from_json(load(args.current_corpus)),
+                                   known_through=args.known_through, limit=args.limit)
+            emit(report)
+            return 0 if report["history_preserved"] else 1
         query_plan = None
         if getattr(args, "plan", None) is not None:
             query_plan = load(args.plan)
