@@ -106,3 +106,20 @@ class CompareTests(unittest.TestCase):
                 self.assertEqual(r.returncode, code, r.stderr)
                 if code != 2:
                     self.assertEqual(json.loads(r.stdout)["no_regressions"], code == 0)
+
+    def test_incremental_junit_redaction_and_cli(self):
+        from asof_guard import comparison_junit_xml
+        from xml.etree import ElementTree as ET
+        report=compare_suites(self.c,self.bad,self.bad)
+        root=ET.fromstring(comparison_junit_xml(report))
+        self.assertEqual(root.get("tests"),"1")
+        self.assertEqual(root.get("failures"),"0")
+        self.assertEqual(root.find(".//property[@name='candidate.passed']").get("value"),"15")
+        self.assertNotIn("refund_days",comparison_junit_xml(report))
+        with tempfile.TemporaryDirectory() as tmp:
+            old,new=Path(tmp)/"old.json",Path(tmp)/"new.json"
+            old.write_text(json.dumps(self.good));new.write_text(json.dumps(self.bad))
+            r=subprocess.run([sys.executable,"-m","asof_guard","compare","examples/corpus.json",
+                              str(old),str(new),"--format","junit"],cwd=ROOT,capture_output=True,text=True)
+            self.assertEqual(r.returncode,1,r.stderr)
+            self.assertEqual(ET.fromstring(r.stdout).get("failures"),"21")

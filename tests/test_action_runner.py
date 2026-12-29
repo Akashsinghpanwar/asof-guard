@@ -106,3 +106,50 @@ class ActionRunnerTests(unittest.TestCase):
                 self.assertEqual(proc.returncode, 2)
                 self.assertFalse((self.cwd / "report.xml").exists())
                 self.assertNotIn("secret", proc.stderr)
+
+    def test_incremental_known_failures_and_reverse(self):
+        from copy import deepcopy
+        bad = capture(self.raw, point_in_time=False)
+        baseline = self.cwd / "baseline.json"
+        baseline.write_text(json.dumps(bad))
+        for candidate, expected, name in [(bad,0,"known.xml"), (self.data,0,"improved.xml")]:
+            proc=self.run_action(candidate,ASOF_BASELINE=baseline.name,ASOF_REPORT=name)
+            self.assertEqual(proc.returncode,expected,proc.stderr)
+            self.assertIn("baseline 15/36 full passes",proc.stdout)
+            root=ET.parse(self.cwd/name).getroot()
+            self.assertEqual(root.get("failures"),"0")
+            self.assertEqual(root.find(".//property[@name='gate']").get("value"),"no_new_value_or_evidence_regressions")
+        baseline.write_text(json.dumps(self.data))
+        proc=self.run_action(bad,ASOF_BASELINE=baseline.name,ASOF_REPORT="reversed.xml")
+        self.assertEqual(proc.returncode,1,proc.stderr)
+        root=ET.parse(self.cwd/"reversed.xml").getroot()
+        self.assertEqual(root.get("failures"),"21")
+        self.assertIn("candidate 15/36 full passes",proc.stdout)
+        # Same aggregates can conceal a regression at a different query.
+        old,new=deepcopy(self.data),deepcopy(self.data)
+        a,b=[i for i,row in enumerate(old["observations"]) if row["response"]["status"]=="answer"][:2]
+        old["observations"][a]["response"]["source_ids"]=["private-source-a"]
+        new["observations"][b]["response"]["source_ids"]=["private-source-b"]
+        baseline.write_text(json.dumps(old))
+        proc=self.run_action(new,ASOF_BASELINE=baseline.name,ASOF_REPORT="swapped.xml")
+        self.assertEqual(proc.returncode,1,proc.stderr)
+        root=ET.parse(self.cwd/"swapped.xml").getroot()
+        self.assertEqual(root.get("failures"),"1")
+        self.assertEqual(root.find(".//failure").get("message"),"EVIDENCE_REGRESSION")
+        self.assertNotIn("private-source",(self.cwd/"swapped.xml").read_text())
+
+    def test_incremental_requires_both_complete_and_valid_baseline(self):
+        baseline=self.cwd/"baseline.json"
+        baseline.write_text(json.dumps({**self.data,"observations":self.data["observations"][:-1]}))
+        proc=self.run_action(self.data,ASOF_BASELINE=baseline.name)
+        self.assertEqual(proc.returncode,1,proc.stderr)
+        self.assertIn("Complete comparison: False",proc.stdout)
+        root=ET.parse(self.cwd/"report.xml").getroot()
+        self.assertEqual(root.get("failures"),"2")
+        self.assertIn("MISSING_OBSERVATION",[e.get("message") for e in root.findall(".//failure")])
+        baseline.write_text(json.dumps({**self.data,"corpus_sha256":"secret"}))
+        for path in (baseline.name,"absent.json",str(ROOT/"examples/observations.json")):
+            proc=self.run_action(self.data,ASOF_BASELINE=path,ASOF_REPORT="invalid.xml")
+            self.assertEqual(proc.returncode,2)
+            self.assertFalse((self.cwd/"invalid.xml").exists())
+            self.assertNotIn("secret",proc.stderr)

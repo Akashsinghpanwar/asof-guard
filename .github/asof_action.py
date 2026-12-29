@@ -6,7 +6,7 @@ import sys
 # -I removes the caller's working directory from module search paths.
 # Explicitly load our own code, not a possibly shadowing caller package.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from asof_guard import Corpus, ContractError, grade_suite, junit_xml
+from asof_guard import Corpus, ContractError, grade_suite, junit_xml, compare_suites, comparison_junit_xml
 from asof_guard.cli import load
 
 
@@ -41,12 +41,26 @@ def main():
             query_plan = load(workspace_path(root, "ASOF_QUERY_PLAN", existing=True))
             if not isinstance(query_plan, dict):
                 raise ContractError("expected a query plan object")
-        report = grade_suite(Corpus.from_json(load(corpus_path)), load(obs_path),
-                             require_complete=True, limit=limit, query_plan=query_plan)
-        xml = junit_xml(report)
+        corpus = Corpus.from_json(load(corpus_path))
+        observations = load(obs_path)
+        incremental = bool(os.environ.get("ASOF_BASELINE", ""))
+        if incremental:
+            baseline = load(workspace_path(root, "ASOF_BASELINE", existing=True))
+            report = compare_suites(corpus, baseline, observations, limit=limit, query_plan=query_plan)
+            xml = comparison_junit_xml(report)
+        else:
+            report = grade_suite(corpus, observations, require_complete=True, limit=limit, query_plan=query_plan)
+            xml = junit_xml(report)
         # Never overwrite an existing file, even if a file appears after preflight.
         with report_path.open("x", encoding="utf-8") as stream:
             stream.write(xml + "\n")
+        if incremental:
+            old, new = report["baseline"]["summary"], report["candidate"]["summary"]
+            print(f"AsOf Guard: incremental gate; baseline {old['passed']}/{old['total']} full passes; "
+                  f"candidate {new['passed']}/{new['total']} full passes. "
+                  f"Complete comparison: {report['comparable']}. "
+                  f"No new value or evidence regressions: {report['no_regressions']}.")
+            return 0 if report["no_regressions"] else 1
         summary, coverage = report["summary"], report["coverage"]
         scope = "explicit plan" if query_plan is not None else "boundary"
         print(f"AsOf Guard: {summary['passed']}/{summary['total']} observations passed; "

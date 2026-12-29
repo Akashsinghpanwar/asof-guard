@@ -2,6 +2,8 @@
 
 ## Unreleased (0.3.0.dev0)
 
+- Optional baseline input for the reusable CI action and incremental comparison JUnit reports; fail new value/evidence regressions and incomplete coverage without masking absolute pass counts.
+
 - Real LlamaIndex in-memory vector retrieval example with two-clock metadata filters, actual node identities and complete synthetic/archive replays.
 
 - Import complete dated fact snapshots into half-open knowledge intervals, rejecting changed or reappearing immutable source IDs.

@@ -7,6 +7,10 @@ inputs:
   observations:
     description: Captured observations JSON path in the checked-out workspace
     required: true
+  baseline:
+    description: Optional trusted baseline observations; gate new regressions rather than all failures
+    required: false
+    default: ''
   report:
     description: New JUnit XML file path in the checked-out workspace
     required: false
@@ -28,6 +32,7 @@ runs:
         ASOF_ACTION_DIR: ${{ github.action_path }}
         ASOF_CORPUS: ${{ inputs.corpus }}
         ASOF_OBSERVATIONS: ${{ inputs.observations }}
+        ASOF_BASELINE: ${{ inputs.baseline }}
         ASOF_REPORT: ${{ inputs.report }}
         ASOF_QUERY_PLAN: ${{ inputs['query-plan'] }}
         ASOF_LIMIT: ${{ inputs.limit }}

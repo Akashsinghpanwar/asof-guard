@@ -114,6 +114,53 @@ jobs:
           assert bad.find(".//failure").get("message")=="MISSING_OBSERVATION"
           assert good.find(".//property[@name='coverage.scope']").get("value")=="query_plan"
           PY
+      - uses: ./
+        with:
+          corpus: examples/corpus.json
+          baseline: action-bad.json
+          observations: action-bad.json
+          report: incremental-known.xml
+      - uses: ./
+        with:
+          corpus: examples/corpus.json
+          baseline: action-bad.json
+          observations: action-good.json
+          report: incremental-improved.xml
+      - uses: ./
+        id: incremental_new_regression
+        continue-on-error: true
+        with:
+          corpus: examples/corpus.json
+          baseline: action-good.json
+          observations: action-bad.json
+          report: incremental-regressed.xml
+      - uses: ./
+        id: incremental_missing
+        continue-on-error: true
+        with:
+          corpus: examples/corpus.json
+          baseline: plan-good.json
+          observations: plan-missing.json
+          query-plan: action-plan.json
+          report: incremental-missing.xml
+      - env:
+          NEW_REGRESSION: ${{ steps.incremental_new_regression.outcome }}
+          MISSING_COMPARISON: ${{ steps.incremental_missing.outcome }}
+        run: |
+          test "$NEW_REGRESSION" = failure
+          test "$MISSING_COMPARISON" = failure
+          python - <<'PYTEST'
+          from xml.etree import ElementTree as ET
+          known=ET.parse("incremental-known.xml").getroot()
+          improved=ET.parse("incremental-improved.xml").getroot()
+          regressed=ET.parse("incremental-regressed.xml").getroot()
+          missing=ET.parse("incremental-missing.xml").getroot()
+          assert known.get("failures")==improved.get("failures")=="0"
+          assert known.find(".//property[@name='candidate.passed']").get("value")=="15"
+          assert improved.find(".//property[@name='candidate.passed']").get("value")=="36"
+          assert regressed.get("failures")=="21"
+          assert missing.get("failures")=="2"
+          PYTEST
   pinned-action-smoke:
     runs-on: ubuntu-latest
     steps:

@@ -114,3 +114,57 @@ def markdown_summary(report: dict[str, Any]) -> str:
         lines.extend(f"| `{code}` | {count} |" for code, count in sorted(issues.items()))
         lines.extend(["", "An observation may have multiple issue codes."])
     return "\n".join(lines) + "\n"
+
+
+def comparison_junit_xml(report: dict[str, Any]) -> str:
+    """Render compare_suites results as an incremental, not absolute, CI gate.
+
+    Counts are gate checks, not candidate observation pass counts. Record
+    baseline and candidate absolute summaries as properties. No raw query,
+    answer, source ID or value is emitted; hashes and aggregates remain
+    potentially sensitive.
+    """
+    root = ET.Element("testsuites")
+    suite = ET.SubElement(root, "testsuite", name="asof-guard-no-new-regressions")
+    properties = ET.SubElement(suite, "properties")
+    ET.SubElement(properties, "property", name="corpus_sha256", value=report["corpus_sha256"])
+    ET.SubElement(properties, "property", name="gate", value="no_new_value_or_evidence_regressions")
+    counts = {"tests": 0, "failures": 0}
+
+    def check(name, reason=None):
+        node = ET.SubElement(suite, "testcase", classname="asof_guard.incremental", name=name)
+        counts["tests"] += 1
+        if reason:
+            failure = ET.SubElement(node, "failure", message=reason, type="IncrementalRegression")
+            failure.text = reason
+            counts["failures"] += 1
+
+    for side in ("baseline", "candidate"):
+        item = report[side]
+        for key, value in item["summary"].items():
+            ET.SubElement(properties, "property", name=f"{side}.{key}", value=str(value))
+        cov = item["coverage"]
+        for key in ("complete", "expected", "observed", "covered"):
+            ET.SubElement(properties, "property", name=f"{side}.coverage.{key}", value=str(cov[key]).lower())
+        if cov.get("scope") == "query_plan":
+            ET.SubElement(properties, "property", name=f"{side}.plan_sha256", value=cov["plan_sha256"])
+        for key, reason in (("missing_case_ids", "MISSING_OBSERVATION"),
+                            ("unexpected_case_ids", "UNEXPECTED_OBSERVATION")):
+            for case_id in cov[key]:
+                check(f"{side}:{case_id}:{reason}", reason)
+
+    if report["comparable"]:
+        for row in report["changed_cases"]:
+            regressions = [dimension.upper() + "_REGRESSION"
+                           for dimension in ("value", "evidence") if row["changes"].get(dimension) == "regressed"]
+            if regressions:
+                check(row["case_id"], ", ".join(regressions))
+        if report["no_regressions"]:
+            check("no_new_value_or_evidence_regressions")
+    else:
+        check("comparison_requires_complete_coverage", "INCOMPLETE_COMPARISON")
+
+    for node in (root, suite):
+        node.attrib.update(tests=str(counts["tests"]), failures=str(counts["failures"]), errors="0", skipped="0")
+    ET.indent(root, space="  ")
+    return ET.tostring(root, encoding="unicode", xml_declaration=True)
