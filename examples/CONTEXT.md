@@ -96,6 +96,11 @@ fails rather than silently repairing them. The `query_plan` and `limit`
 arguments must match when grading. The offline counterfactual below now
 uses this paired capture helper, not a manual join.
 
+## Capture from OpenTelemetry (development)
+
+[Local SDK span replay](OTEL_CONTEXT.md) demonstrates a run-scoped context
+trace with complete coverage and checks for dropped or altered attributes.
+
 ## Gate a CI build with JUnit (development)
 
 ```sh

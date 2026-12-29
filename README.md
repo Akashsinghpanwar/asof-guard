@@ -119,7 +119,7 @@ format, a working offline runner, and [resume missing batch queries](examples/QU
 [`capture_suite` or `capture_suite_async`](GUIDE.md#plug-your-existing-pipeline-into-the-boundary-suite)
 with a read-only application callback. No gold labels are passed to it.
 For downloaded Responses API batch results, see the [offline Batch adapter](examples/OPENAI_BATCH.md) (development).
-[Verify actual model-context citation membership](examples/CONTEXT.md) (development), independently of version eligibility.
+[Verify actual model-context citation membership](examples/CONTEXT.md) (development), independently of version eligibility; [OpenTelemetry trace example](examples/OTEL_CONTEXT.md).
 [ToolSlice context projection replay](examples/cross_project/CONTEXT_PROJECTION.md) detects missing evidence IDs even when the scripted answer and citation pass.
 For existing deployments with known failures, [gate only new regressions](examples/INCREMENTAL_CI.md) (development).
 Use a [custom query plan](examples/QUERY_PLAN.md) for exact coverage of
