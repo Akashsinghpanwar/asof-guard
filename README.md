@@ -140,10 +140,11 @@ application-specific regression queries. [Explain individual citation failures](
 
 ## Interactive playground
 
-[Download the standalone HTML playground](https://github.com/Akashsinghpanwar/asof-guard/blob/cf15b8573810cdf81645a13871c2bf9fe7dd53c7/docs/index.html)
+[Download the standalone HTML playground](https://github.com/Akashsinghpanwar/asof-guard/blob/main/docs/index.html)
 using GitHub's download/raw-file control, then open it locally. GitHub's code
-viewer does not execute the page. It shows captured results for both fixtures
-without network access or model calls.
+viewer does not execute the page. It shows captured results for both fixtures,
+plus a context switch that keeps the scripted answer fixed and exposes missing
+citation IDs, without model calls.
 
 ## Install
 
@@ -158,9 +159,8 @@ asof-guard --help
 ```
 
 The 30-second installed demo, Qdrant example, cache replay and custom query
-plans landed on main **after** the reviewed v0.2.0 snapshot. The optional larger demo
-above links to an older CI-green development commit; current main identifies
-itself as `0.3.0.dev0`, not a published release. There is no PyPI release.
+plans landed on main **after** the reviewed v0.2.0 snapshot. The playground
+above is generated from current development main, which identifies itself as `0.3.0.dev0`, not a published release. There is no PyPI release.
 See [the full guide](GUIDE.md#install) for a reproducible development checkout.
 
 ## Where it fits

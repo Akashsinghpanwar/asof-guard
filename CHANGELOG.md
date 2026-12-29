@@ -2,6 +2,8 @@
 
 ## Unreleased (0.3.0.dev0)
 
+- Offline interactive playground adds a context-membership counterfactual with actual Python-graded fixed answers and switchable context IDs.
+
 - Context projection replay with actual released ToolSlice, preserving evidence-card IDs after serialization and detecting lost IDs even when every ordinary scripted response passes.
 
 - Context membership gate supports JUnit reports and reusable CI action with exact observation and context coverage, redacted diagnostics and no fallback to the incremental baseline gate.

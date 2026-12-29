@@ -25,7 +25,7 @@ select:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
 .expected{margin:14px 0 0;font-size:14px}.mono{font-family:ui-monospace,SFMono-Regular,monospace;overflow-wrap:anywhere;word-break:break-word}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card{padding:18px;min-width:0}.card h3{margin:0 0 10px;font-size:18px}.card .value{font-size:29px;font-weight:750;letter-spacing:-.02em;margin:6px 0 15px;overflow-wrap:anywhere}.label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.07em;font-weight:650}
 .citation{font-size:13px;min-height:58px;overflow-wrap:anywhere;margin:6px 0 18px}.badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.badge{border:1px solid;border-radius:22px;padding:6px 10px;font-size:13px;font-weight:700}.pass{color:var(--good);background:#173125;border-color:#467757}.fail{color:var(--bad);background:#3a252c;border-color:#82414a}.reason{color:var(--muted);font-size:13px;overflow-wrap:anywhere}.reason span{color:var(--text)}
-footer{margin-top:30px;color:var(--muted);font-size:13px;border-top:1px solid var(--border);padding-top:16px}.source{display:flex;flex-wrap:wrap;gap:8px 18px}
+.context-demo{margin-top:26px}.context-demo h2{margin:0 0 8px}.context-demo .note{color:var(--muted);font-size:14px;margin:0 0 12px}.context-demo .metric strong{font-size:24px}.context-demo .controls{grid-template-columns:1fr}.context-demo .citation{min-height:0}.context-demo .card{margin-top:12px}footer{margin-top:30px;color:var(--muted);font-size:13px;border-top:1px solid var(--border);padding-top:16px}.source{display:flex;flex-wrap:wrap;gap:8px 18px}
 @media(max-width:650px){main{padding:20px 14px 42px}header{align-items:flex-start}.hero{padding-top:28px}.controls,.cards{grid-template-columns:1fr}.metrics{gap:7px}.metric{padding:10px 8px}.metric small{font-size:11px}.clocks{gap:8px}.clock{padding:10px}.clock strong{font-size:17px}.citation{min-height:0}}
 </style>
 </head>
@@ -48,7 +48,17 @@ footer{margin-top:30px;color:var(--muted);font-size:13px;border-top:1px solid va
 <article class="card"><div class="label">As-of retriever</div><h3>Respects declared scope and cutoff</h3><div id="fixed-value" class="value"></div><div class="label">Cited source</div><div id="fixed-source" class="citation mono"></div><div class="badges"><span id="fixed-value-check" class="badge"></span><span id="fixed-evidence-check" class="badge"></span></div><p class="reason">Diagnostics: <span id="fixed-issues"></span></p></article>
 </section>
 </div>
-<footer><p>This page displays precomputed results from the actual Python evaluator; it does not run a model or reimplement grading in JavaScript. The selectors show representative cases, while metrics summarize the full fixture suite including abstentions. The PEP archive uses recorded commit-day knowledge and a fixed effective scope, not verified first-publication time.</p><div class="source"><a id="source" href="https://github.com/Akashsinghpanwar/asof-guard">Inspect source fixture ↗</a><a href="https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.1.0">Try the Python alpha ↗</a><span class="tag">No telemetry · offline HTML</span></div></footer>
+<section class="query context-demo" aria-label="Independent context check">
+<div class="eyebrow">New · context membership</div>
+<h2>What if the citation was correct, but the model never saw it?</h2>
+<p class="note">The scripted as-of answer above stays fixed. Switch the independently generated evidence context. This controlled replay tests ID membership, not actual model behaviour.</p>
+<div class="controls"><div><label for="context-mode">Evidence context supplied to answer stage</label><select id="context-mode"><option value="latest">Latest-version context (wrong historical view)</option><option value="eligible">Eligible as-of context</option></select></div></div>
+<div aria-live="polite">
+<div class="metrics" aria-label="Full context suite"><div class="metric good"><strong id="context-base">—</strong><small>Ordinary evidence passes</small></div><div class="metric"><strong id="context-combined">—</strong><small>Context + evidence passes</small></div><div class="metric bad"><strong id="context-lost">—</strong><small>Correct responses failing context</small></div></div>
+<div class="cards"><article class="card"><div class="label">Fixed citation</div><div class="citation mono" id="context-cited"></div></article><article class="card"><div class="label">Captured context IDs</div><div class="citation mono" id="context-visible"></div><div class="badges"><span id="context-membership" class="badge"></span><span id="context-gate" class="badge"></span></div><p class="reason">Diagnostics: <span id="context-issues"></span></p></article></div>
+</div>
+</section>
+<footer><p>This page displays precomputed results from the actual Python evaluator; it does not run a model or reimplement grading in JavaScript. The selectors show representative cases, while metrics summarize the full fixture suite including abstentions. The context switch is an offline counterfactual with fixed scripted answers. The PEP archive uses recorded commit-day knowledge and a fixed effective scope, not verified first-publication time.</p><div class="source"><a id="source" href="https://github.com/Akashsinghpanwar/asof-guard">Inspect source fixture ↗</a><a href="https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.2.0">Try the Python alpha ↗</a><span class="tag">No telemetry · offline HTML</span></div></footer>
 <noscript><p>JavaScript is required to select example cases. The actual results and runnable CLI are documented in the repository.</p></noscript>
 </main>
 <script type="application/json" id="fixture-data">__ASOF_DATA__</script>
@@ -71,11 +81,20 @@ function render(){
  $("expected-value").textContent=answer(c.expected);
  $("expected-source").textContent=cite(c.expected);
  showAnswer("baseline",c.baseline);showAnswer("fixed",c.fixed);
+ const mode=$("context-mode").value, ctx=c.contexts[mode], totals=d.context_metrics[mode];
+ $("context-base").textContent=totals.base_passed+"/"+totals.total;
+ $("context-combined").textContent=totals.passed+"/"+totals.total;
+ $("context-lost").textContent=String(totals.base_passed-totals.passed);
+ $("context-cited").textContent=cite(c.fixed.response);
+ $("context-visible").textContent=ctx.source_ids.join(", ")||"No source cards";
+ badge("context-membership","Membership",ctx.citations_in_context);
+ badge("context-gate","Combined",ctx.passed);
+ $("context-issues").textContent=ctx.issues.join(" · ")||"None";
  $("source").href=d.source;
 }
 function scenarios(){const d=data[Number($("dataset").value)];$("scenario").replaceChildren(...d.cases.map((c,i)=>option(c.label,i)));render();}
 $("dataset").replaceChildren(...data.map((d,i)=>option(d.label,i)));
-$("dataset").addEventListener("change",scenarios);$("scenario").addEventListener("change",render);scenarios();
+$("context-mode").value="latest";$("context-mode").addEventListener("change",render);$("dataset").addEventListener("change",scenarios);$("scenario").addEventListener("change",render);scenarios();
 </script>
 </body>
 </html>

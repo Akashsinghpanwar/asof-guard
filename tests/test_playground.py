@@ -27,3 +27,17 @@ class PlaygroundTests(unittest.TestCase):
             self.assertTrue(case["baseline"]["grade"]["value_ok"])
             self.assertFalse(case["baseline"]["grade"]["evidence_ok"])
             self.assertTrue(case["fixed"]["grade"]["passed"])
+
+    def test_context_metrics_and_counterfactual(self):
+        for d,total,latest in zip(model()["datasets"],(36,132),(20,84)):
+            metrics=d["context_metrics"]
+            self.assertEqual(metrics["eligible"]["base_passed"],total)
+            self.assertEqual(metrics["latest"]["base_passed"],total)
+            self.assertEqual(metrics["eligible"]["passed"],total)
+            self.assertEqual(metrics["latest"]["passed"],latest)
+            c=d["cases"][0]
+            self.assertTrue(c["fixed"]["grade"]["passed"])
+            self.assertTrue(c["contexts"]["eligible"]["passed"])
+            self.assertFalse(c["contexts"]["latest"]["passed"])
+            self.assertEqual(c["contexts"]["latest"]["issues"],["CITATION_NOT_IN_CONTEXT"])
+            self.assertEqual(c["contexts"]["eligible"]["source_ids"],c["fixed"]["response"]["source_ids"])

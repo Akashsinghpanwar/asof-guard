@@ -27,7 +27,7 @@ passed all 132. This is a deterministic replay, not model-accuracy data.
 
 ## Interactive playground
 
-**No installation:** open the [pinned standalone HTML file on GitHub](https://github.com/Akashsinghpanwar/asof-guard/blob/cf15b8573810cdf81645a13871c2bf9fe7dd53c7/docs/index.html),
+**No installation:** open the [development standalone HTML file on GitHub](https://github.com/Akashsinghpanwar/asof-guard/blob/main/docs/index.html),
 use GitHub's download/raw-file control to save `index.html`, then open it
 locally in your browser. GitHub's source viewer does not execute the demo.
 
@@ -39,7 +39,10 @@ cover the entire fixture.
 
 The initial v0.1.0 release predates the playground and newer integrations.
 Use the demo-capable checkout below, not the initial release archive, to
-regenerate the page with `python -m examples.build_playground`.
+regenerate the page with `python -m examples.build_playground`. The development
+context switch holds scripted correct answers fixed and compares independently
+generated eligible and latest-version context IDs, detecting 16/36 and 48/132
+mismatches in the latter condition.
 
 ## Install
 
