@@ -114,7 +114,7 @@ asof-guard suite corpus.json observations.json --require-complete --format markd
 ```
 
 The [external batch guide](examples/QUERY_ONLY.md) shows the exact JSONL
-format and a working offline runner. For Python, use
+format, a working offline runner, and [resume missing batch queries](examples/QUERY_ONLY.md#resume-an-interrupted-external-batch-development) (development). For Python, use
 [`capture_suite` or `capture_suite_async`](GUIDE.md#plug-your-existing-pipeline-into-the-boundary-suite)
 with a read-only application callback. No gold labels are passed to it.
 Use a [custom query plan](examples/QUERY_PLAN.md) for exact coverage of

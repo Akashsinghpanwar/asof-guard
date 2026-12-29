@@ -119,3 +119,37 @@ A digest detects snapshot mismatches but is not an authentication mechanism:
 an untrusted candidate can copy IDs or report fabricated outputs, so maintain
 independent capture controls. For a public PEP 719 dataset runner, carry
 the dataset's `corpus_sha256` and `case_id` through the same JSONL pipeline.
+
+## Resume an interrupted external batch (development)
+
+If a read-only candidate run stops after producing valid JSONL responses for
+only some cases, export the missing query IDs instead of paying for or
+rerunning the entire batch:
+
+```sh
+asof-guard pending corpus.json partial.jsonl > remaining-queries.json
+# Run the same candidate/configuration only on remaining-queries.json.
+# Save those actual responses to resumed.jsonl (same JSONL schema).
+cat partial.jsonl resumed.jsonl > combined.jsonl
+asof-guard assemble corpus.json combined.jsonl > observations.json
+asof-guard suite corpus.json observations.json --require-complete
+```
+
+The `pending` command and Python `pending_batch_queries(corpus, lines)`
+share assembly's strict input validation. Invalid, stale or duplicate records
+abort rather than silently disappearing. The remaining query export has the
+same query-only format as the initial export; no answer keys or grades.
+An empty `cases` list means every response ID is present, **not** that
+the responses are correct. Never retry incorrect but valid responses just
+to improve a score. Retain them and apply the independent complete-suite gate.
+
+Keep the original corpus, candidate model/configuration, retrieval snapshot
+and query plan fixed. When using `--plan original-plan.json`, pass it to
+all three commands; do not use the smaller remaining export as the grading
+scope. The corpus digest does not authenticate candidate configuration.
+
+The archived PEP 719 regression simulates an interrupted run after 100 of
+132 responses. Only 32 remaining queries are exported, no oracle decisions
+are generated, and the merged result equals the original complete capture.
+That is 100 fewer repeat requests in this scripted example, not a measured
+provider savings or an LLM accuracy claim.

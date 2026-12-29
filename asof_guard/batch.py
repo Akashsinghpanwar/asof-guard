@@ -38,6 +38,35 @@ def assemble_batch(corpus: Corpus, lines: Iterable[str], *, limit: int = 10000,
     if not cases:
         raise ContractError("assembly requires a nonempty boundary matrix")
     queries = {case["case_id"]: case["query"] for case in cases}
+    responses = _validated_responses(corpus, queries, lines)
+    return {"corpus_sha256": corpus.sha256, "observations": [
+        {"case_id": case_id, "query": query, "response": responses[case_id]}
+        for case_id, query in queries.items() if case_id in responses
+    ]}
+
+
+def pending_batch_queries(corpus: Corpus, lines: Iterable[str], *,
+                          limit: int = 10000,
+                          query_plan: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Return only query IDs absent from a structurally valid partial JSONL run.
+
+    Validate existing responses with the exact same decoder and identity
+    checks as assembly. Never grade or filter on answer quality. An empty
+    result means every ID was captured, not that the responses are correct.
+    Keep the original corpus/plan and candidate configuration fixed and
+    grade the merged observations against the original scope.
+    """
+    cases = _planned_cases(corpus, query_plan, limit=limit)
+    if not cases:
+        raise ContractError("pending queries require a nonempty boundary matrix")
+    queries = {case["case_id"]: case["query"] for case in cases}
+    responses = _validated_responses(corpus, queries, lines)
+    return {"corpus_sha256": corpus.sha256, "cases": [
+        case for case in cases if case["case_id"] not in responses
+    ]}
+
+
+def _validated_responses(corpus: Corpus, queries: dict, lines: Iterable[str]) -> dict:
     responses = {}
     for number, line in enumerate(lines, 1):
         try:
@@ -55,7 +84,4 @@ def assemble_batch(corpus: Corpus, lines: Iterable[str], *, limit: int = 10000,
             responses[case_id] = _normalize_response(row["response"])
         except (ValueError, UnicodeError) as exc:
             raise ContractError(f"batch line {number}: {exc}") from exc
-    return {"corpus_sha256": corpus.sha256, "observations": [
-        {"case_id": case_id, "query": query, "response": responses[case_id]}
-        for case_id, query in queries.items() if case_id in responses
-    ]}
+    return responses

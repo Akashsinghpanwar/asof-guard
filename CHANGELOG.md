@@ -2,6 +2,8 @@
 
 ## Unreleased (0.3.0.dev0)
 
+- Export only missing external batch queries after strict validation; resume interrupted captures without filtering on response quality.
+
 - Reproducible two-project integration tests exact citation preservation under ToolSlice projection, using both published v0.2.0 packages.
 
 - Exact repeated-trial coverage and per-query value/evidence stability reports; every planned trial must pass.

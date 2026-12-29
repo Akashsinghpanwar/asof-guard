@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 from .core import Corpus, ContractError, Query, grade
 from .csv_import import import_csv
-from .batch import assemble_batch
+from .batch import assemble_batch, pending_batch_queries
 from .audit import audit_corpus
 from .plan import make_query_plan
 from .delta import plan_changes
@@ -70,6 +70,11 @@ def main(argv=None):
     assemble.add_argument("responses")
     assemble.add_argument("--limit", type=int, default=10000)
     assemble.add_argument("--plan", help="use an explicit trusted query plan instead of generated boundaries")
+    pending = subs.add_parser("pending", help="export missing query IDs from a partial JSONL run")
+    pending.add_argument("corpus")
+    pending.add_argument("responses")
+    pending.add_argument("--limit", type=int, default=10000)
+    pending.add_argument("--plan", help="use the original trusted query plan")
     check = subs.add_parser("check", help="grade a single observed response")
     check.add_argument("corpus")
     check.add_argument("query")
@@ -146,9 +151,10 @@ def main(argv=None):
             rows = corpus.query_cases(limit=args.limit) if args.queries_only else corpus.cases(limit=args.limit)
             emit({"corpus_sha256": corpus.sha256, "cases": rows})
             return 0
-        if args.command == "assemble":
+        if args.command in ("assemble", "pending"):
             with Path(args.responses).open(encoding="utf-8") as stream:
-                emit(assemble_batch(corpus, stream, limit=args.limit, query_plan=query_plan))
+                operation = assemble_batch if args.command == "assemble" else pending_batch_queries
+                emit(operation(corpus, stream, limit=args.limit, query_plan=query_plan))
             return 0
         if args.command == "check":
             result = grade(corpus, Query.from_dict(load(args.query)), load(args.response))
