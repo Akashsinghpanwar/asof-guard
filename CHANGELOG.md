@@ -2,6 +2,8 @@
 
 ## Unreleased (0.3.0.dev0)
 
+- Real LlamaIndex in-memory vector retrieval example with two-clock metadata filters, actual node identities and complete synthetic/archive replays.
+
 - Import complete dated fact snapshots into half-open knowledge intervals, rejecting changed or reappearing immutable source IDs.
 
 - Offline Responses API batch output adapter: corpus/run-scoped IDs, exact trusted query join, strict refusal and provider-error handling.
