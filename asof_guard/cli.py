@@ -18,8 +18,8 @@ from .explain import explain_response, render_explanation
 from .demo import demo_report, render_demo, context_demo_report, render_context_demo
 from .suite import grade_suite
 from .schema import response_schema
-from .compare import compare_suites
-from .report import junit_xml, markdown_summary, comparison_junit_xml, comparison_markdown_summary, context_junit_xml, context_markdown_summary
+from .compare import compare_suites, compare_context_suites
+from .report import junit_xml, markdown_summary, comparison_junit_xml, comparison_markdown_summary, context_junit_xml, context_markdown_summary, context_comparison_junit_xml, context_comparison_markdown_summary
 
 
 def load(path):
@@ -130,6 +130,12 @@ def main(argv=None):
     compare.add_argument("--limit", type=int, default=10000)
     compare.add_argument("--plan", help="compare against the same explicit trusted query plan")
     compare.add_argument("--format", choices=("json", "junit", "markdown"), default="json", help="report incremental regression checks")
+    context_compare = subs.add_parser("compare-context", help="gate new value, evidence and context membership regressions")
+    for name in ("corpus", "baseline", "baseline_contexts", "candidate", "candidate_contexts"):
+        context_compare.add_argument(name)
+    context_compare.add_argument("--limit", type=int, default=10000)
+    context_compare.add_argument("--plan")
+    context_compare.add_argument("--format", choices=("json", "junit", "markdown"), default="json")
     args = p.parse_args(argv)
     try:
         if args.command == "demo":
@@ -224,6 +230,17 @@ def main(argv=None):
                                            max_observations=args.max_observations, query_plan=query_plan)
             emit(report)
             return 0 if report["all_passed"] else 1
+        if args.command == "compare-context":
+            report = compare_context_suites(corpus, load(args.baseline), load(args.baseline_contexts),
+                                            load(args.candidate), load(args.candidate_contexts),
+                                            limit=args.limit, query_plan=query_plan)
+            if args.format == "junit":
+                print(context_comparison_junit_xml(report))
+            elif args.format == "markdown":
+                print(context_comparison_markdown_summary(report), end="")
+            else:
+                emit(report)
+            return 0 if report["no_regressions"] else 1
         if args.command == "compare":
             report = compare_suites(corpus, load(args.baseline), load(args.candidate),
                                     limit=args.limit, query_plan=query_plan)

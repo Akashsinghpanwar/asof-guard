@@ -334,3 +334,93 @@ def comparison_markdown_summary(report: dict[str, Any]) -> str:
             lines.append(f"| {label} | {count['improved']} | {count['regressed']} | {count['unchanged']} |")
         lines.extend(["", "A new value or evidence failure fails the gate even when aggregate pass counts do not change."])
     return "\n".join(lines) + "\n"
+
+
+def context_comparison_markdown_summary(report: dict[str, Any]) -> str:
+    """Render aggregate paired context results without raw case identifiers."""
+    old, new = report["baseline"], report["candidate"]
+    result = "PASS (no new regressions)" if report["no_regressions"] else "FAIL"
+    lines = ["# AsOf Guard incremental evidence + context regression", "",
+             f"**Result: {result}**", "",
+             "Incremental gate only; pre-existing failures may remain.", "",
+             f"Corpus SHA-256: `{report['corpus_sha256']}`", "",
+             "| Observation metric | Baseline | Candidate |", "| --- | ---: | ---: |"]
+    for label, key in (("Total", "total"), ("Ordinary passes", "base_passed"),
+                       ("Correct values", "value_correct"), ("Correct evidence", "evidence_correct"),
+                       ("Citations in context", "citations_in_context"), ("Combined passes", "passed")):
+        lines.append(f"| {label} | {old['summary'][key]} | {new['summary'][key]} |")
+    lines.extend(["", "## Coverage", ""])
+    cov = old["observation_coverage"]
+    if cov.get("scope") == "query_plan":
+        lines.extend([f"Query plan SHA-256: `{cov['plan_sha256']}`", ""])
+    lines.extend(["| Capture | Expected | Observed | Covered | Missing | Unexpected | Status |",
+                  "| --- | ---: | ---: | ---: | ---: | ---: | --- |"])
+    for side, item in (("Baseline", old), ("Candidate", new)):
+        for label, key in (("observations", "observation_coverage"), ("contexts", "context_coverage")):
+            cov = item[key]
+            status = "complete" if cov["complete"] else "incomplete"
+            lines.append(f"| {side} {label} | {cov['expected']} | {cov['observed']} | {cov['covered']} | "
+                         f"{len(cov['missing_case_ids'])} | {len(cov['unexpected_case_ids'])} | {status} |")
+    if not report["comparable"]:
+        lines.extend(["", "No paired transitions computed: all four captures must cover the complete trusted scope."])
+    else:
+        lines.extend(["", "## Paired case transitions", "",
+                      "| Dimension | Improved | Regressed | Unchanged |", "| --- | ---: | ---: | ---: |"])
+        for label, name in (("Value", "value"), ("Evidence", "evidence"),
+                            ("Context membership", "context"), ("Combined pass", "full")):
+            count = report["transitions"][name]
+            lines.append(f"| {label} | {count['improved']} | {count['regressed']} | {count['unchanged']} |")
+        lines.extend(["", "A new value, evidence or membership failure fails the gate even if aggregate scores stay equal."])
+    return "\n".join(lines) + "\n"
+
+
+def context_comparison_junit_xml(report: dict[str, Any]) -> str:
+    """Render paired context gate checks, hashing arbitrary extra context IDs."""
+    from hashlib import sha256
+
+    root = ET.Element("testsuites")
+    suite = ET.SubElement(root, "testsuite", name="asof-guard-context-no-new-regressions")
+    props = ET.SubElement(suite, "properties")
+    tests = failures = 0
+
+    def prop(name, value):
+        ET.SubElement(props, "property", name=name, value=str(value).lower() if isinstance(value, bool) else str(value))
+
+    def check(name, reason=None):
+        nonlocal tests, failures
+        node = ET.SubElement(suite, "testcase", classname="asof_guard.context_incremental", name=name)
+        tests += 1
+        if reason:
+            failures += 1
+            ET.SubElement(node, "failure", message=reason, type="IncrementalContextRegression").text = reason
+
+    prop("corpus_sha256", report["corpus_sha256"])
+    prop("gate", "no_new_value_evidence_or_context_regressions")
+    prop("no_regressions", report["no_regressions"])
+    for side in ("baseline", "candidate"):
+        item = report[side]
+        for key, value in item["summary"].items():
+            prop(f"{side}.{key}", value)
+        for kind in ("observation_coverage", "context_coverage"):
+            cov = item[kind]
+            for key in ("complete", "expected", "observed", "covered", "scope", "plan_sha256"):
+                if key in cov:
+                    prop(f"{side}.{kind}.{key}", cov[key])
+            for key, reason in (("missing_case_ids", "MISSING_CASE"), ("unexpected_case_ids", "UNEXPECTED_CASE")):
+                for case_id in cov[key]:
+                    digest = sha256(case_id.encode("utf-8")).hexdigest()
+                    check(f"{side}:{kind}:{digest}:{reason}", reason)
+    if report["comparable"]:
+        for row in report["changed_cases"]:
+            regressed = [name.upper() + "_REGRESSION" for name in ("value", "evidence", "context")
+                         if row["changes"].get(name) == "regressed"]
+            if regressed:
+                check(row["case_id"], ", ".join(regressed))
+        if report["no_regressions"]:
+            check("no_new_value_evidence_or_context_regressions")
+    else:
+        check("comparison_requires_complete_coverage", "INCOMPLETE_COMPARISON")
+    for node in (root, suite):
+        node.attrib.update(tests=str(tests), failures=str(failures), errors="0", skipped="0")
+    ET.indent(root, space="  ")
+    return ET.tostring(root, encoding="unicode", xml_declaration=True)

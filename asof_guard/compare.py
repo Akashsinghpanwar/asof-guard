@@ -5,6 +5,7 @@ from typing import Any
 
 from .core import Corpus
 from .suite import grade_suite
+from .context import grade_context_suite
 
 
 def compare_suites(corpus: Corpus, baseline: dict[str, Any], candidate: dict[str, Any], *,
@@ -27,19 +28,50 @@ def compare_suites(corpus: Corpus, baseline: dict[str, Any], candidate: dict[str
         "transitions": None,
         "changed_cases": [],
     }
-    if not comparable:
+    return _paired_transitions(report, old, new,
+                               (("value", "value_ok"), ("evidence", "evidence_ok"), ("full", "passed")))
+
+
+def compare_context_suites(corpus: Corpus, baseline: dict[str, Any], baseline_contexts: dict[str, Any],
+                           candidate: dict[str, Any], candidate_contexts: dict[str, Any], *,
+                           limit: int = 10000, query_plan: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Gate newly failing value, evidence or context membership per matched case.
+
+    All four independently captured files must cover the same trusted scope.
+    Contexts must come from the respective actual model inputs, not citations
+    or reference decisions. A pass permits pre-existing failures and does not
+    establish semantic entailment, authentication or causal use.
+    """
+    old = grade_context_suite(corpus, baseline, baseline_contexts, limit=limit, query_plan=query_plan)
+    new = grade_context_suite(corpus, candidate, candidate_contexts, limit=limit, query_plan=query_plan)
+    keys = ("observation_coverage", "context_coverage")
+    report = {
+        "corpus_sha256": corpus.sha256,
+        "comparable": all(item[key]["complete"] for item in (old, new) for key in keys),
+        "no_regressions": False,
+        "baseline": {key: old[key] for key in ("summary", *keys)},
+        "candidate": {key: new[key] for key in ("summary", *keys)},
+        "transitions": None,
+        "changed_cases": [],
+    }
+    return _paired_transitions(report, old, new,
+                               (("value", "value_ok"), ("evidence", "evidence_ok"),
+                                ("context", "citations_in_context"), ("full", "passed")))
+
+
+def _paired_transitions(report, old, new, dimensions):
+    if not report["comparable"]:
         return report
 
     old_by_id = {row["case_id"]: row for row in old["results"]}
     new_by_id = {row["case_id"]: row for row in new["results"]}
     counts = {name: {"improved": 0, "regressed": 0, "unchanged": 0}
-              for name in ("value", "evidence", "full")}
+              for name, _ in dimensions}
     changed = []
     for case_id in sorted(old_by_id):
         previous, current = old_by_id[case_id], new_by_id[case_id]
         changes = {}
-        for dimension, key in (("value", "value_ok"), ("evidence", "evidence_ok"),
-                               ("full", "passed")):
+        for dimension, key in dimensions:
             if previous[key] == current[key]:
                 change = "unchanged"
             else:
@@ -53,5 +85,5 @@ def compare_suites(corpus: Corpus, baseline: dict[str, Any], candidate: dict[str
                             "candidate_issues": current["issues"]})
     report["transitions"] = counts
     report["changed_cases"] = changed
-    report["no_regressions"] = not any(counts[name]["regressed"] for name in ("value", "evidence"))
+    report["no_regressions"] = not any(counts[name]["regressed"] for name in counts if name != "full")
     return report

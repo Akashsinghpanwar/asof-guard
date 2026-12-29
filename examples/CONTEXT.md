@@ -238,3 +238,64 @@ A filesystem error while writing outputs can leave a file, and still fails
 the action. The option also works with the ordinary absolute evidence gate,
 and [incremental `baseline` mode](INCREMENTAL_CI.md). It is off by default, and is not
 part of the released v0.3.0 action.
+
+## Compare releases without masking new context failures (development)
+
+An existing pipeline may have known failures, making an immediate absolute
+gate impractical. The current development SDK/CLI adds a paired incremental
+context gate. It compares each query's value, eligible evidence, and
+membership in the actual model-facing context separately. All four captures
+must cover the same trusted query scope exactly once.
+
+```sh
+asof-guard compare-context corpus.json baseline-observations.json baseline-contexts.json candidate-observations.json candidate-contexts.json --format markdown
+```
+
+Use `--format junit` for CI dashboards or `--format json` (default) for
+detailed per-case diagnostics. Exit 0 means no **new** failing value, evidence,
+or context membership checks; existing failures may remain. Exit 1 means
+new regression or incomplete/unexpected coverage in any capture (no paired
+transitions calculated on incomplete coverage). Exit 2 means invalid input.
+A case can fail even when combined and ordinary aggregate scores stay equal.
+
+Capture both runs independently; never derive context from emitted citations
+or regenerate the approved baseline from the candidate. Use the same
+evaluator-owned `--plan` and `--limit` on both runs if applicable. Markdown
+omits raw identifiers and queries; JUnit uses case hashes, and coverage
+IDs are hashed too. Hashes and aggregate counts may still be sensitive.
+JSON includes query details and issue codes; review before sharing.
+
+### Reproduce with fixed answers
+
+From a reviewed development checkout:
+
+```python
+import json
+from pathlib import Path
+from asof_guard import Corpus, capture_context_suite, compare_context_suites
+from examples.retrieval_demo import retrieve
+
+rows = json.loads(Path("examples/corpus.json").read_text())
+corpus = Corpus.from_json(rows)
+
+def capture(corrected):
+    return capture_context_suite(corpus, lambda q: {
+        "response": retrieve(rows, q, point_in_time=True),
+        "context_source_ids": retrieve(rows, q, point_in_time=corrected)["source_ids"],
+    })
+
+old, old_context = capture(True)
+new, new_context = capture(False)
+report = compare_context_suites(corpus, old, old_context, new, new_context)
+assert report["baseline"]["summary"]["base_passed"] == report["candidate"]["summary"]["base_passed"] == 36
+assert report["transitions"]["context"]["regressed"] == 16
+assert not report["no_regressions"]
+```
+
+This is a scripted counterfactual, not model quality. Both ordinary suites
+pass 36/36, but 16 context memberships regress without changing any answers.
+Swapping which query loses an ID also fails even at identical scores.
+This is exact ID membership, not proof of causal use or authenticity.
+The `compare-context` command and SDK are not in v0.3.0; the composite
+action still supports absolute context or ordinary incremental mode.
+Use the development CLI for paired context CI today.
