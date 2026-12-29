@@ -139,7 +139,7 @@ application-specific regression queries. [Explain individual citation failures](
 | GitHub Actions / CI | [Copyable v0.3.0 context starter kit](examples/starter/README.md), [JUnit, Markdown and composite action](GUIDE.md#publish-regression-reports-in-ci) |
 | Existing tests | [pytest](examples/PYTEST.md), [paired regression gate](GUIDE.md#compare-candidate-and-baseline-without-hiding-regressions) |
 | Agent frameworks | [LangChain](examples/LANGCHAIN.md), [Promptfoo](examples/PROMPTFOO.md) |
-| Vector search | [Qdrant local mode and serialized context](examples/QDRANT.md), [LlamaIndex](examples/LLAMAINDEX.md) |
+| Vector search | [Qdrant local mode and serialized context](examples/QDRANT.md), [multi-chunk version grouping](examples/QDRANT.md#multi-chunk-documents-group-before-limiting-development), [LlamaIndex](examples/LLAMAINDEX.md) |
 | SQL or search | [SQLite](examples/SQLITE.md), [FTS5 cutoff starvation](examples/FTS.md), [cache cutoff contamination](examples/CACHE.md) |
 | Versioned data | [CSV import](examples/CSV_IMPORT.md), [activation and rollback](examples/activation/README.md), [manifest audit](examples/AUDIT.md) |
 | Tool payloads | [Preserve evidence while shrinking JSON with ToolSlice](examples/cross_project/README.md) |

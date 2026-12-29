@@ -16,7 +16,7 @@ def day(text):
     return date.fromisoformat(text).toordinal()
 
 
-def build_store(rows):
+def build_store(rows, *, chunks_per_version=1):
     # Validate the independent source snapshot before populating the index.
     Corpus.from_json(rows)
     client = QdrantClient(":memory:")
@@ -31,8 +31,10 @@ def build_store(rows):
             payload[field + "_to"] = day(end) if end else OPEN_END
         # Controlled scores deliberately prefer newer revisions. This is
         # not a learned embedding or realistic semantic similarity benchmark.
-        points.append(models.PointStruct(id=idx, vector=[float(payload["known_from"])],
-                                         payload=payload))
+        for chunk in range(chunks_per_version):
+            points.append(models.PointStruct(id=idx * chunks_per_version + chunk,
+                                             vector=[float(payload["known_from"])],
+                                             payload={**payload, "chunk_index": chunk}))
     client.upsert(COLLECTION, points=points)
     return client
 
@@ -44,13 +46,17 @@ def interval_conditions(prefix, cutoff):
     ]
 
 
-def query_hits(client, query, *, point_in_time):
+def query_filter(query, *, point_in_time):
     conditions = [models.FieldCondition(key="fact", match=models.MatchValue(value=query["fact"]))]
     conditions += interval_conditions("effective", day(query["effective_on"]))
     if point_in_time:
         conditions += interval_conditions("known", day(query["known_on"]))
+    return models.Filter(must=conditions)
+
+
+def query_hits(client, query, *, point_in_time):
     return client.query_points(COLLECTION, query=[1.0],
-                               query_filter=models.Filter(must=conditions),
+                               query_filter=query_filter(query, point_in_time=point_in_time),
                                with_payload=True, limit=2 if point_in_time else 1).points
 
 

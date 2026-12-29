@@ -123,3 +123,52 @@ asof-guard context-suite examples/corpus.json observations.json contexts.json --
 Use your own authorized retrieval, serialization and model response in
 production, and capture context from the actual model input rather than
 the index payload alone. See [context gate limits and CI usage](CONTEXT.md).
+
+## Multi-chunk documents: group before limiting (development)
+
+A production index may store several chunks for the same document version.
+Counting the top two *chunks* as two eligible revisions creates false
+ambiguity. Deduplicating just those two hits is also unsafe: both could
+belong to one revision while a distinct overlapping revision ranks third
+or lower.
+
+The [chunked replay](qdrant_chunks_demo.py) uses the real local-mode SDK
+with three synthetic chunks per source ID. It applies both half-open
+date filters, then queries distinct source-version groups:
+
+```python
+groups = client.query_points_groups(
+    collection_name="versioned_facts", query=[1.0],
+    group_by="source_id", group_size=1, limit=2,
+    query_filter=both_date_filters, with_payload=True,
+).groups
+# In this one-fact-per-query fixture: return evidence only for one group.
+```
+
+The grouping unit is an immutable **version** ID, not a document title,
+current document ID, or chunk ID. All chunks for a version must have
+consistent metadata. The tests also introduce a different overlapping
+version with a lower score: naive top-two deduplication selects the
+higher-ranked revision, while grouping finds two versions and abstains.
+
+```sh
+python -m examples.qdrant_chunks_demo --mode raw-top-two
+# exit 1: 11/36 full passes
+python -m examples.qdrant_chunks_demo --mode grouped
+# exit 0: 36/36 full passes
+python -m examples.qdrant_chunks_demo --mode grouped --corpus examples/pep719/corpus.json
+# exit 0: 132/132 full passes
+```
+
+| Fixture | Raw top-two chunks | Version groups |
+| --- | ---: | ---: |
+| Synthetic policy | 11/36 | 36/36 |
+| Archived PEP 719 | 78/132 | 132/132 |
+
+The baseline abstains on every answerable query because it sees duplicate
+chunks. Legitimate no-evidence abstentions still pass. These exact scores
+come from controlled local SDK fixtures, not a claim about general RAG
+accuracy. Grouped approximate search in a deployed index does not prove
+that every eligible version was retrieved. Use separately verified
+manifest/metadata checks and production query settings to establish
+completeness; audit chunk metadata, permissions, and ranking independently.

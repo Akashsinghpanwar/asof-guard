@@ -108,3 +108,50 @@ class QdrantDemoTests(unittest.TestCase):
                                      "--mode", mode], cwd=ROOT, capture_output=True)
             self.assertEqual(result.returncode, code, result.stderr)
             self.assertEqual(json.loads(result.stdout)["all_passed"], code == 0)
+
+    def test_chunk_grouping_preserves_version_ambiguity(self):
+        from examples.qdrant_chunks_demo import retrieve
+        from examples.qdrant_demo import build_store
+        from unittest.mock import patch
+        rows = json.loads((ROOT / "examples/corpus.json").read_text())
+        query = {"fact": "refund_days", "effective_on": "2026-02-10",
+                 "known_on": "2026-03-14"}
+        # Three chunks from the best-scoring revision can crowd out a
+        # distinct overlapping revision. Grouping must happen before limit.
+        first = next(r for r in rows if r["source_id"] == "refund-v1")
+        overlap = {**first, "source_id": "overlap", "known_from": "2025-11-30"}
+        with patch("socket.socket.connect", side_effect=AssertionError("network access")):
+            client = build_store(rows, chunks_per_version=3)
+            try:
+                self.assertEqual(retrieve(client, query, mode="raw-top-two")["status"], "abstain")
+                self.assertEqual(retrieve(client, query, mode="grouped")["source_ids"], ["refund-v1"])
+                self.assertEqual(retrieve(client, {**query, "known_on": "2026-03-15"},
+                                          mode="grouped")["source_ids"], ["refund-v1-closed"])
+            finally:
+                client.close()
+            client = build_store([*rows, overlap], chunks_per_version=3)
+            try:
+                self.assertEqual(retrieve(client, query, mode="dedup-top-two")["source_ids"], ["refund-v1"])
+                self.assertEqual(retrieve(client, query, mode="grouped"),
+                                 {"status": "abstain", "source_ids": []})
+            finally:
+                client.close()
+
+    def test_chunk_grouping_complete_replays(self):
+        from examples.qdrant_chunks_demo import capture
+        for relative,total,abstentions in [("examples/corpus.json",36,11),
+                                            ("examples/pep719/corpus.json",132,78)]:
+            rows = json.loads((ROOT / relative).read_text())
+            corpus = Corpus.from_json(rows)
+            for mode,passed in [("raw-top-two",abstentions),("grouped",total)]:
+                with self.subTest(relative=relative,mode=mode):
+                    report=grade_suite(corpus,capture(rows,mode=mode),require_complete=True)
+                    self.assertTrue(report["coverage"]["complete"])
+                    self.assertEqual(report["summary"]["passed"],passed)
+
+    def test_chunk_grouping_cli(self):
+        for mode,code in [("raw-top-two",1),("grouped",0)]:
+            r=subprocess.run([sys.executable,"-m","examples.qdrant_chunks_demo","--mode",mode],
+                             cwd=ROOT,capture_output=True,text=True)
+            self.assertEqual(r.returncode,code,r.stderr)
+            self.assertTrue(json.loads(r.stdout)["coverage"]["complete"])
