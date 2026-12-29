@@ -18,4 +18,4 @@ from .report import junit_xml, markdown_summary, comparison_junit_xml, context_j
 from .capture import CaptureError, capture_suite, capture_suite_async, capture_context_suite, capture_context_suite_async
 
 __all__ = ["Corpus", "ContractError", "Decision", "Query", "Record", "grade", "grade_suite", "assemble_batch", "pending_batch_queries", "import_snapshots", "grade_context_suite", "openai_batch_plan", "assemble_openai_batch", "audit_corpus", "compare_suites", "junit_xml", "comparison_junit_xml", "context_junit_xml", "markdown_summary", "CaptureError", "capture_suite", "capture_suite_async", "capture_context_suite", "capture_context_suite_async", "response_schema", "make_query_plan", "explain_response", "plan_changes", "audit_history", "grade_repeated_suites"]
-__version__ = "0.3.0.dev0"
+__version__ = "0.3.0"

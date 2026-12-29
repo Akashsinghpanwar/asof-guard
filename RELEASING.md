@@ -3,8 +3,7 @@
 The public GitHub tags `v0.1.0` and `v0.2.0` are immutable. The latter
 is an early-alpha pre-release at the reviewed commit
 `bf76a341e1f2145605577b441ac90bd3f081582a`, with wheel, source package
-and checksums verified. Main uses `0.3.0.dev0` for post-release development,
-not a promised release. No PyPI upload has been made.
+and checksums verified. The v0.3.0 candidate identifies itself as `0.3.0`; publish only after verification. No PyPI upload has been made.
 
 ## 1. Verify a clean candidate
 

@@ -16,7 +16,22 @@ Evidence:     FAIL — FUTURE_KNOWLEDGE
 No LLM judge, API key, telemetry, or vector database required. MIT licensed;
 early alpha with a dependency-free runtime.
 
-## Try the released version
+## Try v0.3.0
+
+This snapshot includes the new context-membership and installed CLI demos.
+Once the [v0.3.0 GitHub pre-release](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.3.0)
+is published, download its wheel and verify the accompanying SHA-256 checksums.
+Install that wheel in a fresh Python 3.10+ environment and run:
+
+```sh
+asof-guard demo
+asof-guard demo --context
+```
+
+No API key or model call. The older v0.2.0 quickstart below remains pinned
+for reproducibility.
+
+## Try the v0.2.0 release
 
 Install the verified v0.2.0 wheel in a fresh Python 3.10+ environment. No Git
 checkout, API credentials or extra runtime packages required.
@@ -173,7 +188,7 @@ asof-guard --help
 
 The 30-second installed demo, Qdrant example, cache replay and custom query
 plans landed on main **after** the reviewed v0.2.0 snapshot. The playground
-above is generated from current development main, which identifies itself as `0.3.0.dev0`, not a published release. There is no PyPI release.
+above is generated from this v0.3.0 snapshot. There is no PyPI release.
 See [the full guide](GUIDE.md#install) for a reproducible development checkout.
 
 ## Where it fits

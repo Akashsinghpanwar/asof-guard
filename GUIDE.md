@@ -72,7 +72,7 @@ python -m pip install -e .
 
 The [CI run for this revision](https://github.com/Akashsinghpanwar/asof-guard/actions/runs/52364026640)
 passed all 14 jobs. That pin identifies itself as `0.2.0.dev0`; newer main
-uses `0.3.0.dev0` to distinguish post-release development. Use separate
+includes the newer v0.3.0 snapshot. Use separate
 virtual environments when switching between releases and development snapshots.
 
 ## Try it in 30 seconds

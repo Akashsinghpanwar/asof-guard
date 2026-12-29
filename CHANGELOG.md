@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (0.3.0.dev0)
+## 0.3.0 (early alpha, 2026-12-29)
 
 - Installed CLI context demo holds scripted answers fixed while comparing actual simulated model-facing evidence IDs, with text/JSON output and package smoke tests.
 
