@@ -226,6 +226,25 @@ jobs:
           assert wrong.find(".//property[@name='summary.base_passed']").get("value")=="36"
           assert extra.find(".//property[@name='context_coverage.complete']").get("value")=="false"
           PYTEST
+      - run: python -m pip install .
+      - working-directory: ${{ runner.temp }}
+        run: |
+          for mode in eligible latest extra; do
+            rc=0
+            asof-guard context-suite "$GITHUB_WORKSPACE/examples/corpus.json" "$GITHUB_WORKSPACE/context-answers.json" "$GITHUB_WORKSPACE/$mode.json" --format markdown > "$mode.md" || rc=$?
+            if [ "$mode" = eligible ]; then test "$rc" -eq 0; else test "$rc" -eq 1; fi
+          done
+          python - <<'PYTEST'
+          from pathlib import Path
+          good, bad, extra = [Path(name+".md").read_text() for name in ("eligible","latest","extra")]
+          assert "**Result: PASS**" in good
+          assert "| Combined passes | 36 |" in good
+          assert "**Result: FAIL**" in bad
+          assert "| Ordinary value + evidence passes | 36 |" in bad
+          assert "| Combined passes | 20 |" in bad
+          assert "| Contexts | 36 | 37 | 36 | 0 | 1 | incomplete |" in extra
+          assert "**Result: FAIL**" in extra
+          PYTEST
   pinned-action-smoke:
     runs-on: ubuntu-latest
     steps:

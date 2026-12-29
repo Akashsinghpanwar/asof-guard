@@ -160,3 +160,59 @@ class ContextSuiteTests(unittest.TestCase):
             proc=subprocess.run(args,cwd=ROOT,capture_output=True)
             self.assertEqual(proc.returncode,2)
             self.assertEqual(proc.stdout,b"")
+
+    def test_markdown_distinguishes_context_failure_and_coverage(self):
+        from asof_guard import context_markdown_summary
+        good=grade_context_suite(self.corpus,self.observations,self.contexts)
+        text=context_markdown_summary(good)
+        self.assertIn("**Result: PASS**",text)
+        self.assertIn("| Combined passes | 36 |",text)
+        bad=grade_context_suite(self.corpus,self.observations,self.build_contexts(False))
+        text=context_markdown_summary(bad)
+        self.assertIn("**Result: FAIL**",text)
+        self.assertIn("| Ordinary value + evidence passes | 36 |",text)
+        self.assertIn("| Combined passes | 20 |",text)
+        self.assertIn("| Ordinary pass, combined failure | 16 |",text)
+        self.assertIn("| `CITATION_NOT_IN_CONTEXT` | 16 |",text)
+        # Extra context is a coverage failure even when every observed row passes.
+        extra=deepcopy(self.contexts)
+        extra["contexts"].append({"case_id":"private-extra|\n\x01", "source_ids":["private-source"]})
+        report=grade_context_suite(self.corpus,self.observations,extra)
+        text=context_markdown_summary(report)
+        self.assertIn("**Result: FAIL**",text)
+        self.assertIn("| Combined passes | 36 |",text)
+        self.assertIn("| Contexts | 36 | 37 | 36 | 0 | 1 | incomplete |",text)
+        self.assertIn("| Observations | 36 | 36 | 36 | 0 | 0 | complete |",text)
+        for private in ("private-extra","private-source","refund_days","refund-v1","2026-02-10"):
+            self.assertNotIn(private,text)
+        empty=grade_context_suite(self.corpus,{**self.observations,"observations":[]},
+                                  {**self.contexts,"contexts":[]})
+        text=context_markdown_summary(empty)
+        self.assertIn("**Result: FAIL**",text)
+        self.assertIn("| Contexts | 36 | 0 | 0 | 36 | 0 | incomplete |",text)
+        self.assertIn("| Observations | 36 | 0 | 0 | 36 | 0 | incomplete |",text)
+
+    def test_markdown_custom_scope_cli(self):
+        from asof_guard import context_markdown_summary
+        plan=make_query_plan(self.corpus,[self.corpus.query_cases()[0]["query"]])
+        ids={c["case_id"] for c in plan["cases"]}
+        obs=capture_suite(self.corpus,lambda q:retrieve(RAW,q,point_in_time=True),query_plan=plan)
+        ctx={**self.contexts,"contexts":[r for r in self.contexts["contexts"] if r["case_id"] in ids]}
+        with tempfile.TemporaryDirectory() as tmp:
+            paths=[Path(tmp)/name for name in ("obs.json","context.json","plan.json")]
+            for path,data in zip(paths,(obs,ctx,plan)):
+                path.write_text(json.dumps(data))
+            args=[sys.executable,"-m","asof_guard","context-suite","examples/corpus.json",
+                  str(paths[0]),str(paths[1]),"--plan",str(paths[2]),"--format","markdown"]
+            for data,code in [(ctx,0),({**ctx,"contexts":[]},1)]:
+                paths[1].write_text(json.dumps(data))
+                proc=subprocess.run(args,cwd=ROOT,capture_output=True,text=True)
+                self.assertEqual(proc.returncode,code,proc.stderr)
+                expected=context_markdown_summary(grade_context_suite(self.corpus,obs,data,query_plan=plan))
+                self.assertEqual(proc.stdout,expected)
+                self.assertIn("## Explicit query-plan coverage",proc.stdout)
+                self.assertIn("Query plan SHA-256",proc.stdout)
+            paths[1].write_text("{}")
+            proc=subprocess.run(args,cwd=ROOT,capture_output=True)
+            self.assertEqual(proc.returncode,2)
+            self.assertEqual(proc.stdout,b"")

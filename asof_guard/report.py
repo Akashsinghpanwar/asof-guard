@@ -227,3 +227,62 @@ def context_junit_xml(report: dict[str, Any]) -> str:
         node.attrib.update(tests=str(tests), failures=str(failures), errors="0", skipped="0")
     ET.indent(root, space="  ")
     return ET.tostring(root, encoding="unicode", xml_declaration=True)
+
+
+def context_markdown_summary(report: dict[str, Any]) -> str:
+    """Summarize a trusted grade_context_suite result for a human CI review.
+
+    Render the absolute gate result, ordinary and context-aware counts,
+    separate coverage scopes and aggregate fixed issue codes. Do not render
+    raw answers, query dates, fact names, source IDs, or case IDs (including
+    arbitrary unexpected IDs). Digests and aggregates may still be sensitive.
+    """
+    summary = report["summary"]
+    observations = report["observation_coverage"]
+    contexts = report["context_coverage"]
+    rejected = sum(row["base_passed"] and not row["passed"]
+                   for row in report["results"])
+    status = "PASS" if report["all_passed"] else "FAIL"
+    lines = [
+        "# AsOf Guard evidence + context regression",
+        "",
+        f"**Result: {status}**",
+        "",
+        f"Corpus SHA-256: `{report['corpus_sha256']}`",
+        "",
+        "| Observation metric | Count |",
+        "| --- | ---: |",
+        f"| Observed responses | {summary['total']} |",
+        f"| Ordinary value + evidence passes | {summary['base_passed']} |",
+        f"| Correct values | {summary['value_correct']} |",
+        f"| Correct evidence | {summary['evidence_correct']} |",
+        f"| Context present and all cited IDs visible | {summary['citations_in_context']} |",
+        f"| Combined passes | {summary['passed']} |",
+        f"| Ordinary pass, combined failure | {rejected} |",
+        "",
+        "Membership includes captured abstentions with no citations. It does not prove causal use.",
+        "",
+        "## Explicit query-plan coverage" if observations.get("scope") == "query_plan"
+        else "## Boundary coverage",
+        "",
+    ]
+    if observations.get("scope") == "query_plan":
+        lines.extend([f"Query plan SHA-256: `{observations['plan_sha256']}`", ""])
+    lines.extend([
+        "| Capture | Expected | Observed | Covered | Missing | Unexpected | Status |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | --- |",
+    ])
+    for name, cov in (("Observations", observations), ("Contexts", contexts)):
+        coverage_status = "complete" if cov["complete"] else "incomplete"
+        lines.append(
+            f"| {name} | {cov['expected']} | {cov['observed']} | {cov['covered']} | "
+            f"{len(cov['missing_case_ids'])} | {len(cov['unexpected_case_ids'])} | {coverage_status} |"
+        )
+    lines.extend(["", "Both captures must cover the complete trusted query scope."])
+    issues = Counter(issue for row in report["results"] for issue in row["issues"])
+    if issues:
+        lines.extend(["", "## Observation issue counts", "",
+                      "| Issue code | Count |", "| --- | ---: |"])
+        lines.extend(f"| `{code}` | {count} |" for code, count in sorted(issues.items()))
+        lines.extend(["", "An observation may have multiple issue codes. Coverage failures are listed separately."])
+    return "\n".join(lines) + "\n"

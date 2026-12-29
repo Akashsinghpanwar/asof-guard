@@ -2,6 +2,8 @@
 
 ## 0.4.0.dev0 (unreleased)
 
+- Redacted context Markdown reports with separate observation/context coverage, ordinary vs combined counts, issue summaries and unchanged gate exit codes.
+
 - Colab quickstart installs published v0.3.0 and teaches independent context membership capture with a fixed-answer contrast.
 
 - Joint released v0.3.0 context and originating-call coverage quickstart; independently installed wheels replay all 168 fixture cases in CI.

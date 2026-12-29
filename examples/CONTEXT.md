@@ -123,7 +123,7 @@ uses this paired capture helper, not a manual join.
 [Local SDK span replay](OTEL_CONTEXT.md) demonstrates a run-scoped context
 trace with complete coverage and checks for dropped or altered attributes.
 
-## Gate a CI build with JUnit (development)
+## Gate a CI build with JUnit
 
 ```sh
 asof-guard context-suite corpus.json observations.json contexts.json --format junit > context-report.xml
@@ -138,8 +138,7 @@ ordinary pass count, combined pass count and both coverage summaries. Raw
 source IDs, answer values and queries are omitted; unexpected capture IDs are
 hashed. Treat reports as sensitive even so.
 
-In the reusable GitHub Action from the **development checkout** (not the
-released v0.2.0 action), add the `contexts` input:
+The released v0.3.0 reusable GitHub Action supports the `contexts` input:
 
 ```yaml
 - uses: ./  # when the AsOf Guard source is checked out at the action location
@@ -181,3 +180,36 @@ inconsistent context condition. No model calls or claims of real-world
 failure rates. The regression exercises both directions: valid membership
 alone cannot rescue wrong-date answers, and a correct eligible answer
 cannot rescue a missing citation in the captured context.
+
+## Read a redacted Markdown report (development)
+
+The next development version supports `--format markdown` for context
+reports, in addition to the released v0.3.0 JSON and JUnit outputs. From
+a reviewed development checkout installed with `python -m pip install .`:
+
+```sh
+asof-guard context-suite corpus.json observations.json contexts.json --format markdown > context-report.md
+```
+
+Exit status remains the **absolute** context gate: 0 for pass, 1 for failure,
+2 for invalid inputs. A report with all 36 ordinary answers correct but only
+20 combined passes is explicitly a failure. Even 36 combined passes cannot
+make a report green if the independent context capture contains an extra
+or missing case. The table reports exact coverage separately for observations
+and contexts; a custom query plan includes its digest. Use
+`context_markdown_summary(report)` for a result from `grade_context_suite`.
+
+The report contains aggregate metrics, fixed issue codes, and digests only;
+it does not echo query dates, fact names, source identifiers, answers, or
+arbitrary unexpected case IDs. Aggregates and digests may still be sensitive.
+Review before exposing them in a PR or GitHub job summary. If using a GitHub
+Actions CLI step, append the report to `$GITHUB_STEP_SUMMARY` only after
+successful report generation (exit 0 or 1), and preserve the original exit
+status:
+
+```sh
+rc=0
+asof-guard context-suite corpus.json observations.json contexts.json --format markdown > context-report.md || rc=$?
+if [ "$rc" -le 1 ]; then cat context-report.md >> "$GITHUB_STEP_SUMMARY"; fi
+exit "$rc"
+```
