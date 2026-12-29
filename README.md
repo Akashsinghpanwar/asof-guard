@@ -101,7 +101,8 @@ or a general production failure rate.
 ## Use it with your RAG pipeline
 
 1. Export an independently trusted version manifest: fact key, scalar value,
-   unique source ID, effective and knowledge intervals.
+   unique source ID, effective and knowledge intervals. If you have full dated
+   manifests, [import complete snapshots](examples/SNAPSHOTS.md) (development).
 2. Generate boundary queries, without giving gold labels to the candidate.
 3. Capture the actual answers and emitted source IDs; gate releases on both
    value/evidence correctness and complete coverage.

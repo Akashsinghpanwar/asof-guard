@@ -7,6 +7,7 @@ from .core import Corpus, ContractError, Query, grade
 from .csv_import import import_csv
 from .batch import assemble_batch, pending_batch_queries
 from .openai_batch import openai_batch_plan, assemble_openai_batch
+from .snapshots import import_snapshots
 from .audit import audit_corpus
 from .plan import make_query_plan
 from .delta import plan_changes
@@ -43,6 +44,8 @@ def main(argv=None):
     subs.add_parser("response-schema", help="export the strict structured generation JSON Schema")
     csv_import = subs.add_parser("import-csv", help="convert a trusted typed CSV evidence manifest to JSON")
     csv_import.add_argument("csv")
+    snapshots = subs.add_parser("import-snapshots", help="derive knowledge intervals from full dated snapshots")
+    snapshots.add_argument("snapshots")
     cases = subs.add_parser("cases", help="generate boundary regression cases")
     cases.add_argument("corpus")
     cases.add_argument("--limit", type=int, default=10000)
@@ -136,6 +139,9 @@ def main(argv=None):
             with Path(args.csv).open(encoding="utf-8-sig", newline="") as stream:
                 corpus = import_csv(stream)
             emit([r.as_dict() for r in corpus.records])
+            return 0
+        if args.command == "import-snapshots":
+            emit([r.as_dict() for r in import_snapshots(load(args.snapshots)).records])
             return 0
         corpus = Corpus.from_json(load(args.corpus))
         if args.command == "plan":
