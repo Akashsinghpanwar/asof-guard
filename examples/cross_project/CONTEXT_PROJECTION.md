@@ -6,11 +6,96 @@ can retain document values but omit the ID needed to associate those values
 with a particular version. The ordinary evidence gate would still pass if
 the answer cites the expected version independently.
 
-This **development** example uses ToolSlice v0.2.0's installed payload API
-and AsOf Guard's new context-membership regression gate. It deliberately
+This example uses the **published v0.3.0 packages** for ToolSlice's payload API
+and AsOf Guard's context-membership regression gate. It deliberately
 holds every independently scripted response fixed while changing only
 the evidence cards delivered in the serialized tool payload. This is a
 controlled counterfactual, not an observed LLM result.
+
+## Try both v0.3.0 releases without Git
+
+Install in a fresh Python 3.10+ environment (no API key, model, or source
+checkout). Both wheel URLs are checksum-pinned:
+
+```sh
+python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.3.0/asof_guard-0.3.0-py3-none-any.whl#sha256=48e520d542e0c270d2e20da0dd514914699d3e0d09e918736c3e03b2724b64ee' 'https://github.com/Akashsinghpanwar/toolslice/releases/download/v0.3.0/toolslice-0.3.0-py3-none-any.whl#sha256=870f465f47e907097a715fd54aae01c19b27c6e8f98d7b42f6735eda48821339'
+```
+
+This single-query example represents a parallel policy lookup and status
+tool call. ToolSlice checks the original call IDs, then AsOf Guard verifies
+the answer and the IDs actually visible in the projected bytes.
+One response is scripted and held fixed to isolate missing context:
+
+<!-- released-context-quickstart:start -->
+```python
+import json
+from asof_guard import Corpus, make_query_plan, capture_context_suite, grade_context_suite
+from toolslice import ContractError, project_batch_payload
+
+corpus = Corpus.from_json([
+    dict(source_id="old", fact="refund_days", value=30,
+         effective_from="2026-01-01", known_from="2025-12-01",
+         known_to="2026-03-15"),
+    dict(source_id="corrected", fact="refund_days", value=30,
+         effective_from="2026-01-01", known_from="2026-03-15"),
+])
+plan = make_query_plan(corpus, [
+    dict(fact="refund_days", effective_on="2026-02-10", known_on="2026-02-10")
+])
+# Originating requests recorded before dispatch, separate from completed results.
+expected = [dict(call_id="policy-1", tool="policy"),
+            dict(call_id="status-1", tool="status")]
+calls = [
+    dict(call_id="policy-1", tool="policy",
+         source=dict(source_id="old", value=30, trace="diagnostic " * 100)),
+    dict(call_id="status-1", tool="status", source=dict(ready=True)),
+]
+
+for keep_id in (True, False):
+    fields = {"value": {"type": "integer"}}
+    if keep_id:
+        fields["source_id"] = {"type": "string"}
+    policies = {
+        "policy": {"type": "object", "fields": fields},
+        "status": {"type": "object", "fields": {"ready": {"type": "boolean"}}},
+    }
+    payload = project_batch_payload(calls, policies, expected_calls=expected,
+                                    max_bytes=200)
+    evidence = next(item["output"] for item in json.loads(payload)
+                    if item["call_id"] == "policy-1")
+    observations, contexts = capture_context_suite(
+        corpus,
+        lambda query: {
+            # Fixed scripted response for this one planned query.
+            "response": dict(status="answer", value=30, source_ids=["old"]),
+            # Read actual projected bytes; never infer IDs from the answer.
+            "context_source_ids": [evidence["source_id"]] if "source_id" in evidence else [],
+        },
+        query_plan=plan,
+    )
+    report = grade_context_suite(corpus, observations, contexts, query_plan=plan)
+    print(keep_id, report["summary"]["base_passed"], report["summary"]["passed"])
+
+try:
+    project_batch_payload(calls[:1], policies, expected_calls=expected, max_bytes=200)
+except ContractError:
+    print("Incomplete call batch refused")
+else:
+    raise AssertionError("Missing tool result was silently accepted")
+```
+<!-- released-context-quickstart:end -->
+
+```text
+True 1 1
+False 1 0
+Incomplete call batch refused
+```
+
+Both answers are historically correct, but only the first has the cited
+version in context. Call coverage also refuses a missing tool result before
+projection. It does not authenticate calls, source documents or model use.
+
+## Full fixture replay
 
 The fixture tool retrieves eligible records and produces evidence cards
 containing each record's value and source ID, plus an illustrative verbose
@@ -41,14 +126,21 @@ token usage, model accuracy or production savings.
 
 ## Reproduce
 
-From the development checkout, in a fresh Python environment:
+After installing both published wheels above, copy the examples out of a
+source checkout to an independent scratch directory, so the package imports
+come from the installed distributions rather than checkout source:
 
 ```sh
-python -m pip install . 'https://github.com/Akashsinghpanwar/toolslice/releases/download/v0.2.0/toolslice-0.2.0-py3-none-any.whl#sha256=cd49d6e3b4e68e54b77bddd71dcc251d72127deb3065bc3eabb13f3b07cdc3ae'
+scratch=$(mktemp -d)
+cp -r examples "$scratch/"
+cd "$scratch"
 python -m examples.cross_project.context_projection examples/corpus.json --value-type integer
 python -m examples.cross_project.context_projection examples/pep719/corpus.json --value-type string
-python -m unittest discover -s tests -p test_context_projection.py -v
 ```
+
+The CI job runs these exact replays using both published packages and checks
+all 168 cases, the byte counts, exact coverage and the fixed-answer contrast.
+The development integration tests remain separate.
 
 If the intended projection exceeds its budget, the replay refuses the
 whole capture instead of fabricating evidence or sending the full raw data.
@@ -59,4 +151,4 @@ capture, proves that the model causally used the evidence, or validates
 semantic entailment. Authorization and full end-to-end evaluation remain
 the application's responsibility.
 
-For the stable released two-project example, see [the v0.2.0 quickstart](README.md).
+For the original response-only two-project example, see [the v0.2.0 quickstart](README.md).

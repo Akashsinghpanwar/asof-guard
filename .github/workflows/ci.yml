@@ -535,6 +535,36 @@ jobs:
               assert data["drop-id"]["passed"]==bad
           PYTEST
 
+  released-context-projection:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.3.0/asof_guard-0.3.0-py3-none-any.whl#sha256=48e520d542e0c270d2e20da0dd514914699d3e0d09e918736c3e03b2724b64ee' 'https://github.com/Akashsinghpanwar/toolslice/releases/download/v0.3.0/toolslice-0.3.0-py3-none-any.whl#sha256=870f465f47e907097a715fd54aae01c19b27c6e8f98d7b42f6735eda48821339'
+      - working-directory: ${{ runner.temp }}
+        run: |
+          cp -r "$GITHUB_WORKSPACE/examples" .
+          python -m examples.cross_project.context_projection examples/corpus.json --value-type integer > synthetic.json
+          python -m examples.cross_project.context_projection examples/pep719/corpus.json --value-type string > archive.json
+          python - <<'PYTEST'
+          import json, os, re, subprocess, sys
+          from pathlib import Path
+          from importlib.metadata import version
+          assert version("asof-guard") == version("toolslice") == "0.3.0"
+          text=(Path(os.environ["GITHUB_WORKSPACE"]) / "examples/cross_project/CONTEXT_PROJECTION.md").read_text()
+          snippet=re.search(r"<!-- released-context-quickstart:start -->\s*```python\n(.*?)\n```",text,re.S).group(1)
+          assert subprocess.check_output([sys.executable,"-c",snippet],text=True)=="True 1 1\nFalse 1 0\nIncomplete call batch refused\n"
+          for filename,total,raw_bytes,good_bytes,bad in [("synthetic.json",36,31556,1388,11),("archive.json",132,174658,6710,78)]:
+              data=json.loads(Path(filename).read_text())
+              assert data["raw"]["payload_bytes"]==raw_bytes
+              assert data["preserve"]["payload_bytes"]==good_bytes
+              assert data["raw"]["passed"]==data["preserve"]["passed"]==total
+              assert data["drop-id"]["passed"]==bad
+              assert all(row["base_passed"]==total and row["coverage_complete"] for row in data.values())
+          PYTEST
+
   otel-context-smoke:
     runs-on: ubuntu-latest
     steps:

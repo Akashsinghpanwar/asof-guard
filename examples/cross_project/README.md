@@ -102,9 +102,9 @@ every answer value yet fails all 25 answerable synthetic queries and all
 emitted citation ID**. They remove only the illustrative trace, not evidence.
 Different payload distributions or consumer needs will change these numbers.
 
-## Also test actual evidence context (development)
+## Also test actual evidence context with v0.3.0
 
-[Context projection replay](CONTEXT_PROJECTION.md): all 168 ordinary responses
+[Try both released v0.3.0 packages without Git](CONTEXT_PROJECTION.md#try-both-v030-releases-without-git): all 168 ordinary responses
 pass, but dropping IDs from evidence cards fails 79 membership checks.
 
 ## Applying the pattern
