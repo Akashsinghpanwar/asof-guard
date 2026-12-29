@@ -20,7 +20,7 @@ inputs:
     required: false
     default: asof-report.xml
   markdown-report:
-    description: Optional new aggregate Markdown report path in the workspace; absolute evidence or context gate only
+    description: Optional new aggregate Markdown report path in the workspace; absolute, context or incremental gate
     required: false
     default: ''
   query-plan:

@@ -113,11 +113,12 @@ class ActionRunnerTests(unittest.TestCase):
         baseline = self.cwd / "baseline.json"
         baseline.write_text(json.dumps(bad))
         for candidate, expected, name in [(bad,0,"known.xml"), (self.data,0,"improved.xml")]:
-            proc=self.run_action(candidate,ASOF_BASELINE=baseline.name,ASOF_REPORT=name)
+            proc=self.run_action(candidate,ASOF_BASELINE=baseline.name,ASOF_REPORT=name,ASOF_MARKDOWN_REPORT=name+".md")
             self.assertEqual(proc.returncode,expected,proc.stderr)
             self.assertIn("baseline 15/36 full passes",proc.stdout)
             root=ET.parse(self.cwd/name).getroot()
             self.assertEqual(root.get("failures"),"0")
+            self.assertIn("**Result: PASS (no new regressions)**",(self.cwd/(name+".md")).read_text())
             self.assertEqual(root.find(".//property[@name='gate']").get("value"),"no_new_value_or_evidence_regressions")
         baseline.write_text(json.dumps(self.data))
         proc=self.run_action(bad,ASOF_BASELINE=baseline.name,ASOF_REPORT="reversed.xml")
@@ -131,12 +132,16 @@ class ActionRunnerTests(unittest.TestCase):
         old["observations"][a]["response"]["source_ids"]=["private-source-a"]
         new["observations"][b]["response"]["source_ids"]=["private-source-b"]
         baseline.write_text(json.dumps(old))
-        proc=self.run_action(new,ASOF_BASELINE=baseline.name,ASOF_REPORT="swapped.xml")
+        proc=self.run_action(new,ASOF_BASELINE=baseline.name,ASOF_REPORT="swapped.xml",ASOF_MARKDOWN_REPORT="swapped.md")
         self.assertEqual(proc.returncode,1,proc.stderr)
         root=ET.parse(self.cwd/"swapped.xml").getroot()
         self.assertEqual(root.get("failures"),"1")
         self.assertEqual(root.find(".//failure").get("message"),"EVIDENCE_REGRESSION")
         self.assertNotIn("private-source",(self.cwd/"swapped.xml").read_text())
+        summary=(self.cwd/"swapped.md").read_text()
+        self.assertIn("**Result: FAIL**",summary)
+        self.assertIn("| Evidence | 1 | 1 | 34 |",summary)
+        self.assertNotIn("private-source",summary)
 
     def test_incremental_requires_both_complete_and_valid_baseline(self):
         baseline=self.cwd/"baseline.json"
@@ -232,10 +237,10 @@ class ActionRunnerTests(unittest.TestCase):
             self.assertEqual(proc.returncode,2)
             self.assertFalse((Path(outside)/"report.md").exists())
             self.assertFalse((self.cwd/"report.xml").exists())
-        proc=self.run_action(self.data,ASOF_BASELINE="observations.json",
-                             ASOF_MARKDOWN_REPORT="unsupported.md")
+        proc=self.run_action(self.data,ASOF_BASELINE="missing-baseline.json",
+                             ASOF_MARKDOWN_REPORT="invalid-baseline.md")
         self.assertEqual(proc.returncode,2)
-        self.assertFalse((self.cwd/"unsupported.md").exists())
+        self.assertFalse((self.cwd/"invalid-baseline.md").exists())
         self.assertFalse((self.cwd/"report.xml").exists())
         proc=self.run_action({**self.data,"corpus_sha256":"PRIVATE"},
                              ASOF_MARKDOWN_REPORT="invalid.md")

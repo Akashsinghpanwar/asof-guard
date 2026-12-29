@@ -236,5 +236,5 @@ rendered for well-formed pass or fail results. Invalid inputs or report
 paths fail the action; retain reports from failing runs only after review.
 A filesystem error while writing outputs can leave a file, and still fails
 the action. The option also works with the ordinary absolute evidence gate,
-but not with incremental `baseline` mode. It is off by default, and is not
+and [incremental `baseline` mode](INCREMENTAL_CI.md). It is off by default, and is not
 part of the released v0.3.0 action.

@@ -19,7 +19,7 @@ from .demo import demo_report, render_demo, context_demo_report, render_context_
 from .suite import grade_suite
 from .schema import response_schema
 from .compare import compare_suites
-from .report import junit_xml, markdown_summary, comparison_junit_xml, context_junit_xml, context_markdown_summary
+from .report import junit_xml, markdown_summary, comparison_junit_xml, comparison_markdown_summary, context_junit_xml, context_markdown_summary
 
 
 def load(path):
@@ -129,7 +129,7 @@ def main(argv=None):
     compare.add_argument("candidate")
     compare.add_argument("--limit", type=int, default=10000)
     compare.add_argument("--plan", help="compare against the same explicit trusted query plan")
-    compare.add_argument("--format", choices=("json", "junit"), default="json", help="report incremental regression checks")
+    compare.add_argument("--format", choices=("json", "junit", "markdown"), default="json", help="report incremental regression checks")
     args = p.parse_args(argv)
     try:
         if args.command == "demo":
@@ -229,6 +229,8 @@ def main(argv=None):
                                     limit=args.limit, query_plan=query_plan)
             if args.format == "junit":
                 print(comparison_junit_xml(report))
+            elif args.format == "markdown":
+                print(comparison_markdown_summary(report), end="")
             else:
                 emit(report)
             return 0 if report["no_regressions"] else 1

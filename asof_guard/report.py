@@ -286,3 +286,51 @@ def context_markdown_summary(report: dict[str, Any]) -> str:
         lines.extend(f"| `{code}` | {count} |" for code, count in sorted(issues.items()))
         lines.extend(["", "An observation may have multiple issue codes. Coverage failures are listed separately."])
     return "\n".join(lines) + "\n"
+
+
+def comparison_markdown_summary(report: dict[str, Any]) -> str:
+    """Render a trusted paired comparison without case identifiers or raw data.
+
+    A passing incremental gate is not an absolute pass. Never render
+    transitions if either capture lacks complete coverage.
+    """
+    old, new = report["baseline"], report["candidate"]
+    status = "PASS (no new regressions)" if report["no_regressions"] else "FAIL"
+    lines = [
+        "# AsOf Guard incremental evidence regression",
+        "",
+        f"**Result: {status}**",
+        "",
+        "Incremental gate only; pre-existing failures may remain.",
+        "",
+        f"Corpus SHA-256: `{report['corpus_sha256']}`",
+        "",
+        "| Observation metric | Baseline | Candidate |",
+        "| --- | ---: | ---: |",
+    ]
+    for label, key in (("Total", "total"), ("Full passes", "passed"),
+                       ("Correct values", "value_correct"), ("Correct evidence", "evidence_correct")):
+        lines.append(f"| {label} | {old['summary'][key]} | {new['summary'][key]} |")
+    lines.extend(["", "## Coverage", ""])
+    if old["coverage"].get("scope") == "query_plan":
+        lines.extend([f"Query plan SHA-256: `{old['coverage']['plan_sha256']}`", ""])
+    lines.extend([
+        "| Capture | Expected | Observed | Covered | Missing | Unexpected | Status |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | --- |",
+    ])
+    for label, item in (("Baseline", old), ("Candidate", new)):
+        cov = item["coverage"]
+        status = "complete" if cov["complete"] else "incomplete"
+        lines.append(f"| {label} | {cov['expected']} | {cov['observed']} | {cov['covered']} | "
+                     f"{len(cov['missing_case_ids'])} | {len(cov['unexpected_case_ids'])} | {status} |")
+    if not report["comparable"]:
+        lines.extend(["", "No paired transitions computed: both captures must cover the complete trusted scope."])
+    else:
+        lines.extend(["", "## Paired case transitions", "",
+                      "| Dimension | Improved | Regressed | Unchanged |",
+                      "| --- | ---: | ---: | ---: |"])
+        for label, name in (("Value", "value"), ("Evidence", "evidence"), ("Full pass", "full")):
+            count = report["transitions"][name]
+            lines.append(f"| {label} | {count['improved']} | {count['regressed']} | {count['unchanged']} |")
+        lines.extend(["", "A new value or evidence failure fails the gate even when aggregate pass counts do not change."])
+    return "\n".join(lines) + "\n"

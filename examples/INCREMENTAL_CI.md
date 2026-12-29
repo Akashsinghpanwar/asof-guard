@@ -36,6 +36,7 @@ The example uses a local action checkout:
     baseline: frozen-baseline.json
     observations: candidate.json
     report: incremental.xml
+    markdown-report: incremental.md  # optional (current development checkout)
 ```
 
 Without `baseline`, the action still requires **every** observation to
@@ -46,6 +47,22 @@ counts and coverage. JUnit testcase counts count gate checks (one pass
 sentinel, failing changed cases, or coverage failures), not candidate
 observations. No query text, raw response, source ID or expected value is
 included. Hashes and counts may still be sensitive.
+
+## Human-readable comparison
+
+In the current development checkout, use `--format markdown` or the optional
+`markdown-report` action input (not available in the v0.3.0 release).
+The same paired grade produces both JUnit and Markdown when requested.
+The summary separates absolute pass totals from value/evidence transitions,
+shows incomplete coverage on either side without inventing transitions,
+and contains no raw queries, responses, case IDs or source IDs.
+A passing incremental report explicitly does not imply an absolute pass.
+Review hashes and counts before publishing. Both action paths must be
+distinct new files inside the workspace.
+
+```sh
+asof-guard compare corpus.json frozen-baseline.json candidate.json --format markdown
+```
 
 ## Reproduce the gate
 

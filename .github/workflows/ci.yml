@@ -125,12 +125,14 @@ jobs:
           baseline: action-bad.json
           observations: action-bad.json
           report: incremental-known.xml
+          markdown-report: incremental-known.md
       - uses: ./
         with:
           corpus: examples/corpus.json
           baseline: action-bad.json
           observations: action-good.json
           report: incremental-improved.xml
+          markdown-report: incremental-improved.md
       - uses: ./
         id: incremental_new_regression
         continue-on-error: true
@@ -139,6 +141,7 @@ jobs:
           baseline: action-good.json
           observations: action-bad.json
           report: incremental-regressed.xml
+          markdown-report: incremental-regressed.md
       - uses: ./
         id: incremental_missing
         continue-on-error: true
@@ -148,6 +151,7 @@ jobs:
           observations: plan-missing.json
           query-plan: action-plan.json
           report: incremental-missing.xml
+          markdown-report: incremental-missing.md
       - env:
           NEW_REGRESSION: ${{ steps.incremental_new_regression.outcome }}
           MISSING_COMPARISON: ${{ steps.incremental_missing.outcome }}
@@ -165,6 +169,15 @@ jobs:
           assert improved.find(".//property[@name='candidate.passed']").get("value")=="36"
           assert regressed.get("failures")=="21"
           assert missing.get("failures")=="2"
+          from pathlib import Path
+          known_md=Path("incremental-known.md").read_text()
+          assert "**Result: PASS (no new regressions)**" in known_md
+          assert "| Full passes | 15 | 15 |" in known_md
+          assert "| Evidence | 21 | 0 | 15 |" in Path("incremental-improved.md").read_text()
+          assert "| Evidence | 0 | 21 | 15 |" in Path("incremental-regressed.md").read_text()
+          missing_md=Path("incremental-missing.md").read_text()
+          assert "**Result: FAIL**" in missing_md and "No paired transitions computed" in missing_md
+          assert "Query plan SHA-256:" in missing_md
           PYTEST
   context-action-smoke:
     runs-on: ubuntu-latest

@@ -123,3 +123,53 @@ class CompareTests(unittest.TestCase):
                               str(old),str(new),"--format","junit"],cwd=ROOT,capture_output=True,text=True)
             self.assertEqual(r.returncode,1,r.stderr)
             self.assertEqual(ET.fromstring(r.stdout).get("failures"),"21")
+
+    def test_incremental_markdown_semantics_and_redaction(self):
+        from asof_guard import comparison_markdown_summary
+        def render(old, new, **kwargs):
+            return comparison_markdown_summary(compare_suites(self.c, old, new, **kwargs))
+        known = render(self.bad, self.bad)
+        self.assertIn("**Result: PASS (no new regressions)**", known)
+        self.assertIn("| Full passes | 15 | 15 |", known)
+        self.assertIn("| Evidence | 0 | 0 | 36 |", known)
+        self.assertIn("pre-existing failures may remain", known)
+        self.assertIn("| Evidence | 21 | 0 | 15 |", render(self.bad, self.good))
+        self.assertIn("| Evidence | 0 | 21 | 15 |", render(self.good, self.bad))
+        old, new = copy.deepcopy(self.good), copy.deepcopy(self.good)
+        a,b = [i for i,o in enumerate(old["observations"]) if o["response"]["status"] == "answer"][:2]
+        old["observations"][a]["response"]["source_ids"] = ["PRIVATE-old|source"]
+        new["observations"][b]["response"]["source_ids"] = ["PRIVATE-new|source"]
+        swapped = render(old,new)
+        self.assertIn("**Result: FAIL**", swapped)
+        self.assertIn("| Full passes | 35 | 35 |", swapped)
+        self.assertIn("| Evidence | 1 | 1 | 34 |", swapped)
+        self.assertNotIn("PRIVATE-", swapped)
+        self.assertNotIn("refund_days", swapped)
+        for q in self.c.query_cases():
+            self.assertNotIn(q["case_id"], swapped)
+        short = copy.deepcopy(self.good)
+        short["observations"].pop()
+        incomplete = render(short, self.good)
+        self.assertIn("**Result: FAIL**", incomplete)
+        self.assertIn("| Baseline | 36 | 35 | 35 | 1 | 0 | incomplete |", incomplete)
+        self.assertIn("No paired transitions computed", incomplete)
+        self.assertNotIn("## Paired case transitions", incomplete)
+
+    def test_incremental_markdown_cli_exit_codes(self):
+        from asof_guard import comparison_markdown_summary
+        with tempfile.TemporaryDirectory() as tmp:
+            old,new=Path(tmp)/"old.json",Path(tmp)/"new.json"
+            for baseline,candidate,code in (
+                (self.bad,self.bad,0),(self.good,self.bad,1),
+                (self.good,{**self.good,"observations":[]},1),
+                (self.good,{**self.good,"corpus_sha256":"PRIVATE"},2),
+            ):
+                old.write_text(json.dumps(baseline));new.write_text(json.dumps(candidate))
+                r=subprocess.run([sys.executable,"-m","asof_guard","compare","examples/corpus.json",
+                                  str(old),str(new),"--format","markdown"],
+                                 cwd=ROOT,capture_output=True,text=True)
+                self.assertEqual(r.returncode,code,r.stderr)
+                if code==2:
+                    self.assertEqual(r.stdout,"")
+                else:
+                    self.assertEqual(r.stdout,comparison_markdown_summary(compare_suites(self.c,baseline,candidate)))
