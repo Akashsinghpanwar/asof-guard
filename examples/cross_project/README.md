@@ -16,16 +16,71 @@ or hidden evidence. There are no model calls.
 
 ![Measured offline replay: citation-preserving projection is 94.2% smaller and passes all 168 cases; value-only projection misses evidence on 79 cases.](results.svg)
 
-## Reproduce
+## Try both released packages in 30 seconds
 
-Copy this example script and the two fixture files into an external
-scratch directory, or run from a clone of main. From a fresh environment:
+No Git checkout, API key, or LLM required. Use a fresh Python 3.10+ environment:
 
 ```sh
-python -m pip install 'git+https://github.com/Akashsinghpanwar/asof-guard.git@v0.2.0' 'git+https://github.com/Akashsinghpanwar/toolslice.git@v0.2.0'
-# From the repo root (for exact released imports, run the copied script outside the checkout):
-python examples/cross_project/replay.py examples/corpus.json --value-type integer
-python examples/cross_project/replay.py examples/pep719/corpus.json --value-type string
+python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.2.0/asof_guard-0.2.0-py3-none-any.whl#sha256=40de5eeca4d75259dc82566073f79ce4ca24417eee63ae572cb1802873a41e86' 'https://github.com/Akashsinghpanwar/toolslice/releases/download/v0.2.0/toolslice-0.2.0-py3-none-any.whl#sha256=cd49d6e3b4e68e54b77bddd71dcc251d72127deb3065bc3eabb13f3b07cdc3ae'
+```
+
+Paste this example into a Python file. The tool has already retrieved a
+historical refund policy; its output includes an unnecessary diagnostic trace.
+Both projections retain the same answer, but only one keeps the evidence.
+
+<!-- joint-quickstart:start -->
+```python
+from asof_guard import Corpus, Query, grade
+from toolslice import compile_policy
+
+corpus = Corpus.from_json([
+    dict(source_id="old", fact="refund_days", value=30,
+         effective_from="2026-01-01", known_from="2025-12-01",
+         known_to="2026-03-15"),
+    dict(source_id="corrected", fact="refund_days", value=30,
+         effective_from="2026-01-01", known_from="2026-03-15"),
+])
+query = Query.from_dict(dict(fact="refund_days",
+                            effective_on="2026-02-10", known_on="2026-02-10"))
+raw = dict(status="answer", value=30, source_ids=["old"],
+           retrieval_trace={"inspected_versions": ["old", "corrected"]})
+fields = {"status": {"type": "string"}, "value": {"type": "integer"}}
+for keep in (False, True):
+    contract = dict(fields)
+    if keep:
+        contract["source_ids"] = {"type": "array", "items": {"type": "string"}}
+    policy = compile_policy({"type": "object", "fields": contract})
+    visible = policy.project(raw, max_bytes=100).value
+    # Capture only what the answer stage received. Never infer a missing ID.
+    response = dict(visible, source_ids=visible.get("source_ids", []))
+    result = grade(corpus, query, response)
+    print(keep, result["value_ok"], result["evidence_ok"])
+```
+<!-- joint-quickstart:end -->
+
+```text
+False True False
+True True True
+```
+
+The first column is whether the projection keeps source IDs. Both values pass;
+only the second response also passes evidence validation. A strict payload
+budget is not a substitute for an explicit evidence contract.
+
+## Reproduce all 168 cases
+
+After installing the same wheels above, copy the replay script and the
+two fixture files into an external scratch directory:
+
+```sh
+# From a clone of main:
+scratch=$(mktemp -d)
+cp examples/cross_project/replay.py "$scratch/cross-replay.py"
+cp examples/corpus.json "$scratch/synthetic-corpus.json"
+cp examples/pep719/corpus.json "$scratch/archive-corpus.json"
+cd "$scratch"
+python cross-replay.py synthetic-corpus.json --value-type integer
+python cross-replay.py archive-corpus.json --value-type string
 ```
 
 The script reports summed compact UTF-8 **payload bytes** over every query,

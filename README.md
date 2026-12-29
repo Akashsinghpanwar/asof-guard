@@ -53,7 +53,9 @@ corrected True False
 old True True
 ```
 
-The third column checks the cited version, not the answer value. The
+The third column checks the cited version, not the answer value.
+[Try a 30-second ToolSlice + AsOf Guard example](examples/cross_project/README.md#try-both-released-packages-in-30-seconds)
+to see how shrinking tool JSON can accidentally break evidence. The
 [copyable CI starter](examples/starter/README.md) runs a complete boundary
 replay against the same release.
 

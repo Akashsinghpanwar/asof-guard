@@ -284,7 +284,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install 'git+https://github.com/Akashsinghpanwar/asof-guard.git@v0.2.0' 'git+https://github.com/Akashsinghpanwar/toolslice.git@v0.2.0'
+      - run: python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.2.0/asof_guard-0.2.0-py3-none-any.whl#sha256=40de5eeca4d75259dc82566073f79ce4ca24417eee63ae572cb1802873a41e86' 'https://github.com/Akashsinghpanwar/toolslice/releases/download/v0.2.0/toolslice-0.2.0-py3-none-any.whl#sha256=cd49d6e3b4e68e54b77bddd71dcc251d72127deb3065bc3eabb13f3b07cdc3ae'
       - run: python -m unittest discover -s tests -p test_cross_project.py -v
       - working-directory: ${{ runner.temp }}
         run: |
@@ -292,7 +292,11 @@ jobs:
           python cross-replay.py "$GITHUB_WORKSPACE/examples/corpus.json" --value-type integer > synthetic.json
           python cross-replay.py "$GITHUB_WORKSPACE/examples/pep719/corpus.json" --value-type string > archive.json
           python - <<'PY'
-          import json
+          import json, os, re, subprocess, sys
+          from pathlib import Path
+          text = (Path(os.environ["GITHUB_WORKSPACE"]) / "examples/cross_project/README.md").read_text()
+          snippet = re.search(r"<!-- joint-quickstart:start -->\s*```python\n(.*?)\n```", text, re.S).group(1)
+          assert subprocess.check_output([sys.executable, "-c", snippet], text=True) == "False True False\nTrue True True\n"
           for name, total, expected_bad in [("synthetic.json",36,11),("archive.json",132,78)]:
               r=json.load(open(name))
               assert r["versions"]=={"asof-guard":"0.2.0","toolslice":"0.2.0"}
