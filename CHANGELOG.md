@@ -2,6 +2,8 @@
 
 ## 0.4.0.dev0 (unreleased)
 
+- Optional composite-action Markdown report for complete ordinary/context gates, using the same graded result as JUnit with distinct no-overwrite workspace paths.
+
 - Redacted context Markdown reports with separate observation/context coverage, ordinary vs combined counts, issue summaries and unchanged gate exit codes.
 
 - Colab quickstart installs published v0.3.0 and teaches independent context membership capture with a fixed-answer contrast.

@@ -19,6 +19,10 @@ inputs:
     description: New JUnit XML file path in the checked-out workspace
     required: false
     default: asof-report.xml
+  markdown-report:
+    description: Optional new aggregate Markdown report path in the workspace; absolute evidence or context gate only
+    required: false
+    default: ''
   query-plan:
     description: Optional trusted explicit query-only plan JSON path; defaults to boundary coverage
     required: false
@@ -39,6 +43,7 @@ runs:
         ASOF_CONTEXTS: ${{ inputs.contexts }}
         ASOF_BASELINE: ${{ inputs.baseline }}
         ASOF_REPORT: ${{ inputs.report }}
+        ASOF_MARKDOWN_REPORT: ${{ inputs['markdown-report'] }}
         ASOF_QUERY_PLAN: ${{ inputs['query-plan'] }}
         ASOF_LIMIT: ${{ inputs.limit }}
       run: python -I "$ASOF_ACTION_DIR/.github/asof_action.py"

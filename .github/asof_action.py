@@ -6,7 +6,7 @@ import sys
 # -I removes the caller's working directory from module search paths.
 # Explicitly load our own code, not a possibly shadowing caller package.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from asof_guard import Corpus, ContractError, grade_suite, junit_xml, compare_suites, comparison_junit_xml, grade_context_suite, context_junit_xml
+from asof_guard import Corpus, ContractError, grade_suite, junit_xml, compare_suites, comparison_junit_xml, grade_context_suite, context_junit_xml, markdown_summary, context_markdown_summary
 from asof_guard.cli import load
 
 
@@ -35,6 +35,13 @@ def main():
         corpus_path = workspace_path(root, "ASOF_CORPUS", existing=True)
         obs_path = workspace_path(root, "ASOF_OBSERVATIONS", existing=True)
         report_path = workspace_path(root, "ASOF_REPORT", existing=False)
+        markdown_path = None
+        if os.environ.get("ASOF_MARKDOWN_REPORT", ""):
+            markdown_path = workspace_path(root, "ASOF_MARKDOWN_REPORT", existing=False)
+            if markdown_path == report_path:
+                raise ContractError("JUnit and Markdown paths must be distinct")
+            if os.environ.get("ASOF_BASELINE", ""):
+                raise ContractError("Markdown report requires an absolute gate")
         limit = int(os.environ["ASOF_LIMIT"])
         query_plan = None
         if os.environ.get("ASOF_QUERY_PLAN", ""):
@@ -58,9 +65,18 @@ def main():
         else:
             report = grade_suite(corpus, observations, require_complete=True, limit=limit, query_plan=query_plan)
             xml = junit_xml(report)
+        markdown = None
+        if markdown_path is not None:
+            # Both formats describe exactly the same graded result. A failed
+            # coverage gate still writes both reports; invalid input writes neither.
+            markdown = (context_markdown_summary(report) if context_gate
+                        else markdown_summary(report))
         # Never overwrite an existing file, even if a file appears after preflight.
         with report_path.open("x", encoding="utf-8") as stream:
             stream.write(xml + "\n")
+        if markdown_path is not None:
+            with markdown_path.open("x", encoding="utf-8") as stream:
+                stream.write(markdown)
         if context_gate:
             summary, coverage = report["summary"], report["context_coverage"]
             print(f"AsOf Guard: context gate; {summary['base_passed']}/{summary['total']} ordinary passes; "

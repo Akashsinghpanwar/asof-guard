@@ -25,7 +25,7 @@ class ActionRunnerTests(unittest.TestCase):
         self.raw = raw
         self.env = {**os.environ, "GITHUB_WORKSPACE": str(self.cwd),
                     "ASOF_CORPUS": "corpus.json", "ASOF_OBSERVATIONS": "observations.json",
-                    "ASOF_REPORT": "report.xml", "ASOF_LIMIT": "10000", "ASOF_QUERY_PLAN": ""}
+                    "ASOF_REPORT": "report.xml", "ASOF_MARKDOWN_REPORT": "", "ASOF_LIMIT": "10000", "ASOF_QUERY_PLAN": ""}
 
     def run_action(self, data, **overrides):
         (self.cwd / "observations.json").write_text(json.dumps(data))
@@ -189,3 +189,57 @@ class ActionRunnerTests(unittest.TestCase):
         self.assertEqual(proc.returncode,2)
         self.assertNotIn("private-secret",proc.stderr)
         self.assertFalse((self.cwd/"report.xml").exists())
+
+
+    def test_optional_markdown_report_matches_gate(self):
+        corpus=Corpus.from_json(self.raw)
+        good=self.run_action(self.data,ASOF_MARKDOWN_REPORT="ordinary.md",ASOF_REPORT="ordinary.xml")
+        self.assertEqual(good.returncode,0,good.stderr)
+        self.assertIn("**Result: PASS**",(self.cwd/"ordinary.md").read_text())
+        self.assertEqual(ET.parse(self.cwd/"ordinary.xml").getroot().get("failures"),"0")
+        for mode,corrected,code,failures in [("good",True,0,0),("bad",False,1,16),("extra",True,1,1)]:
+            trace={"corpus_sha256":corpus.sha256,"contexts":[
+                {"case_id":q["case_id"],"source_ids":retrieve(self.raw,q["query"],point_in_time=corrected)["source_ids"]}
+                for q in corpus.query_cases()]}
+            if mode=="extra":
+                trace["contexts"].append({"case_id":"PRIVATE-extra|\nID","source_ids":["PRIVATE-source"]})
+            (self.cwd/"contexts.json").write_text(json.dumps(trace))
+            proc=self.run_action(self.data,ASOF_CONTEXTS="contexts.json",
+                                 ASOF_REPORT=mode+".xml",ASOF_MARKDOWN_REPORT=mode+".md")
+            self.assertEqual(proc.returncode,code,proc.stderr)
+            report=ET.parse(self.cwd/(mode+".xml")).getroot()
+            self.assertEqual(report.get("failures"),str(failures))
+            summary=(self.cwd/(mode+".md")).read_text()
+            self.assertIn("**Result: "+("PASS" if code==0 else "FAIL")+"**",summary)
+            self.assertIn("| Ordinary value + evidence passes | 36 |",summary)
+            self.assertIn("| Combined passes | "+("20" if mode=="bad" else "36")+" |",summary)
+            self.assertNotIn("PRIVATE-",summary)
+            if mode=="extra":
+                self.assertIn("| Contexts | 36 | 37 | 36 | 0 | 1 | incomplete |",summary)
+
+    def test_markdown_report_preflight_no_overwrite_or_fallback(self):
+        (self.cwd/"keep.md").write_text("keep")
+        (self.cwd/"alias").mkdir()
+        for path in ("keep.md","report.xml","alias/../report.xml","../outside.md","missing/report.md"):
+            with self.subTest(path=path):
+                proc=self.run_action(self.data,ASOF_MARKDOWN_REPORT=path)
+                self.assertEqual(proc.returncode,2,proc.stderr)
+                self.assertFalse((self.cwd/"report.xml").exists())
+        self.assertEqual((self.cwd/"keep.md").read_text(),"keep")
+        with tempfile.TemporaryDirectory() as outside:
+            (self.cwd/"link").symlink_to(outside,target_is_directory=True)
+            proc=self.run_action(self.data,ASOF_MARKDOWN_REPORT="link/report.md")
+            self.assertEqual(proc.returncode,2)
+            self.assertFalse((Path(outside)/"report.md").exists())
+            self.assertFalse((self.cwd/"report.xml").exists())
+        proc=self.run_action(self.data,ASOF_BASELINE="observations.json",
+                             ASOF_MARKDOWN_REPORT="unsupported.md")
+        self.assertEqual(proc.returncode,2)
+        self.assertFalse((self.cwd/"unsupported.md").exists())
+        self.assertFalse((self.cwd/"report.xml").exists())
+        proc=self.run_action({**self.data,"corpus_sha256":"PRIVATE"},
+                             ASOF_MARKDOWN_REPORT="invalid.md")
+        self.assertEqual(proc.returncode,2)
+        self.assertFalse((self.cwd/"invalid.md").exists())
+        self.assertFalse((self.cwd/"report.xml").exists())
+        self.assertNotIn("PRIVATE",proc.stderr)

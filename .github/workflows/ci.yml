@@ -57,6 +57,7 @@ jobs:
           corpus: examples/corpus.json
           observations: action-good.json
           report: action-good.xml
+          markdown-report: action-good.md
       - uses: ./
         id: expected_failure
         continue-on-error: true
@@ -73,6 +74,8 @@ jobs:
           good=ET.parse("action-good.xml").getroot()
           bad=ET.parse("action-bad.xml").getroot()
           assert good.get("tests")=="36" and good.get("failures")=="0"
+          from pathlib import Path
+          assert "**Result: PASS**" in Path("action-good.md").read_text()
           assert bad.get("tests")=="36" and bad.get("failures")=="21"
           assert any("FUTURE_KNOWLEDGE" in f.get("message","") for f in bad.findall(".//failure"))
           PY
@@ -193,6 +196,7 @@ jobs:
           observations: context-answers.json
           contexts: eligible.json
           report: context-good.xml
+          markdown-report: context-good.md
       - uses: ./
         id: wrong_context
         continue-on-error: true
@@ -201,6 +205,7 @@ jobs:
           observations: context-answers.json
           contexts: latest.json
           report: context-wrong.xml
+          markdown-report: context-wrong.md
       - uses: ./
         id: extra_context
         continue-on-error: true
@@ -209,6 +214,7 @@ jobs:
           observations: context-answers.json
           contexts: extra.json
           report: context-extra.xml
+          markdown-report: context-extra.md
       - env:
           WRONG: ${{ steps.wrong_context.outcome }}
           EXTRA: ${{ steps.extra_context.outcome }}
@@ -225,6 +231,12 @@ jobs:
           assert extra.get("failures")=="17"
           assert wrong.find(".//property[@name='summary.base_passed']").get("value")=="36"
           assert extra.find(".//property[@name='context_coverage.complete']").get("value")=="false"
+          from pathlib import Path
+          good_md,wrong_md,extra_md=[Path("context-"+name+".md").read_text() for name in ("good","wrong","extra")]
+          assert "**Result: PASS**" in good_md and "| Combined passes | 36 |" in good_md
+          assert "**Result: FAIL**" in wrong_md and "| Combined passes | 20 |" in wrong_md
+          assert "**Result: FAIL**" in extra_md and "| Contexts | 36 | 37 | 36 | 0 | 1 | incomplete |" in extra_md
+
           PYTEST
       - run: python -m pip install .
       - working-directory: ${{ runner.temp }}

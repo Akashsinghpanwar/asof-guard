@@ -213,3 +213,28 @@ asof-guard context-suite corpus.json observations.json contexts.json --format ma
 if [ "$rc" -le 1 ]; then cat context-report.md >> "$GITHUB_STEP_SUMMARY"; fi
 exit "$rc"
 ```
+
+### Both formats from one composite-action run (development)
+
+A reviewed development checkout also supports the optional
+`markdown-report` input. It renders the exact same graded result as
+the JUnit output, so no second grading pass or model call is needed:
+
+```yaml
+- uses: ./  # use an immutable reviewed commit in a different repository
+  with:
+    corpus: corpus.json
+    observations: observations.json
+    contexts: contexts.json
+    report: context-report.xml
+    markdown-report: context-report.md
+```
+
+Both paths must be distinct, new files inside the checked-out workspace,
+with existing parent directories (no automatic overwrite). Both are
+rendered for well-formed pass or fail results. Invalid inputs or report
+paths fail the action; retain reports from failing runs only after review.
+A filesystem error while writing outputs can leave a file, and still fails
+the action. The option also works with the ordinary absolute evidence gate,
+but not with incremental `baseline` mode. It is off by default, and is not
+part of the released v0.3.0 action.
