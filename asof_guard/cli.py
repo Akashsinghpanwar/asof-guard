@@ -8,6 +8,7 @@ from .csv_import import import_csv
 from .batch import assemble_batch, pending_batch_queries
 from .openai_batch import openai_batch_plan, assemble_openai_batch
 from .snapshots import import_snapshots
+from .context import grade_context_suite
 from .audit import audit_corpus
 from .plan import make_query_plan
 from .delta import plan_changes
@@ -107,6 +108,12 @@ def main(argv=None):
     suite.add_argument("--format", choices=("json", "junit", "markdown"), default="json",
                        help="JSON diagnostics, JUnit XML, or Markdown summary")
     suite.add_argument("--plan", help="enforce exact coverage of an explicit trusted query plan")
+    context_suite = subs.add_parser("context-suite", help="grade complete answers and independently captured model context IDs")
+    context_suite.add_argument("corpus")
+    context_suite.add_argument("observations")
+    context_suite.add_argument("contexts")
+    context_suite.add_argument("--limit", type=int, default=10000)
+    context_suite.add_argument("--plan")
     repeated = subs.add_parser("repeat-suite", help="gate independently captured repeated runs on exact coverage")
     repeated.add_argument("corpus")
     repeated.add_argument("observations", nargs="*")
@@ -193,6 +200,10 @@ def main(argv=None):
             else:
                 print(render_explanation(report))
             return 0 if report["grade"]["passed"] else 1
+        if args.command == "context-suite":
+            report = grade_context_suite(corpus, load(args.observations), load(args.contexts), limit=args.limit, query_plan=query_plan)
+            emit(report)
+            return 0 if report["all_passed"] else 1
         if args.command == "repeat-suite":
             report = grade_repeated_suites(corpus, [load(path) for path in args.observations],
                                            expected_trials=args.trials, limit=args.limit,

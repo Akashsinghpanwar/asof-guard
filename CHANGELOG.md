@@ -2,6 +2,8 @@
 
 ## Unreleased (0.3.0.dev0)
 
+- Independently captured context membership gate detects eligible citation IDs absent from the actual model input, with complete coverage for both traces and observations.
+
 - Optional baseline input for the reusable CI action and incremental comparison JUnit reports; fail new value/evidence regressions and incomplete coverage without masking absolute pass counts.
 
 - Real LlamaIndex in-memory vector retrieval example with two-clock metadata filters, actual node identities and complete synthetic/archive replays.

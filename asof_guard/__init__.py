@@ -5,6 +5,7 @@ from .suite import grade_suite
 from .batch import assemble_batch, pending_batch_queries
 from .openai_batch import openai_batch_plan, assemble_openai_batch
 from .snapshots import import_snapshots
+from .context import grade_context_suite
 from .audit import audit_corpus
 from .plan import make_query_plan
 from .delta import plan_changes
@@ -16,5 +17,5 @@ from .compare import compare_suites
 from .report import junit_xml, markdown_summary, comparison_junit_xml
 from .capture import CaptureError, capture_suite, capture_suite_async
 
-__all__ = ["Corpus", "ContractError", "Decision", "Query", "Record", "grade", "grade_suite", "assemble_batch", "pending_batch_queries", "import_snapshots", "openai_batch_plan", "assemble_openai_batch", "audit_corpus", "compare_suites", "junit_xml", "comparison_junit_xml", "markdown_summary", "CaptureError", "capture_suite", "capture_suite_async", "response_schema", "make_query_plan", "explain_response", "plan_changes", "audit_history", "grade_repeated_suites"]
+__all__ = ["Corpus", "ContractError", "Decision", "Query", "Record", "grade", "grade_suite", "assemble_batch", "pending_batch_queries", "import_snapshots", "grade_context_suite", "openai_batch_plan", "assemble_openai_batch", "audit_corpus", "compare_suites", "junit_xml", "comparison_junit_xml", "markdown_summary", "CaptureError", "capture_suite", "capture_suite_async", "response_schema", "make_query_plan", "explain_response", "plan_changes", "audit_history", "grade_repeated_suites"]
 __version__ = "0.3.0.dev0"
