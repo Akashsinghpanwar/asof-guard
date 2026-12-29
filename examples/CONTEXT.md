@@ -12,6 +12,31 @@ describes obsolete and amended clauses being ranked together. AsOf Guard
 does not implement LightRAG amendment precedence or solve legal questions.
 This example only adds a deterministic test for emitted version IDs.
 
+## Try the installed context demo (development)
+
+Use a fresh environment and the current development checkout, not the
+published v0.2.0 wheel or older pinned demonstration:
+
+```sh
+git clone https://github.com/Akashsinghpanwar/asof-guard.git
+cd asof-guard
+python -m pip install .
+asof-guard demo --context
+asof-guard demo --context --format json
+```
+
+Once installed, run the command from any directory without a corpus file,
+SDK, network call or LLM. It computes the 36 synthetic cases from the
+bundled fixture and keeps the scripted correct responses fixed in three
+independently simulated context conditions: eligible IDs (36/36), latest
+IDs (20/36), and eligible cards with IDs removed (11/36, legitimate
+abstentions). All ordinary grades pass in each condition. The printed
+counterexample includes the actual query, response, visible source IDs
+and issue code. Exit 0 means the controlled contrast was demonstrated,
+not that the intentionally failing scenarios passed or your own system
+was tested. JSON includes the corpus digest and both coverage results.
+For real SDK retrieval and serialization, see [Qdrant](QDRANT.md#check-what-actually-reached-the-model).
+
 ## Capture two independent files
 
 Keep the existing observations JSON (query and actual emitted response).

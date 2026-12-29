@@ -76,6 +76,19 @@ development snapshot postdates v0.2.0.
 
 These examples are scripted, not model-accuracy benchmarks.
 
+**New on development main:** `asof-guard demo --context` runs a second
+offline comparison from the installed package, with identical correct
+scripted responses:
+
+| Model-facing evidence | Ordinary gate | With context check |
+| --- | ---: | ---: |
+| Both dates, IDs intact | 36/36 | 36/36 |
+| Latest context | 36/36 | 20/36 |
+| Both dates, IDs removed | 36/36 | 11/36 |
+
+[Run the context demonstration](examples/CONTEXT.md#try-the-installed-context-demo-development).
+It is not included in the v0.2.0 wheel or the older pinned demo revision above.
+
 [Download v0.2.0](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.2.0) · [Open in Colab](https://colab.research.google.com/github/Akashsinghpanwar/asof-guard/blob/main/examples/quickstart.ipynb) · [Notebook source](examples/quickstart.ipynb) · [Full developer guide](GUIDE.md) · [Animated explanation](https://dev.to/akashsinghpanwar/your-rag-got-the-date-right-why-did-the-citation-still-fail-4577) · [Public benchmark dataset](https://huggingface.co/datasets/akash018/asof-guard-pep719)
 
 ## Why two dates?

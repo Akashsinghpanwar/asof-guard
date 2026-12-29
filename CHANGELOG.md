@@ -2,6 +2,8 @@
 
 ## Unreleased (0.3.0.dev0)
 
+- Installed CLI context demo holds scripted answers fixed while comparing actual simulated model-facing evidence IDs, with text/JSON output and package smoke tests.
+
 - Real local Qdrant retrieval with paired context capture after JSON serialization; tests wrong-date retrieval and lost source IDs while holding scripted responses fixed.
 
 - Actual OpenTelemetry SDK in-memory context trace replay with run-scoped IDs, duplicate/missing coverage and dropped/altered attribute checks.

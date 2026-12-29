@@ -82,3 +82,77 @@ def render_demo(report):
         f"Baseline correct value, wrong evidence: {baseline['correct_value_wrong_evidence']}",
         "This is a scripted retrieval example, not an LLM accuracy test.",
     ])
+
+
+def context_demo_report():
+    """Replay fixed correct responses with different simulated input contexts."""
+    from .capture import capture_context_suite
+    from .context import grade_context_suite
+
+    rows = load_demo_corpus()
+    corpus = Corpus.from_json(rows)
+    reports = {}
+    sample = None
+    fixed_observations = None
+    identical = True
+    for mode in ("eligible", "latest", "removed_ids"):
+        def respond(query):
+            # Independent simulated retrieval input; never extract from the
+            # response that will be graded. Deliberately scripted, no model.
+            selected = retrieve(rows, query, point_in_time=mode != "latest")
+            cards = [{"source_id": sid, "value": selected["value"]}
+                     for sid in selected["source_ids"]]
+            if mode == "removed_ids":
+                cards = [{"value": card["value"]} for card in cards]
+            visible = json.loads(json.dumps(cards, ensure_ascii=False))
+            return {"response": retrieve(rows, query, point_in_time=True),
+                    "context_source_ids": [card["source_id"] for card in visible
+                                           if "source_id" in card]}
+
+        observations, contexts = capture_context_suite(corpus, respond)
+        if fixed_observations is None:
+            fixed_observations = observations
+        identical = identical and fixed_observations == observations
+        graded = grade_context_suite(corpus, observations, contexts)
+        reports[mode] = {**graded["summary"], "all_passed": graded["all_passed"],
+                         "coverage_complete": (graded["observation_coverage"]["complete"]
+                                               and graded["context_coverage"]["complete"])}
+        if mode == "latest":
+            for row, context, result in zip(observations["observations"],
+                                            contexts["contexts"], graded["results"]):
+                if result["base_passed"] and "CITATION_NOT_IN_CONTEXT" in result["issues"]:
+                    sample = {"query": row["query"], "response": row["response"],
+                              "context_source_ids": context["source_ids"],
+                              "issues": result["issues"]}
+                    break
+
+    demonstrated = (identical and sample is not None and
+                    all(r["coverage_complete"] and r["base_passed"] == r["total"] > 0
+                        for r in reports.values()) and
+                    reports["eligible"]["all_passed"] and
+                    not reports["latest"]["all_passed"] and
+                    not reports["removed_ids"]["all_passed"])
+    return {"fixture": "synthetic_refund_policy", "corpus_sha256": corpus.sha256,
+            "identical_scripted_responses": identical, "sample": sample,
+            "context_replay": reports, "demonstrated": demonstrated}
+
+
+def render_context_demo(report):
+    counts = report["context_replay"]
+    lines = ["AsOf Guard | Offline context membership demonstration",
+             "Same scripted responses in each condition. No model calls."]
+    for label, key in (("Eligible context", "eligible"),
+                       ("Latest context", "latest"),
+                       ("Eligible context, source IDs removed", "removed_ids")):
+        row = counts[key]
+        lines.append(f"{label}: ordinary {row['base_passed']}/{row['total']}, "
+                     f"with context {row['passed']}/{row['total']}")
+    if report["sample"] is not None:
+        sample = report["sample"]
+        lines.extend(["", "Example of a correct answer with missing evidence in context:",
+                      f"  Query: {json.dumps(sample['query'], ensure_ascii=False)}",
+                      f"  Answer: {json.dumps(sample['response'], ensure_ascii=False)}",
+                      f"  Visible source IDs: {json.dumps(sample['context_source_ids'])}",
+                      "  " + ", ".join(sample["issues"])])
+    lines.append("Scripted counterfactual, not a model accuracy or provenance-authentication test.")
+    return "\n".join(lines)

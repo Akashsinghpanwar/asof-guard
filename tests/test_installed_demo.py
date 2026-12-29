@@ -38,3 +38,33 @@ class InstalledDemoTests(unittest.TestCase):
         self.assertEqual(result.stderr,b"")
         machine=subprocess.run(command+["--format","json"],cwd=ROOT,capture_output=True,check=True)
         self.assertEqual(json.loads(machine.stdout),demo_report())
+
+    def test_context_demo_keeps_answers_identical_and_checks_membership(self):
+        from asof_guard.demo import context_demo_report
+        result = context_demo_report()
+        self.assertTrue(result["demonstrated"])
+        self.assertTrue(result["identical_scripted_responses"])
+        for name, expected in [("eligible", 36), ("latest", 20), ("removed_ids", 11)]:
+            replay = result["context_replay"][name]
+            self.assertTrue(replay["coverage_complete"])
+            self.assertEqual(replay["base_passed"], 36)
+            self.assertEqual(replay["passed"], expected)
+        sample = result["sample"]
+        self.assertTrue(sample["response"]["source_ids"])
+        self.assertTrue(set(sample["response"]["source_ids"]).isdisjoint(sample["context_source_ids"]))
+        self.assertIn("CITATION_NOT_IN_CONTEXT", sample["issues"])
+
+    def test_context_demo_cli_text_and_json_outside_checkout(self):
+        from asof_guard.demo import context_demo_report
+        import tempfile
+        import os
+        with tempfile.TemporaryDirectory() as tmp:
+            env = dict(os.environ, PYTHONPATH=str(ROOT))
+            command = [sys.executable, "-m", "asof_guard", "demo", "--context"]
+            result = subprocess.run(command, cwd=tmp, env=env, capture_output=True, check=True)
+            self.assertIn(b"Latest context: ordinary 36/36, with context 20/36", result.stdout)
+            self.assertIn(b"CITATION_NOT_IN_CONTEXT", result.stdout)
+            self.assertEqual(result.stderr, b"")
+            machine = subprocess.run(command + ["--format", "json"], cwd=tmp, env=env,
+                                     capture_output=True, check=True)
+            self.assertEqual(json.loads(machine.stdout), context_demo_report())

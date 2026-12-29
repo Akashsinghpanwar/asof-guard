@@ -15,7 +15,7 @@ from .delta import plan_changes
 from .history import audit_history
 from .repeat import grade_repeated_suites
 from .explain import explain_response, render_explanation
-from .demo import demo_report, render_demo
+from .demo import demo_report, render_demo, context_demo_report, render_context_demo
 from .suite import grade_suite
 from .schema import response_schema
 from .compare import compare_suites
@@ -42,6 +42,7 @@ def main(argv=None):
     subs = p.add_subparsers(dest="command", required=True)
     demo = subs.add_parser("demo", help="run the bundled offline citation failure demonstration")
     demo.add_argument("--format", choices=("text", "json"), default="text")
+    demo.add_argument("--context", action="store_true", help="hold scripted answers fixed and check visible citation IDs")
     subs.add_parser("response-schema", help="export the strict structured generation JSON Schema")
     csv_import = subs.add_parser("import-csv", help="convert a trusted typed CSV evidence manifest to JSON")
     csv_import.add_argument("csv")
@@ -132,6 +133,13 @@ def main(argv=None):
     args = p.parse_args(argv)
     try:
         if args.command == "demo":
+            if args.context:
+                report = context_demo_report()
+                if args.format == "json":
+                    emit(report)
+                else:
+                    print(render_context_demo(report))
+                return 0 if report["demonstrated"] else 1
             report = demo_report()
             if args.format == "json":
                 emit(report)
