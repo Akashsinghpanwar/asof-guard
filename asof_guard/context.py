@@ -8,6 +8,15 @@ from .plan import _planned_cases
 from .suite import grade_suite
 
 
+def _context_ids(values: Any) -> list[str]:
+    if not isinstance(values, list):
+        raise ContractError("context source_ids must be an array")
+    ids = [ident(value) for value in values]
+    if len(set(ids)) != len(ids):
+        raise ContractError("duplicate context source_id; deduplicate actual context IDs")
+    return ids
+
+
 def grade_context_suite(corpus: Corpus, observations: dict[str, Any],
                         contexts: dict[str, Any], *, limit: int = 10000,
                         query_plan: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -31,12 +40,7 @@ def grade_context_suite(corpus: Corpus, observations: dict[str, Any],
         case_id = ident(row["case_id"])
         if case_id in by_case:
             raise ContractError("duplicate context case_id")
-        if not isinstance(row["source_ids"], list):
-            raise ContractError("context source_ids must be an array")
-        ids = [ident(value) for value in row["source_ids"]]
-        if len(set(ids)) != len(ids):
-            raise ContractError("duplicate context source_id; deduplicate actual context IDs")
-        by_case[case_id] = set(ids)
+        by_case[case_id] = set(_context_ids(row["source_ids"]))
 
     cases = _planned_cases(corpus, query_plan, limit=limit)
     expected = {case["case_id"] for case in cases}

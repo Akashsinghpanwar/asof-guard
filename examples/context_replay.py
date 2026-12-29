@@ -3,8 +3,8 @@ import argparse
 import json
 from pathlib import Path
 
-from asof_guard import Corpus, grade_context_suite
-from examples.retrieval_demo import capture, retrieve
+from asof_guard import Corpus, grade_context_suite, capture_context_suite
+from examples.retrieval_demo import retrieve
 
 
 def replay(rows):
@@ -12,13 +12,16 @@ def replay(rows):
     # Hold the independent scripted correct output fixed across contexts.
     # This intentionally models a correctly guessed citation that was not
     # in the model input, rather than a real model behavior measurement.
-    observations=capture(rows,point_in_time=True)
     results={}
     for mode, corrected in [("eligible_context",True),("latest_context",False)]:
-        context={"corpus_sha256":corpus.sha256,"contexts":[
-            {"case_id":q["case_id"],"source_ids":retrieve(rows,q["query"],
-                                                              point_in_time=corrected)["source_ids"]}
-            for q in corpus.query_cases()]}
+        def respond(query):
+            # In an application, capture IDs at the actual input boundary
+            # before the candidate responds. Here we deliberately hold the
+            # scripted answer fixed for a counterfactual test.
+            context_ids=retrieve(rows,query,point_in_time=corrected)["source_ids"]
+            return {"response":retrieve(rows,query,point_in_time=True),
+                    "context_source_ids":context_ids}
+        observations,context=capture_context_suite(corpus,respond)
         report=grade_context_suite(corpus,observations,context)
         results[mode]={"all_passed":report["all_passed"],**report["summary"]}
     return results

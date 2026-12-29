@@ -56,6 +56,46 @@ citations. This does not establish semantic entailment, content integrity,
 source authenticity, causal use of retrieved material or data authorization.
 Keep reports and capture files private if they contain sensitive facts.
 
+## Capture paired files in one run (development)
+
+Rather than manually joining independent logs, call the application once
+per query and return an independently captured context list plus its
+structured answer. The helper attaches the trusted query case ID and
+corpus digest to both outputs, so completion order cannot mispair them.
+
+```python
+from asof_guard import capture_context_suite, grade_context_suite
+
+# Application-specific callback (use your own retrieval/model functions).
+def respond(query):
+    cards = retrieve_authorized_evidence(query)
+    visible = build_actual_model_input(query, cards)
+    # Extract IDs from the evidence actually supplied, after all filtering,
+    # projection and serialization. Never extract from the model response.
+    ids = list(dict.fromkeys(extract_visible_source_ids(visible)))
+    response = call_model_and_parse_response(visible)
+    return {"response": response, "context_source_ids": ids}
+
+observations, contexts = capture_context_suite(corpus, respond)
+report = grade_context_suite(corpus, observations, contexts)
+assert report["all_passed"]
+```
+
+For an async application use `await capture_context_suite_async(corpus,
+respond_async, max_concurrency=4)`. Both helpers preflight the entire
+query plan or boundary scope, preserve trusted case order, snapshot
+returned lists, and stop without returning partial files on malformed
+context or response. The async helper cancels and awaits outstanding
+workers after failure; cancellation cannot undo calls already sent.
+No hidden retries, costs, timeouts or data access are introduced by the
+helper; the caller owns those decisions. The files still need to be kept
+together and captured authentically. An empty context is permitted and is
+not treated as a missing context record. Duplicate IDs must be deduplicated
+at the input boundary; if duplicate or malformed IDs are returned, capture
+fails rather than silently repairing them. The `query_plan` and `limit`
+arguments must match when grading. The offline counterfactual below now
+uses this paired capture helper, not a manual join.
+
 ## Gate a CI build with JUnit (development)
 
 ```sh

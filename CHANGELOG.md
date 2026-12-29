@@ -2,6 +2,8 @@
 
 ## Unreleased (0.3.0.dev0)
 
+- Paired synchronous and bounded async context capture APIs snapshot independent context IDs alongside each response, preserving exact case identity and refusing partial captures.
+
 - Offline interactive playground adds a context-membership counterfactual with actual Python-graded fixed answers and switchable context IDs.
 
 - Context projection replay with actual released ToolSlice, preserving evidence-card IDs after serialization and detecting lost IDs even when every ordinary scripted response passes.
