@@ -14,7 +14,7 @@ against three different independently recorded input contexts:
 | Latest revision only | 8/8 | 6/8 |
 | IDs removed in projection | 8/8 | 5/8 |
 
-The other three cases are valid abstentions. These are synthetic,
+The five no-evidence cases are valid abstentions. These are synthetic,
 deterministic counterfactuals, not measured LLM accuracy.
 
 ## Run locally

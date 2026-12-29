@@ -73,7 +73,7 @@ virtual environments to avoid mixing the published wheel with a checkout.
 
 ## Try it in 30 seconds
 
-Prefer notebooks? [Open the quickstart in Colab](https://colab.research.google.com/github/Akashsinghpanwar/asof-guard/blob/main/examples/quickstart.ipynb) or run [the notebook](examples/quickstart.ipynb) in a fresh Jupyter kernel. It installs a CI-pinned revision and runs the bundled demonstration and a small custom manifest. No API key or model call.
+Prefer notebooks? [Open the quickstart in Colab](https://colab.research.google.com/github/Akashsinghpanwar/asof-guard/blob/main/examples/quickstart.ipynb) or run [the notebook](examples/quickstart.ipynb) in a fresh Jupyter kernel. It installs the published checksum-pinned v0.3.0 wheel and runs both eligibility and context-membership checks on a custom manifest. No API key or model call.
 
 The published v0.3.0 wheel includes a self-contained CLI demo.
 
