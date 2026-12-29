@@ -44,14 +44,18 @@ def interval_conditions(prefix, cutoff):
     ]
 
 
-def retrieve(client, query, *, point_in_time):
+def query_hits(client, query, *, point_in_time):
     conditions = [models.FieldCondition(key="fact", match=models.MatchValue(value=query["fact"]))]
     conditions += interval_conditions("effective", day(query["effective_on"]))
     if point_in_time:
         conditions += interval_conditions("known", day(query["known_on"]))
-    hits = client.query_points(COLLECTION, query=[1.0],
+    return client.query_points(COLLECTION, query=[1.0],
                                query_filter=models.Filter(must=conditions),
                                with_payload=True, limit=2 if point_in_time else 1).points
+
+
+def retrieve(client, query, *, point_in_time):
+    hits = query_hits(client, query, point_in_time=point_in_time)
     # Two hits in one fact scope indicate ambiguity, not a reason to guess.
     if not hits or (point_in_time and len(hits) != 1):
         return {"status": "abstain", "source_ids": []}

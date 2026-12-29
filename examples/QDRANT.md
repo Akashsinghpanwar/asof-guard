@@ -66,3 +66,60 @@ or an ANN performance benchmark.
 References: [Qdrant payload types](https://qdrant.tech/documentation/concepts/payload/),
 [filtering](https://qdrant.tech/documentation/search/filtering/),
 [local Python example](https://qdrant.tech/documentation/tutorials-basics/search-beginners-local/).
+
+## Check what actually reached the model
+
+Filtering the vector search is necessary but does not prove what went into
+the candidate's input. A later transformation can drop the source ID, or
+the input might contain an ineligible edition while a scripted answer
+independently cites the right one.
+
+The [context replay](qdrant_context_demo.py) uses actual Qdrant hits,
+serializes model-facing evidence cards, extracts IDs from the serialized
+cards, and captures them with the independent response using
+`capture_context_suite`. It runs the same fixed scripted correct responses
+in all three conditions.
+
+```sh
+python -m examples.qdrant_context_demo --mode as-of > good-report.json
+# exit 0
+python -m examples.qdrant_context_demo --mode effective-only > bad-report.json
+# exit 1: eligible citations missing from retrieved context
+python -m examples.qdrant_context_demo --mode drop-ids > lost-report.json
+# exit 1: correct retrieval, IDs removed during serialization
+```
+
+For the archive, add `--corpus examples/pep719/corpus.json`.
+
+| Fixture | Ordinary answer gate (all modes) | Effective-only context | Both dates, IDs removed | Both dates, IDs preserved |
+| --- | ---: | ---: | ---: | ---: |
+| Synthetic | 36/36 | 20/36 | 11/36 | 36/36 |
+| Archived PEP 719 | 132/132 | 84/132 | 78/132 | 132/132 |
+
+The ID-removal condition still passes legitimate abstentions that require
+no citations. The three conditions are deliberately scripted
+counterfactuals, not observed model behavior, accuracy, or production
+Qdrant performance. The invariant is exact membership, not content
+entailment, data authorization or proof that the candidate used the card.
+
+To reuse the captured pair in existing CI, use the Python entry point
+and serialize each file separately:
+
+```python
+import json
+from pathlib import Path
+from examples.qdrant_context_demo import capture
+
+rows = json.loads(Path("examples/corpus.json").read_text())
+observations, contexts = capture(rows, mode="as-of")
+Path("observations.json").write_text(json.dumps(observations))
+Path("contexts.json").write_text(json.dumps(contexts))
+```
+
+```sh
+asof-guard context-suite examples/corpus.json observations.json contexts.json --format junit > report.xml
+```
+
+Use your own authorized retrieval, serialization and model response in
+production, and capture context from the actual model input rather than
+the index payload alone. See [context gate limits and CI usage](CONTEXT.md).

@@ -69,3 +69,42 @@ class QdrantDemoTests(unittest.TestCase):
                     cwd=ROOT, capture_output=True)
                 self.assertEqual(report.returncode, expected, report.stderr)
                 self.assertTrue(json.loads(report.stdout)["coverage"]["complete"])
+
+    def test_serialized_context_boundary(self):
+        from asof_guard import grade_context_suite
+        from examples.qdrant_context_demo import capture
+        for relative, total, latest in [
+            ("examples/corpus.json", 36, 20),
+            ("examples/pep719/corpus.json", 132, 84),
+        ]:
+            rows = json.loads((ROOT / relative).read_text())
+            corpus = Corpus.from_json(rows)
+            baseline, good_context = capture(rows, mode="as-of")
+            good = grade_context_suite(corpus, baseline, good_context)
+            self.assertTrue(good["all_passed"])
+            self.assertEqual(good["summary"]["passed"], total)
+            for mode in ("effective-only", "drop-ids"):
+                with self.subTest(relative=relative, mode=mode):
+                    observations, contexts = capture(rows, mode=mode)
+                    self.assertEqual(baseline, observations)
+                    report = grade_context_suite(corpus, observations, contexts)
+                    self.assertTrue(report["context_coverage"]["complete"])
+                    self.assertEqual(report["summary"]["base_passed"], total)
+                    self.assertFalse(report["all_passed"])
+                    if mode == "effective-only":
+                        self.assertEqual(report["summary"]["passed"], latest)
+                    else:
+                        self.assertTrue(all(not r["source_ids"] for r in contexts["contexts"]))
+                        # Genuine no-evidence abstentions need no citation.
+                        abstentions = sum(not r["response"]["source_ids"]
+                                          for r in observations["observations"])
+                        self.assertEqual(report["summary"]["passed"], abstentions)
+                    self.assertTrue(any("CITATION_NOT_IN_CONTEXT" in r["issues"]
+                                        for r in report["results"]))
+
+    def test_context_cli_gate(self):
+        for mode, code in [("as-of", 0), ("effective-only", 1), ("drop-ids", 1)]:
+            result = subprocess.run([sys.executable, "-m", "examples.qdrant_context_demo",
+                                     "--mode", mode], cwd=ROOT, capture_output=True)
+            self.assertEqual(result.returncode, code, result.stderr)
+            self.assertEqual(json.loads(result.stdout)["all_passed"], code == 0)

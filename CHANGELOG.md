@@ -2,6 +2,8 @@
 
 ## Unreleased (0.3.0.dev0)
 
+- Real local Qdrant retrieval with paired context capture after JSON serialization; tests wrong-date retrieval and lost source IDs while holding scripted responses fixed.
+
 - Actual OpenTelemetry SDK in-memory context trace replay with run-scoped IDs, duplicate/missing coverage and dropped/altered attribute checks.
 
 - Paired synchronous and bounded async context capture APIs snapshot independent context IDs alongside each response, preserving exact case identity and refusing partial captures.
