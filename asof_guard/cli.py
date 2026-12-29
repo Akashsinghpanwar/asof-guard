@@ -6,6 +6,7 @@ import sys
 from .core import Corpus, ContractError, Query, grade
 from .csv_import import import_csv
 from .batch import assemble_batch, pending_batch_queries
+from .openai_batch import openai_batch_plan, assemble_openai_batch
 from .audit import audit_corpus
 from .plan import make_query_plan
 from .delta import plan_changes
@@ -75,6 +76,17 @@ def main(argv=None):
     pending.add_argument("responses")
     pending.add_argument("--limit", type=int, default=10000)
     pending.add_argument("--plan", help="use the original trusted query plan")
+    batch_plan = subs.add_parser("openai-batch-plan", help="export query-only Responses API batch IDs")
+    batch_plan.add_argument("corpus")
+    batch_plan.add_argument("--run-id", required=True)
+    batch_plan.add_argument("--limit", type=int, default=10000)
+    batch_plan.add_argument("--plan")
+    batch_import = subs.add_parser("openai-batch-import", help="join downloaded Responses API batch results")
+    batch_import.add_argument("corpus")
+    batch_import.add_argument("responses")
+    batch_import.add_argument("--run-id", required=True)
+    batch_import.add_argument("--limit", type=int, default=10000)
+    batch_import.add_argument("--plan")
     check = subs.add_parser("check", help="grade a single observed response")
     check.add_argument("corpus")
     check.add_argument("query")
@@ -155,6 +167,13 @@ def main(argv=None):
             with Path(args.responses).open(encoding="utf-8") as stream:
                 operation = assemble_batch if args.command == "assemble" else pending_batch_queries
                 emit(operation(corpus, stream, limit=args.limit, query_plan=query_plan))
+            return 0
+        if args.command == "openai-batch-plan":
+            emit(openai_batch_plan(corpus, run_id=args.run_id, limit=args.limit, query_plan=query_plan))
+            return 0
+        if args.command == "openai-batch-import":
+            with Path(args.responses).open(encoding="utf-8") as stream:
+                emit(assemble_openai_batch(corpus, stream, run_id=args.run_id, limit=args.limit, query_plan=query_plan))
             return 0
         if args.command == "check":
             result = grade(corpus, Query.from_dict(load(args.query)), load(args.response))

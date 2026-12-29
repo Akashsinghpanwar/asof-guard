@@ -2,6 +2,8 @@
 
 ## Unreleased (0.3.0.dev0)
 
+- Offline Responses API batch output adapter: corpus/run-scoped IDs, exact trusted query join, strict refusal and provider-error handling.
+
 - Export only missing external batch queries after strict validation; resume interrupted captures without filtering on response quality.
 
 - Reproducible two-project integration tests exact citation preservation under ToolSlice projection, using both published v0.2.0 packages.

@@ -117,6 +117,7 @@ The [external batch guide](examples/QUERY_ONLY.md) shows the exact JSONL
 format, a working offline runner, and [resume missing batch queries](examples/QUERY_ONLY.md#resume-an-interrupted-external-batch-development) (development). For Python, use
 [`capture_suite` or `capture_suite_async`](GUIDE.md#plug-your-existing-pipeline-into-the-boundary-suite)
 with a read-only application callback. No gold labels are passed to it.
+For downloaded Responses API batch results, see the [offline Batch adapter](examples/OPENAI_BATCH.md) (development).
 Use a [custom query plan](examples/QUERY_PLAN.md) for exact coverage of
 application-specific regression queries. [Explain individual citation failures](examples/EXPLAIN.md) with their exact version intervals. [Plan changed-manifest regressions](examples/delta/README.md), including removed facts. [Audit reference history](examples/HISTORY.md) before testing an updated index. [Gate repeated application trials](examples/repeated/README.md) to catch intermittent citation failures.
 
