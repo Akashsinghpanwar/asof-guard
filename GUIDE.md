@@ -20,7 +20,7 @@ passed all 132. This is a deterministic replay, not model-accuracy data.
 [Read the developer tutorial](examples/pep719/tutorial.md) ·
 [Watch the animated explanation on DEV](https://dev.to/akashsinghpanwar/your-rag-got-the-date-right-why-did-the-citation-still-fail-4577) ·
 [Try the offline playground](#interactive-playground) ·
-[v0.2.0 GitHub pre-release](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.2.0) ·
+[v0.3.0 GitHub pre-release](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.3.0) ·
 [Share a use case or issue](https://github.com/Akashsinghpanwar/asof-guard/issues/new/choose)
 
 ![Archived Python 3.13 schedule replay: same May 8 value, October 9 citation fails a September 15 cutoff; date-aware September 7 citation passes. Latest-only passes 72 of 132 cases; date-aware passes 132 of 132.](docs/evidence-flow.png)
@@ -46,57 +46,50 @@ mismatches in the latter condition.
 
 ## Install
 
-**Published early alpha (v0.2.0):** Python 3.10 or newer. Install the exact
-GitHub tag or the verified wheel on the [release page](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.2.0):
+**Published early alpha (v0.3.0):** Python 3.10 or newer. Install the
+verified wheel, pinned by SHA-256, in a fresh environment:
 
 ```sh
-python -m pip install 'git+https://github.com/Akashsinghpanwar/asof-guard.git@v0.2.0'
+python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.3.0/asof_guard-0.3.0-py3-none-any.whl#sha256=48e520d542e0c270d2e20da0dd514914699d3e0d09e918736c3e03b2724b64ee'
 asof-guard --help
 ```
 
-This release includes the archive, playground, async capture, LangChain,
-SQLite, Promptfoo, query-only export and batch assembly. It does not include
-the later installed CLI demo, corpus audit, FTS5, warm-cache, Qdrant, notebook
-or custom query-plan additions. No PyPI distribution is claimed.
+This release includes both CLI demos, context capture and membership,
+the archived benchmark, batch adapters, history and query planning,
+incremental CI and tested integration examples. No PyPI release exists.
 
-**Current examples and integrations:** clone the latest verified development
-snapshot containing these additions, including custom plans in GitHub Actions:
+**Reproduce the release's source examples:** use the immutable tag:
 
 ```sh
 git clone https://github.com/Akashsinghpanwar/asof-guard.git
 cd asof-guard
-git checkout --detach 3a7c03b1149ccd355cf99abf5d63e68b93bb64a3
-# Optional: install this checkout's CLI and Python package
+git checkout --detach v0.3.0
 python -m pip install -e .
 ```
 
-The [CI run for this revision](https://github.com/Akashsinghpanwar/asof-guard/actions/runs/52364026640)
-passed all 14 jobs. That pin identifies itself as `0.2.0.dev0`; newer main
-includes the newer v0.3.0 snapshot. Use separate
-virtual environments when switching between releases and development snapshots.
+The [release CI](https://github.com/Akashsinghpanwar/asof-guard/actions/runs/52594593991)
+passed all 20 jobs. Main contains later development work. Use separate
+virtual environments to avoid mixing the published wheel with a checkout.
 
 ## Try it in 30 seconds
 
 Prefer notebooks? [Open the quickstart in Colab](https://colab.research.google.com/github/Akashsinghpanwar/asof-guard/blob/main/examples/quickstart.ipynb) or run [the notebook](examples/quickstart.ipynb) in a fresh Jupyter kernel. It installs a CI-pinned revision and runs the bundled demonstration and a small custom manifest. No API key or model call.
 
-The CI-pinned development package now includes a self-contained CLI demo.
-Install in a fresh environment with Python and Git; no repository checkout,
-API key, model or external fixture is required:
+The published v0.3.0 wheel includes a self-contained CLI demo.
 
 ```sh
-python -m pip install 'git+https://github.com/Akashsinghpanwar/asof-guard.git@eaa7c2183da0f7a1fd39bf9b70d46ca6c1f6cde6'
+python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.3.0/asof_guard-0.3.0-py3-none-any.whl#sha256=48e520d542e0c270d2e20da0dd514914699d3e0d09e918736c3e03b2724b64ee'
 asof-guard demo
 # Value: PASS | Evidence: FAIL (future revision)
 # Full boundary replay: 15/36 -> 36/36
 asof-guard demo --format json
+asof-guard demo --context
 ```
 
-This uses a tested development commit, not the published v0.2.0 snapshot.
-The demo computes both retrieval paths and grades actual outputs from the
-bundled synthetic corpus. A successful demo returns exit 0; it intentionally
-shows baseline failures and does not grade your own application. The JSON
-format includes the actual sample responses, issue codes, counts and corpus
-digest. The installation command is pinned to the tested revision.
+No source checkout or API key is required. The demos grade actual outputs
+from the bundled synthetic corpus. Exit 0 means the controlled comparison
+worked; intentional baseline failures are not production correctness tests.
+JSON includes sample responses, issue codes, counts and corpus digest.
 
 From the demo-capable checkout above, run:
 

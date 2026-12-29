@@ -1,4 +1,4 @@
-# Detect citations that were never supplied to the model (development)
+# Detect citations that were never supplied to the model
 
 An answer can cite the exact eligible source ID and still misrepresent
 how it was produced. The ID may have been memorized, guessed or copied
@@ -12,15 +12,12 @@ describes obsolete and amended clauses being ranked together. AsOf Guard
 does not implement LightRAG amendment precedence or solve legal questions.
 This example only adds a deterministic test for emitted version IDs.
 
-## Try the installed context demo (development)
+## Try the installed context demo
 
-Use a fresh environment and the current development checkout, not the
-published v0.2.0 wheel or older pinned demonstration:
+Use a fresh Python 3.10+ environment and the published v0.3.0 wheel:
 
 ```sh
-git clone https://github.com/Akashsinghpanwar/asof-guard.git
-cd asof-guard
-python -m pip install .
+python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.3.0/asof_guard-0.3.0-py3-none-any.whl#sha256=48e520d542e0c270d2e20da0dd514914699d3e0d09e918736c3e03b2724b64ee'
 asof-guard demo --context
 asof-guard demo --context --format json
 ```

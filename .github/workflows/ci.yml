@@ -424,18 +424,27 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.2.0/asof_guard-0.2.0-py3-none-any.whl#sha256=40de5eeca4d75259dc82566073f79ce4ca24417eee63ae572cb1802873a41e86'
+      - run: python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.3.0/asof_guard-0.3.0-py3-none-any.whl#sha256=48e520d542e0c270d2e20da0dd514914699d3e0d09e918736c3e03b2724b64ee'
       - working-directory: ${{ runner.temp }}
         run: |
           python - <<'PY'
-          import os, re, subprocess, sys
+          import json, os, re, subprocess, sys
           from pathlib import Path
           from importlib.metadata import version
-          assert version("asof-guard") == "0.2.0"
+          assert version("asof-guard") == "0.3.0"
           text = (Path(os.environ["GITHUB_WORKSPACE"]) / "README.md").read_text()
           snippet = re.search(r"<!-- release-quickstart:start -->\s*```python\n(.*?)\n```", text, re.S).group(1)
           output = subprocess.check_output([sys.executable, "-c", snippet], text=True)
           assert output == "corrected True False\nold True True\n", output
+          assert 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.3.0/asof_guard-0.3.0-py3-none-any.whl#sha256=48e520d542e0c270d2e20da0dd514914699d3e0d09e918736c3e03b2724b64ee' in text
+          subprocess.run(["asof-guard", "demo"], check=True)
+          subprocess.run(["asof-guard", "demo", "--context"], check=True)
+          demo=json.loads(subprocess.check_output(["asof-guard","demo","--format","json"], text=True))
+          assert [(demo["boundary_replay"][k]["passed"], demo["boundary_replay"][k]["total"]) for k in ("effective_only","as_of")]==[(15,36),(36,36)]
+          context=json.loads(subprocess.check_output(["asof-guard","demo","--context","--format","json"], text=True))
+          assert context["identical_scripted_responses"]
+          assert [(context["context_replay"][k]["base_passed"],context["context_replay"][k]["passed"],context["context_replay"][k]["total"]) for k in ("eligible","latest","removed_ids")]==[(36,36,36),(36,20,36),(36,11,36)]
+          assert all(r["coverage_complete"] for r in context["context_replay"].values())
           PY
 
   llamaindex-smoke:

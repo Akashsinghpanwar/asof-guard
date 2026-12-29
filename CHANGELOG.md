@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0.dev0 (unreleased)
+
+- Primary no-Git quickstart now installs verified v0.3.0 and exercises both demos in CI.
+
 ## 0.3.0 (early alpha, 2026-12-29)
 
 - Installed CLI context demo holds scripted answers fixed while comparing actual simulated model-facing evidence IDs, with text/JSON output and package smoke tests.

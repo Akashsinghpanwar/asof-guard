@@ -16,29 +16,23 @@ Evidence:     FAIL — FUTURE_KNOWLEDGE
 No LLM judge, API key, telemetry, or vector database required. MIT licensed;
 early alpha with a dependency-free runtime.
 
-## Try v0.3.0
+## Try v0.3.0 in 30 seconds
 
-This snapshot includes the new context-membership and installed CLI demos.
-Once the [v0.3.0 GitHub pre-release](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.3.0)
-is published, download its wheel and verify the accompanying SHA-256 checksums.
-Install that wheel in a fresh Python 3.10+ environment and run:
+Install the [published alpha wheel](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.3.0) in a fresh Python 3.10+ environment. No Git checkout,
+API credentials, model calls or extra runtime packages needed. The URL pins
+the verified artifact by SHA-256.
 
 ```sh
+python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.3.0/asof_guard-0.3.0-py3-none-any.whl#sha256=48e520d542e0c270d2e20da0dd514914699d3e0d09e918736c3e03b2724b64ee'
 asof-guard demo
 asof-guard demo --context
 ```
 
-No API key or model call. The older v0.2.0 quickstart below remains pinned
-for reproducibility.
+The first demo catches wrong-version citations (15/36 → 36/36 full passes).
+The second holds the scripted answer fixed while changing the model-facing
+evidence (36/36 → 20/36 or 11/36 context-aware passes).
 
-## Try the v0.2.0 release
-
-Install the verified v0.2.0 wheel in a fresh Python 3.10+ environment. No Git
-checkout, API credentials or extra runtime packages required.
-
-```sh
-python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.2.0/asof_guard-0.2.0-py3-none-any.whl#sha256=40de5eeca4d75259dc82566073f79ce4ca24417eee63ae572cb1802873a41e86'
-```
+## Use the Python SDK
 
 Paste this into a Python file or interpreter. Both revisions say 30 days,
 but the correction was not known until March 15.
@@ -72,26 +66,11 @@ The third column checks the cited version, not the answer value.
 [Try a 30-second ToolSlice + AsOf Guard example](examples/cross_project/README.md#try-both-released-packages-in-30-seconds)
 to see how shrinking tool JSON can accidentally break evidence. The
 [copyable CI starter](examples/starter/README.md) runs a complete boundary
-replay against the same release.
-
-<details>
-<summary>Try the larger 36-case development demo (requires Git)</summary>
-
-In a separate fresh environment:
-
-```sh
-python -m pip install 'git+https://github.com/Akashsinghpanwar/asof-guard.git@eaa7c2183da0f7a1fd39bf9b70d46ca6c1f6cde6'
-asof-guard demo
-```
-
-The full replay improves from 15/36 to 36/36 passes. This tested
-development snapshot postdates v0.2.0.
-
-</details>
+replay against the older v0.2.0 release.
 
 These examples are scripted, not model-accuracy benchmarks.
 
-**New on development main:** `asof-guard demo --context` runs a second
+**Included in v0.3.0:** `asof-guard demo --context` runs a second
 offline comparison from the installed package, with identical correct
 scripted responses:
 
@@ -101,10 +80,10 @@ scripted responses:
 | Latest context | 36/36 | 20/36 |
 | Both dates, IDs removed | 36/36 | 11/36 |
 
-[Run the context demonstration](examples/CONTEXT.md#try-the-installed-context-demo-development).
-It is not included in the v0.2.0 wheel or the older pinned demo revision above.
+[Run the context demonstration](examples/CONTEXT.md#try-the-installed-context-demo).
+The context demo is installed with the v0.3.0 wheel.
 
-[Download v0.2.0](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.2.0) · [Open in Colab](https://colab.research.google.com/github/Akashsinghpanwar/asof-guard/blob/main/examples/quickstart.ipynb) · [Notebook source](examples/quickstart.ipynb) · [Full developer guide](GUIDE.md) · [Animated explanation](https://dev.to/akashsinghpanwar/your-rag-got-the-date-right-why-did-the-citation-still-fail-4577) · [Public benchmark dataset](https://huggingface.co/datasets/akash018/asof-guard-pep719)
+[Download v0.3.0](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.3.0) · [Open in Colab](https://colab.research.google.com/github/Akashsinghpanwar/asof-guard/blob/main/examples/quickstart.ipynb) · [Notebook source](examples/quickstart.ipynb) · [Full developer guide](GUIDE.md) · [Animated explanation](https://dev.to/akashsinghpanwar/your-rag-got-the-date-right-why-did-the-citation-still-fail-4577) · [Public benchmark dataset](https://huggingface.co/datasets/akash018/asof-guard-pep719)
 
 ## Why two dates?
 
@@ -130,7 +109,7 @@ or a general production failure rate.
 
 1. Export an independently trusted version manifest: fact key, scalar value,
    unique source ID, effective and knowledge intervals. If you have full dated
-   manifests, [import complete snapshots](examples/SNAPSHOTS.md) (development).
+   manifests, [import complete snapshots](examples/SNAPSHOTS.md).
 2. Generate boundary queries, without giving gold labels to the candidate.
 3. Capture the actual answers and emitted source IDs; gate releases on both
    value/evidence correctness and complete coverage.
@@ -143,13 +122,13 @@ asof-guard suite corpus.json observations.json --require-complete --format markd
 ```
 
 The [external batch guide](examples/QUERY_ONLY.md) shows the exact JSONL
-format, a working offline runner, and [resume missing batch queries](examples/QUERY_ONLY.md#resume-an-interrupted-external-batch-development) (development). For Python, use
+format, a working offline runner, and [resume missing batch queries](examples/QUERY_ONLY.md#resume-an-interrupted-external-batch-development). For Python, use
 [`capture_suite` or `capture_suite_async`](GUIDE.md#plug-your-existing-pipeline-into-the-boundary-suite)
 with a read-only application callback. No gold labels are passed to it.
-For downloaded Responses API batch results, see the [offline Batch adapter](examples/OPENAI_BATCH.md) (development).
-[Verify actual model-context citation membership](examples/CONTEXT.md) (development), independently of version eligibility; [OpenTelemetry trace example](examples/OTEL_CONTEXT.md).
+For downloaded Responses API batch results, see the [offline Batch adapter](examples/OPENAI_BATCH.md).
+[Verify actual model-context citation membership](examples/CONTEXT.md), independently of version eligibility; [OpenTelemetry trace example](examples/OTEL_CONTEXT.md).
 [ToolSlice context projection replay](examples/cross_project/CONTEXT_PROJECTION.md) detects missing evidence IDs even when the scripted answer and citation pass.
-For existing deployments with known failures, [gate only new regressions](examples/INCREMENTAL_CI.md) (development).
+For existing deployments with known failures, [gate only new regressions](examples/INCREMENTAL_CI.md).
 Use a [custom query plan](examples/QUERY_PLAN.md) for exact coverage of
 application-specific regression queries. [Explain individual citation failures](examples/EXPLAIN.md) with their exact version intervals. [Plan changed-manifest regressions](examples/delta/README.md), including removed facts. [Audit reference history](examples/HISTORY.md) before testing an updated index. [Gate repeated application trials](examples/repeated/README.md) to catch intermittent citation failures.
 
@@ -160,9 +139,9 @@ application-specific regression queries. [Explain individual citation failures](
 | GitHub Actions / CI | [Copyable v0.2.0 starter kit](examples/starter/README.md), [JUnit, Markdown and composite action](GUIDE.md#publish-regression-reports-in-ci) |
 | Existing tests | [pytest](examples/PYTEST.md), [paired regression gate](GUIDE.md#compare-candidate-and-baseline-without-hiding-regressions) |
 | Agent frameworks | [LangChain](examples/LANGCHAIN.md), [Promptfoo](examples/PROMPTFOO.md) |
-| Vector search | [Qdrant local mode and serialized context](examples/QDRANT.md), [LlamaIndex](examples/LLAMAINDEX.md) (development) |
+| Vector search | [Qdrant local mode and serialized context](examples/QDRANT.md), [LlamaIndex](examples/LLAMAINDEX.md) |
 | SQL or search | [SQLite](examples/SQLITE.md), [FTS5 cutoff starvation](examples/FTS.md), [cache cutoff contamination](examples/CACHE.md) |
-| Versioned data | [CSV import](examples/CSV_IMPORT.md), [activation and rollback](examples/activation/README.md), [manifest audit (latest main)](examples/AUDIT.md) |
+| Versioned data | [CSV import](examples/CSV_IMPORT.md), [activation and rollback](examples/activation/README.md), [manifest audit](examples/AUDIT.md) |
 | Tool payloads | [Preserve evidence while shrinking JSON with ToolSlice](examples/cross_project/README.md) |
 | Structured model output | [Response schema](examples/RESPONSE_SCHEMA.md), [local model audit](examples/LOCAL_MODEL.md) |
 
@@ -176,20 +155,11 @@ citation IDs, without model calls.
 
 ## Install
 
-The verified [v0.2.0 GitHub pre-release](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.2.0)
-contains the SDK, CLI, archive benchmark, query-only exports, external JSONL
-assembly and several integrations. It includes a wheel, source package and SHA-256
-checksums. Install the fixed tag with Python 3.10+ and Git:
-
-```sh
-python -m pip install 'git+https://github.com/Akashsinghpanwar/asof-guard.git@v0.2.0'
-asof-guard --help
-```
-
-The 30-second installed demo, Qdrant example, cache replay and custom query
-plans landed on main **after** the reviewed v0.2.0 snapshot. The playground
-above is generated from this v0.3.0 snapshot. There is no PyPI release.
-See [the full guide](GUIDE.md#install) for a reproducible development checkout.
+The [v0.3.0 GitHub pre-release](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.3.0)
+contains the SDK, CLI and both self-contained demos, with a wheel, source
+package and SHA-256 checksums. Use the checksum-pinned wheel above, or see
+[the full guide](GUIDE.md#install) for a reproducible source checkout.
+There is no PyPI release. Older v0.2.0 examples remain pinned for reproduction.
 
 ## Where it fits
 

@@ -1,9 +1,10 @@
 # Maintainer release checklist
 
-The public GitHub tags `v0.1.0` and `v0.2.0` are immutable. The latter
-is an early-alpha pre-release at the reviewed commit
-`bf76a341e1f2145605577b441ac90bd3f081582a`, with wheel, source package
-and checksums verified. The v0.3.0 candidate identifies itself as `0.3.0`; publish only after verification. No PyPI upload has been made.
+The public GitHub tags `v0.1.0`, `v0.2.0` and `v0.3.0` are immutable.
+The latest approved alpha release is v0.3.0 at
+`ec06563041c0696f52bf2348aa136ede614dcbf7`; its wheel, source package
+and checksums were downloaded and verified after publishing. Main now
+identifies itself as the next development version. No PyPI upload has been made.
 
 ## 1. Verify a clean candidate
 
