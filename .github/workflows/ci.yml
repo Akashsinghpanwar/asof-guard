@@ -272,6 +272,60 @@ jobs:
           assert (b.get("tests"),b.get("failures"))==("8","3")
           assert any("FUTURE_KNOWLEDGE" in f.get("message","") for f in b.findall(".//failure"))
           PY
+  released-context-starter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.3.0/asof_guard-0.3.0-py3-none-any.whl#sha256=48e520d542e0c270d2e20da0dd514914699d3e0d09e918736c3e03b2724b64ee'
+      - working-directory: ${{ runner.temp }}
+        run: |
+          cp -r "$GITHUB_WORKSPACE/examples/starter" asof-regression
+          python asof-regression/run_context_capture.py captured
+          python asof-regression/run_context_capture.py latest --mode latest
+          python asof-regression/run_context_capture.py stripped --mode removed-ids
+          cmp captured/observations.json latest/observations.json
+          cmp captured/observations.json stripped/observations.json
+          cp -r captured latest stripped "$GITHUB_WORKSPACE"
+      - uses: Akashsinghpanwar/asof-guard@ec06563041c0696f52bf2348aa136ede614dcbf7
+        with:
+          corpus: examples/starter/corpus.json
+          observations: captured/observations.json
+          contexts: captured/contexts.json
+          report: good-context-starter.xml
+      - uses: Akashsinghpanwar/asof-guard@ec06563041c0696f52bf2348aa136ede614dcbf7
+        id: latest
+        continue-on-error: true
+        with:
+          corpus: examples/starter/corpus.json
+          observations: latest/observations.json
+          contexts: latest/contexts.json
+          report: latest-context-starter.xml
+      - uses: Akashsinghpanwar/asof-guard@ec06563041c0696f52bf2348aa136ede614dcbf7
+        id: stripped
+        continue-on-error: true
+        with:
+          corpus: examples/starter/corpus.json
+          observations: stripped/observations.json
+          contexts: stripped/contexts.json
+          report: stripped-context-starter.xml
+      - env:
+          LATEST: ${{ steps.latest.outcome }}
+          STRIPPED: ${{ steps.stripped.outcome }}
+        run: |
+          test "$LATEST" = failure && test "$STRIPPED" = failure
+          python - <<'PYTEST'
+          from xml.etree import ElementTree as ET
+          for mode, failures in [("good", "0"), ("latest", "2"), ("stripped", "3")]:
+              report = ET.parse(f"{mode}-context-starter.xml").getroot()
+              assert (report.get("tests"), report.get("failures")) == ("8", failures)
+              assert report.find(".//property[@name='summary.base_passed']").get("value") == "8"
+              assert report.find(".//property[@name='context_coverage.complete']").get("value") == "true"
+              if failures != "0":
+                  assert all("CITATION_NOT_IN_CONTEXT" in f.get("message", "") for f in report.findall(".//failure"))
+          PYTEST
   playground:
     runs-on: ubuntu-latest
     steps:

@@ -6,7 +6,7 @@ from pathlib import Path
 from asof_guard import Corpus, capture_suite
 
 
-def respond(records, query, *, latest_only=False):
+def retrieve(records, query, *, latest_only=False):
     # Independent toy retrieval logic; never uses evaluator gold.
     eligible = []
     for record in records:
@@ -22,8 +22,14 @@ def respond(records, query, *, latest_only=False):
             continue
         eligible.append(record)
     if not eligible or (not latest_only and len(eligible) != 1):
+        return None
+    return max(eligible, key=lambda row: (row["known_from"], row["source_id"]))
+
+
+def respond(records, query, *, latest_only=False):
+    selected = retrieve(records, query, latest_only=latest_only)
+    if selected is None:
         return {"status": "abstain", "source_ids": []}
-    selected = max(eligible, key=lambda row: (row["known_from"], row["source_id"]))
     return {"status": "answer", "value": selected["value"],
             "source_ids": [selected["source_id"]]}
 

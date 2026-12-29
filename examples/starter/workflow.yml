@@ -10,10 +10,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install 'git+https://github.com/Akashsinghpanwar/asof-guard.git@v0.2.0'
-      - run: python asof-regression/run_capture.py > observations.json
-      - uses: Akashsinghpanwar/asof-guard@bf76a341e1f2145605577b441ac90bd3f081582a
+      - run: python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.3.0/asof_guard-0.3.0-py3-none-any.whl#sha256=48e520d542e0c270d2e20da0dd514914699d3e0d09e918736c3e03b2724b64ee'
+      - run: python asof-regression/run_context_capture.py captured
+      - uses: Akashsinghpanwar/asof-guard@ec06563041c0696f52bf2348aa136ede614dcbf7
         with:
           corpus: asof-regression/corpus.json
-          observations: observations.json
+          observations: captured/observations.json
+          contexts: captured/contexts.json
           report: asof-report.xml

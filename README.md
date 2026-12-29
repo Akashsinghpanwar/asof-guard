@@ -66,7 +66,7 @@ The third column checks the cited version, not the answer value.
 [Try a 30-second ToolSlice + AsOf Guard example](examples/cross_project/README.md#try-both-released-packages-in-30-seconds)
 to see how shrinking tool JSON can accidentally break evidence. The
 [copyable CI starter](examples/starter/README.md) runs a complete boundary
-replay against the older v0.2.0 release.
+replay with the released v0.3.0 context gate.
 
 These examples are scripted, not model-accuracy benchmarks.
 
@@ -136,7 +136,7 @@ application-specific regression queries. [Explain individual citation failures](
 
 | If you use… | Start here |
 | --- | --- |
-| GitHub Actions / CI | [Copyable v0.2.0 starter kit](examples/starter/README.md), [JUnit, Markdown and composite action](GUIDE.md#publish-regression-reports-in-ci) |
+| GitHub Actions / CI | [Copyable v0.3.0 context starter kit](examples/starter/README.md), [JUnit, Markdown and composite action](GUIDE.md#publish-regression-reports-in-ci) |
 | Existing tests | [pytest](examples/PYTEST.md), [paired regression gate](GUIDE.md#compare-candidate-and-baseline-without-hiding-regressions) |
 | Agent frameworks | [LangChain](examples/LANGCHAIN.md), [Promptfoo](examples/PROMPTFOO.md) |
 | Vector search | [Qdrant local mode and serialized context](examples/QDRANT.md), [LlamaIndex](examples/LLAMAINDEX.md) |

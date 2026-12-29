@@ -2,6 +2,8 @@
 
 ## 0.4.0.dev0 (unreleased)
 
+- Copyable v0.3.0 context-aware starter: complete capture pairs, immutable action and wheel, deliberate missing-context failures in CI.
+
 - Primary no-Git quickstart now installs verified v0.3.0 and exercises both demos in CI.
 
 ## 0.3.0 (early alpha, 2026-12-29)
