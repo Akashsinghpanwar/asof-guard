@@ -120,6 +120,7 @@ format, a working offline runner, and [resume missing batch queries](examples/QU
 with a read-only application callback. No gold labels are passed to it.
 For downloaded Responses API batch results, see the [offline Batch adapter](examples/OPENAI_BATCH.md) (development).
 [Verify actual model-context citation membership](examples/CONTEXT.md) (development), independently of version eligibility.
+[ToolSlice context projection replay](examples/cross_project/CONTEXT_PROJECTION.md) detects missing evidence IDs even when the scripted answer and citation pass.
 For existing deployments with known failures, [gate only new regressions](examples/INCREMENTAL_CI.md) (development).
 Use a [custom query plan](examples/QUERY_PLAN.md) for exact coverage of
 application-specific regression queries. [Explain individual citation failures](examples/EXPLAIN.md) with their exact version intervals. [Plan changed-manifest regressions](examples/delta/README.md), including removed facts. [Audit reference history](examples/HISTORY.md) before testing an updated index. [Gate repeated application trials](examples/repeated/README.md) to catch intermittent citation failures.

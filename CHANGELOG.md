@@ -2,6 +2,8 @@
 
 ## Unreleased (0.3.0.dev0)
 
+- Context projection replay with actual released ToolSlice, preserving evidence-card IDs after serialization and detecting lost IDs even when every ordinary scripted response passes.
+
 - Context membership gate supports JUnit reports and reusable CI action with exact observation and context coverage, redacted diagnostics and no fallback to the incremental baseline gate.
 
 - Independently captured context membership gate detects eligible citation IDs absent from the actual model input, with complete coverage for both traces and observations.
