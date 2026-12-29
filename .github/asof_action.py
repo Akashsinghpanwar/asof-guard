@@ -6,7 +6,7 @@ import sys
 # -I removes the caller's working directory from module search paths.
 # Explicitly load our own code, not a possibly shadowing caller package.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from asof_guard import Corpus, ContractError, grade_suite, junit_xml, compare_suites, comparison_junit_xml
+from asof_guard import Corpus, ContractError, grade_suite, junit_xml, compare_suites, comparison_junit_xml, grade_context_suite, context_junit_xml
 from asof_guard.cli import load
 
 
@@ -44,7 +44,14 @@ def main():
         corpus = Corpus.from_json(load(corpus_path))
         observations = load(obs_path)
         incremental = bool(os.environ.get("ASOF_BASELINE", ""))
-        if incremental:
+        context_gate = bool(os.environ.get("ASOF_CONTEXTS", ""))
+        if incremental and context_gate:
+            raise ContractError("contexts and baseline are mutually exclusive")
+        if context_gate:
+            contexts = load(workspace_path(root, "ASOF_CONTEXTS", existing=True))
+            report = grade_context_suite(corpus, observations, contexts, limit=limit, query_plan=query_plan)
+            xml = context_junit_xml(report)
+        elif incremental:
             baseline = load(workspace_path(root, "ASOF_BASELINE", existing=True))
             report = compare_suites(corpus, baseline, observations, limit=limit, query_plan=query_plan)
             xml = comparison_junit_xml(report)
@@ -54,6 +61,14 @@ def main():
         # Never overwrite an existing file, even if a file appears after preflight.
         with report_path.open("x", encoding="utf-8") as stream:
             stream.write(xml + "\n")
+        if context_gate:
+            summary, coverage = report["summary"], report["context_coverage"]
+            print(f"AsOf Guard: context gate; {summary['base_passed']}/{summary['total']} ordinary passes; "
+                  f"{summary['passed']}/{summary['total']} context + evidence passes; "
+                  f"{coverage['covered']}/{coverage['expected']} context cases covered. "
+                  f"Complete observations and contexts: "
+                  f"{report['observation_coverage']['complete'] and coverage['complete']}.")
+            return 0 if report["all_passed"] else 1
         if incremental:
             old, new = report["baseline"]["summary"], report["candidate"]["summary"]
             print(f"AsOf Guard: incremental gate; baseline {old['passed']}/{old['total']} full passes; "

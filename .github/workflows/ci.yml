@@ -161,6 +161,69 @@ jobs:
           assert regressed.get("failures")=="21"
           assert missing.get("failures")=="2"
           PYTEST
+  context-action-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python - <<'PYTEST'
+          import json
+          from pathlib import Path
+          from asof_guard import Corpus
+          from examples.retrieval_demo import capture, retrieve
+          rows=json.loads(Path("examples/corpus.json").read_text())
+          corpus=Corpus.from_json(rows)
+          Path("context-answers.json").write_text(json.dumps(capture(rows,point_in_time=True)))
+          for name,corrected in [("eligible",True),("latest",False)]:
+              trace={"corpus_sha256":corpus.sha256,"contexts":[
+                  {"case_id":q["case_id"],"source_ids":retrieve(rows,q["query"],point_in_time=corrected)["source_ids"]}
+                  for q in corpus.query_cases()]}
+              Path(name+".json").write_text(json.dumps(trace))
+          trace["contexts"].append({"case_id":"extra","source_ids":[]})
+          Path("extra.json").write_text(json.dumps(trace))
+          PYTEST
+      - uses: ./
+        with:
+          corpus: examples/corpus.json
+          observations: context-answers.json
+          contexts: eligible.json
+          report: context-good.xml
+      - uses: ./
+        id: wrong_context
+        continue-on-error: true
+        with:
+          corpus: examples/corpus.json
+          observations: context-answers.json
+          contexts: latest.json
+          report: context-wrong.xml
+      - uses: ./
+        id: extra_context
+        continue-on-error: true
+        with:
+          corpus: examples/corpus.json
+          observations: context-answers.json
+          contexts: extra.json
+          report: context-extra.xml
+      - env:
+          WRONG: ${{ steps.wrong_context.outcome }}
+          EXTRA: ${{ steps.extra_context.outcome }}
+        run: |
+          test "$WRONG" = failure
+          test "$EXTRA" = failure
+          python - <<'PYTEST'
+          from xml.etree import ElementTree as ET
+          good=ET.parse("context-good.xml").getroot()
+          wrong=ET.parse("context-wrong.xml").getroot()
+          extra=ET.parse("context-extra.xml").getroot()
+          assert good.get("failures")=="0"
+          assert wrong.get("failures")=="16"
+          assert extra.get("failures")=="17"
+          assert wrong.find(".//property[@name='summary.base_passed']").get("value")=="36"
+          assert extra.find(".//property[@name='context_coverage.complete']").get("value")=="false"
+          PYTEST
   pinned-action-smoke:
     runs-on: ubuntu-latest
     steps:

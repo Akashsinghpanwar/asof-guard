@@ -112,3 +112,51 @@ class ContextSuiteTests(unittest.TestCase):
             self.assertEqual(result["latest_context"]["base_passed"],total)
             self.assertEqual(result["latest_context"]["passed"],actual)
             self.assertFalse(result["latest_context"]["all_passed"])
+
+    def test_junit_gate_and_both_coverages(self):
+        from xml.etree import ElementTree as ET
+        from asof_guard import context_junit_xml
+        good=grade_context_suite(self.corpus,self.observations,self.contexts)
+        root=ET.fromstring(context_junit_xml(good))
+        self.assertEqual(root.get("tests"),"36")
+        self.assertEqual(root.get("failures"),"0")
+        self.assertEqual(root.find(".//property[@name='summary.base_passed']").get("value"),"36")
+        bad=grade_context_suite(self.corpus,self.observations,self.build_contexts(False))
+        root=ET.fromstring(context_junit_xml(bad))
+        self.assertEqual(root.get("failures"),"16")
+        self.assertTrue(all(f.get("message")=="CITATION_NOT_IN_CONTEXT" for f in root.findall(".//failure")))
+        # All remaining answers can pass while the independent trace coverage
+        # is incomplete. Extra arbitrary IDs cannot corrupt or leak into XML.
+        data=deepcopy(self.contexts)
+        row=data["contexts"].pop()
+        data["contexts"].append({"case_id":"private-extra\x01id","source_ids":["private-source"]})
+        obs={**self.observations,"observations":[r for r in self.observations["observations"]
+                                                if r["case_id"]!=row["case_id"]]}
+        report=grade_context_suite(self.corpus,obs,data)
+        self.assertEqual(report["summary"]["passed"],35)
+        xml=context_junit_xml(report)
+        root=ET.fromstring(xml)
+        self.assertEqual(root.get("failures"),"3")
+        self.assertEqual({f.get("message") for f in root.findall(".//failure")},
+                         {"MISSING_OBSERVATION","MISSING_CONTEXT","UNEXPECTED_CONTEXT"})
+        self.assertNotIn("private-",xml)
+        empty=grade_context_suite(self.corpus,{**self.observations,"observations":[]},
+                                  {**self.contexts,"contexts":[]})
+        self.assertEqual(ET.fromstring(context_junit_xml(empty)).get("failures"),"72")
+
+    def test_junit_cli_exit_status(self):
+        from xml.etree import ElementTree as ET
+        with tempfile.TemporaryDirectory() as tmp:
+            obs,ctx=Path(tmp)/"obs.json",Path(tmp)/"contexts.json"
+            obs.write_text(json.dumps(self.observations))
+            args=[sys.executable,"-m","asof_guard","context-suite","examples/corpus.json",
+                  str(obs),str(ctx),"--format","junit"]
+            for data,code,failures in [(self.contexts,0,0),(self.build_contexts(False),1,16)]:
+                ctx.write_text(json.dumps(data))
+                proc=subprocess.run(args,cwd=ROOT,capture_output=True)
+                self.assertEqual(proc.returncode,code,proc.stderr)
+                self.assertEqual(ET.fromstring(proc.stdout).get("failures"),str(failures))
+            ctx.write_text("{}")
+            proc=subprocess.run(args,cwd=ROOT,capture_output=True)
+            self.assertEqual(proc.returncode,2)
+            self.assertEqual(proc.stdout,b"")

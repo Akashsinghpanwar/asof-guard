@@ -56,6 +56,41 @@ citations. This does not establish semantic entailment, content integrity,
 source authenticity, causal use of retrieved material or data authorization.
 Keep reports and capture files private if they contain sensitive facts.
 
+## Gate a CI build with JUnit (development)
+
+```sh
+asof-guard context-suite corpus.json observations.json contexts.json --format junit > context-report.xml
+```
+
+The CLI exits 0 only if both files cover the exact query scope and every
+observed answer passes the ordinary evidence check plus context membership.
+Exit 1 denotes a failing gate; exit 2 denotes invalid input. The XML counts
+response checks and separate missing/unexpected coverage checks, so failure
+totals may exceed the number of failed responses. Properties record the
+ordinary pass count, combined pass count and both coverage summaries. Raw
+source IDs, answer values and queries are omitted; unexpected capture IDs are
+hashed. Treat reports as sensitive even so.
+
+In the reusable GitHub Action from the **development checkout** (not the
+released v0.2.0 action), add the `contexts` input:
+
+```yaml
+- uses: ./  # when the AsOf Guard source is checked out at the action location
+  with:
+    corpus: corpus.json
+    observations: observations.json
+    contexts: contexts.json
+    report: context-report.xml
+```
+
+In a consuming repository, replace `./` with the audited commit reference
+for the AsOf Guard action. The `query-plan` and `limit` inputs work as
+before. Context mode is an absolute gate; it cannot be combined with
+`baseline` (incremental value/evidence-only comparison). Providing both
+is an error, never a fallback to a weaker gate. Artifact upload can use
+`if: always()` to retain reports from failing but well-formed runs.
+The action does not overwrite a previous report.
+
 ## Counterfactual replay
 
 ```sh

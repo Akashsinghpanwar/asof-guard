@@ -168,3 +168,62 @@ def comparison_junit_xml(report: dict[str, Any]) -> str:
         node.attrib.update(tests=str(counts["tests"]), failures=str(counts["failures"]), errors="0", skipped="0")
     ET.indent(root, space="  ")
     return ET.tostring(root, encoding="unicode", xml_declaration=True)
+
+
+def context_junit_xml(report: dict[str, Any]) -> str:
+    """Render the independent-context gate, including both coverage scopes.
+
+    Gate checks include observed responses and separate missing/unexpected
+    coverage rows, so XML failure totals need not equal failed response totals.
+    Unknown context IDs are hashed rather than emitted as untrusted text.
+    No raw source IDs, query data, answers or values are rendered.
+    """
+    from hashlib import sha256
+
+    root = ET.Element("testsuites")
+    suite = ET.SubElement(root, "testsuite", name="asof-guard-context")
+    properties = ET.SubElement(suite, "properties")
+
+    def prop(name, value):
+        ET.SubElement(properties, "property", name=name,
+                      value=str(value).lower() if isinstance(value, bool) else str(value))
+
+    prop("corpus_sha256", report["corpus_sha256"])
+    prop("gate", "complete_evidence_and_context")
+    prop("all_passed", report["all_passed"])
+    for key, value in report["summary"].items():
+        prop("summary." + key, value)
+    tests = failures = 0
+
+    def check(name, classname, reason=None):
+        nonlocal tests, failures
+        node = ET.SubElement(suite, "testcase", classname=classname, name=name)
+        tests += 1
+        if reason:
+            failure = ET.SubElement(node, "failure", message=reason, type="ContextRegression")
+            failure.text = reason
+            failures += 1
+
+    for row in report["results"]:
+        reasons = None if row["passed"] else ", ".join(row["issues"]) or "REGRESSION_FAILED"
+        check(row["case_id"], "asof_guard.context_observation", reasons)
+
+    for side, label in (("observation_coverage", "OBSERVATION"), ("context_coverage", "CONTEXT")):
+        cov = report[side]
+        for key in ("complete", "expected", "observed", "covered", "scope", "plan_sha256"):
+            if key in cov:
+                prop(side + "." + key, cov[key])
+        for case_id in cov["missing_case_ids"]:
+            reason = "MISSING_" + label
+            check(reason + ":" + case_id, "asof_guard.context_coverage", reason)
+        for case_id in cov["unexpected_case_ids"]:
+            reason = "UNEXPECTED_" + label
+            # A context capture can contain arbitrary identifiers. Hash all
+            # unexpected IDs so neither raw text nor XML-invalid controls leak.
+            digest = sha256(case_id.encode("utf-8")).hexdigest()
+            check(reason + ":" + digest, "asof_guard.context_coverage", reason)
+
+    for node in (root, suite):
+        node.attrib.update(tests=str(tests), failures=str(failures), errors="0", skipped="0")
+    ET.indent(root, space="  ")
+    return ET.tostring(root, encoding="unicode", xml_declaration=True)

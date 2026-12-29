@@ -153,3 +153,39 @@ class ActionRunnerTests(unittest.TestCase):
             self.assertEqual(proc.returncode,2)
             self.assertFalse((self.cwd/"invalid.xml").exists())
             self.assertNotIn("secret",proc.stderr)
+
+    def test_context_gate_and_conflicting_baseline(self):
+        corpus=Corpus.from_json(self.raw)
+        def context(corrected):
+            return {"corpus_sha256":corpus.sha256,"contexts":[
+                {"case_id":q["case_id"],"source_ids":retrieve(self.raw,q["query"],point_in_time=corrected)["source_ids"]}
+                for q in corpus.query_cases()]}
+        path=self.cwd/"context.json"
+        for corrected,code,failures in [(True,0,0),(False,1,16)]:
+            path.write_text(json.dumps(context(corrected)))
+            name=f"context-{corrected}.xml"
+            proc=self.run_action(self.data,ASOF_CONTEXTS=path.name,ASOF_REPORT=name)
+            self.assertEqual(proc.returncode,code,proc.stderr)
+            self.assertIn("36/36 ordinary passes",proc.stdout)
+            xml=ET.parse(self.cwd/name).getroot()
+            self.assertEqual(xml.get("failures"),str(failures))
+        extra=context(True)
+        extra["contexts"].append({"case_id":"extra","source_ids":[]})
+        path.write_text(json.dumps(extra))
+        proc=self.run_action(self.data,ASOF_CONTEXTS=path.name,ASOF_REPORT="extra.xml")
+        self.assertEqual(proc.returncode,1)
+        self.assertIn("36/36 context + evidence passes",proc.stdout)
+        self.assertIn("Complete observations and contexts: False",proc.stdout)
+        self.assertEqual(ET.parse(self.cwd/"extra.xml").getroot().get("failures"),"1")
+        proc=self.run_action(self.data,ASOF_CONTEXTS=path.name,ASOF_BASELINE="observations.json")
+        self.assertEqual(proc.returncode,2)
+        self.assertFalse((self.cwd/"report.xml").exists())
+        for invalid in ("absent.json",str(ROOT/"examples/corpus.json")):
+            proc=self.run_action(self.data,ASOF_CONTEXTS=invalid)
+            self.assertEqual(proc.returncode,2)
+            self.assertFalse((self.cwd/"report.xml").exists())
+        path.write_text(json.dumps({"corpus_sha256":"private-secret","contexts":[]}))
+        proc=self.run_action(self.data,ASOF_CONTEXTS=path.name)
+        self.assertEqual(proc.returncode,2)
+        self.assertNotIn("private-secret",proc.stderr)
+        self.assertFalse((self.cwd/"report.xml").exists())

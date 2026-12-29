@@ -19,7 +19,7 @@ from .demo import demo_report, render_demo
 from .suite import grade_suite
 from .schema import response_schema
 from .compare import compare_suites
-from .report import junit_xml, markdown_summary, comparison_junit_xml
+from .report import junit_xml, markdown_summary, comparison_junit_xml, context_junit_xml
 
 
 def load(path):
@@ -114,6 +114,7 @@ def main(argv=None):
     context_suite.add_argument("contexts")
     context_suite.add_argument("--limit", type=int, default=10000)
     context_suite.add_argument("--plan")
+    context_suite.add_argument("--format", choices=("json", "junit"), default="json")
     repeated = subs.add_parser("repeat-suite", help="gate independently captured repeated runs on exact coverage")
     repeated.add_argument("corpus")
     repeated.add_argument("observations", nargs="*")
@@ -202,7 +203,10 @@ def main(argv=None):
             return 0 if report["grade"]["passed"] else 1
         if args.command == "context-suite":
             report = grade_context_suite(corpus, load(args.observations), load(args.contexts), limit=args.limit, query_plan=query_plan)
-            emit(report)
+            if args.format == "junit":
+                print(context_junit_xml(report))
+            else:
+                emit(report)
             return 0 if report["all_passed"] else 1
         if args.command == "repeat-suite":
             report = grade_repeated_suites(corpus, [load(path) for path in args.observations],
