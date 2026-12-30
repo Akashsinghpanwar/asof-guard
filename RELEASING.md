@@ -24,6 +24,7 @@ python -m pip install build twine
 python -m unittest discover -s tests -v
 python -m build
 python -m twine check --strict dist/*
+python tests/verify_distribution.py dist/*.whl dist/*.tar.gz
 ```
 
 Use an empty `dist/` for a release build (do not mix earlier artifacts).
@@ -33,7 +34,9 @@ complete PEP 719 replay and paired comparison CLI. The wrong and reverse
 comparison must exit 1. Confirm package version and distribution metadata
 agree. Verify the source archive contains all pinned fixture, tutorial,
 playground generation, and test sources. Record SHA-256 hashes and the
-exact tested commit for the approved artifacts.
+exact tested commit for the approved artifacts. The content gate compares
+all tracked runtime, documentation, examples, and tests with the two archives;
+CI also runs the dependency-free suite in an extracted source distribution.
 
 ## 2. Publish only with maintainer approval
 

@@ -2,6 +2,8 @@
 
 ## 0.4.0.dev0 (unreleased)
 
+- Verify locally built distribution contents byte-for-byte against tracked files, include the cross-project SVG, and replay the source archive independently of the Git checkout in CI.
+
 - Playground deep links restore exact public fixture cases and context modes, with earlier quickstart links and actual Chromium checks at desktop and mobile widths.
 
 - Offline Responses Batch plans optionally bind custom IDs to an acquisition-time capture ID and exact query scope; imports reject retroactive binding and cross-run/scope joins before independent context grading.
