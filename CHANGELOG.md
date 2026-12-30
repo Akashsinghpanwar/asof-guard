@@ -2,6 +2,8 @@
 
 ## 0.4.0.dev0 (unreleased)
 
+- Copyable strict development starter with immutable SDK/action pin, deliberately planted uncited future evidence, mixed-run refusal, and redacted CI reports.
+
 - Independent synchronous/async answer capture accepts opaque run IDs; actual OpenTelemetry context export binds the same acquisition-time ID, with valid cross-run file pairs rejected even when answers are identical.
 
 - Optional opaque capture IDs bind independently captured answer/context files and refuse mixed runs; strict SDK, CLI and CI action options plus redacted binding status.

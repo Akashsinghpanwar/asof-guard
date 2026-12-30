@@ -1,0 +1,23 @@
+name: Strict historical evidence regression
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'git+https://github.com/Akashsinghpanwar/asof-guard.git@bc7df8b4d566c44b30503bbac67a168b764fab13'
+      - run: python asof-regression/run_capture.py captured
+      - uses: Akashsinghpanwar/asof-guard@bc7df8b4d566c44b30503bbac67a168b764fab13
+        with:
+          corpus: asof-regression/corpus.json
+          observations: captured/observations.json
+          contexts: captured/contexts.json
+          require-known-context: 'true'
+          require-capture-id: 'true'
+          report: asof-report.xml
+          markdown-report: asof-report.md

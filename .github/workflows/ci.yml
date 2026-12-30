@@ -796,3 +796,86 @@ jobs:
           assert good["all_passed"] and good["summary"]["passed"]==36
           assert not stale["all_passed"] and stale["summary"]["base_passed"]==36 and stale["summary"]["passed"]==20
           PYTEST
+
+  strict-development-starter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'git+https://github.com/Akashsinghpanwar/asof-guard.git@bc7df8b4d566c44b30503bbac67a168b764fab13'
+      - working-directory: ${{ runner.temp }}
+        run: |
+          cp -r "$GITHUB_WORKSPACE/examples/strict_starter" asof-regression
+          python asof-regression/run_capture.py clean
+          python asof-regression/run_capture.py leak --contaminated
+          python - <<'PYTEST'
+          import json
+          old, new = [json.load(open(f"{d}/observations.json")) for d in ("clean", "leak")]
+          assert old["observations"] == new["observations"]
+          assert old["capture_id"] != new["capture_id"]
+          PYTEST
+          cp -r clean leak "$GITHUB_WORKSPACE"
+      - uses: Akashsinghpanwar/asof-guard@bc7df8b4d566c44b30503bbac67a168b764fab13
+        with:
+          corpus: examples/strict_starter/corpus.json
+          observations: clean/observations.json
+          contexts: clean/contexts.json
+          require-known-context: 'true'
+          require-capture-id: 'true'
+          report: strict-clean.xml
+          markdown-report: strict-clean.md
+      - uses: Akashsinghpanwar/asof-guard@bc7df8b4d566c44b30503bbac67a168b764fab13
+        id: leak
+        continue-on-error: true
+        with:
+          corpus: examples/strict_starter/corpus.json
+          observations: leak/observations.json
+          contexts: leak/contexts.json
+          require-known-context: 'true'
+          require-capture-id: 'true'
+          report: strict-leak.xml
+          markdown-report: strict-leak.md
+      - uses: Akashsinghpanwar/asof-guard@bc7df8b4d566c44b30503bbac67a168b764fab13
+        id: paired
+        continue-on-error: true
+        with:
+          corpus: examples/strict_starter/corpus.json
+          observations: leak/observations.json
+          contexts: leak/contexts.json
+          baseline: clean/observations.json
+          baseline-contexts: clean/contexts.json
+          require-known-context: 'true'
+          require-capture-id: 'true'
+          report: strict-paired.xml
+          markdown-report: strict-paired.md
+      - uses: Akashsinghpanwar/asof-guard@bc7df8b4d566c44b30503bbac67a168b764fab13
+        id: swapped
+        continue-on-error: true
+        with:
+          corpus: examples/strict_starter/corpus.json
+          observations: clean/observations.json
+          contexts: leak/contexts.json
+          require-known-context: 'true'
+          require-capture-id: 'true'
+          report: strict-swapped.xml
+          markdown-report: strict-swapped.md
+      - env:
+          LEAK: ${{ steps.leak.outcome }}
+          PAIRED: ${{ steps.paired.outcome }}
+          SWAPPED: ${{ steps.swapped.outcome }}
+        run: |
+          test "$LEAK" = failure && test "$PAIRED" = failure && test "$SWAPPED" = failure
+          python - <<'PYTEST'
+          from pathlib import Path
+          from xml.etree import ElementTree as ET
+          for mode, failures, issue in (("clean", 0, None), ("leak", 6, "FUTURE_CONTEXT_KNOWLEDGE"),
+                                         ("paired", 6, "KNOWLEDGE_REGRESSION")):
+              root = ET.parse(f"strict-{mode}.xml").getroot()
+              assert root.get("failures") == str(failures)
+              if issue:
+                  assert all(issue in f.get("message", "") for f in root.findall(".//failure"))
+              assert Path(f"strict-{mode}.md").is_file()
+          assert not Path("strict-swapped.xml").exists() and not Path("strict-swapped.md").exists()
+          PYTEST
