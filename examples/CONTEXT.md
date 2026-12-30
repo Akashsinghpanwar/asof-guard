@@ -360,5 +360,27 @@ python -m examples.context_knowledge_demo --corpus examples/pep719/corpus.json
 The artificial retriever appends all future same-fact records to otherwise
 correct context. Both the scripted answers and their citations stay fixed;
 the counts are a deliberate leakage stress test, not a measured LLM failure
-rate. The CLI option is currently development-only; the existing composite
-action and paired compare gate retain their original membership semantics.
+rate. The CLI option is currently development-only. The development paired gate
+and composite action also accept this option; both retain their original
+membership semantics by default.
+
+To gate newly failing knowledge checks, run both captures under the same
+policy:
+
+```sh
+asof-guard compare-context corpus.json old-answers.json old-contexts.json \
+  new-answers.json new-contexts.json --require-known-context --format markdown
+```
+
+The knowledge-availability dimension is compared independently of citation
+membership and full passes. Even equal aggregate scores cannot hide a new
+failing case. Pre-existing failures are visible but do not by themselves
+block the incremental gate; use the absolute gate to require zero failures.
+A case that already fails the knowledge dimension is not graded for worsening
+number of offending IDs.
+
+For the development composite action use `require-known-context: 'true'`
+in addition to `contexts`. For incremental mode also provide `baseline`
+and `baseline-contexts`. Invalid boolean strings and a missing context input
+refuse the configuration rather than downgrade to ordinary evidence checks.
+The redacted JUnit and Markdown reports mark the strict knowledge policy.

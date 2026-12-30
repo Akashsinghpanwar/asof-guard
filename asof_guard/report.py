@@ -356,6 +356,10 @@ def context_comparison_markdown_summary(report: dict[str, Any]) -> str:
                        ("Correct values", "value_correct"), ("Correct evidence", "evidence_correct"),
                        ("Citations in context", "citations_in_context"), ("Combined passes", "passed")):
         lines.append(f"| {label} | {old['summary'][key]} | {new['summary'][key]} |")
+    if report.get("require_known_context"):
+        lines.append(f"| All visible evidence IDs known by cutoff | {old['summary']['known_context_passed']} | "
+                     f"{new['summary']['known_context_passed']} |")
+        lines.extend(["", "Strict knowledge gate enabled on both captures."])
     lines.extend(["", "## Coverage", ""])
     cov = old["observation_coverage"]
     if cov.get("scope") == "query_plan":
@@ -373,11 +377,15 @@ def context_comparison_markdown_summary(report: dict[str, Any]) -> str:
     else:
         lines.extend(["", "## Paired case transitions", "",
                       "| Dimension | Improved | Regressed | Unchanged |", "| --- | ---: | ---: | ---: |"])
-        for label, name in (("Value", "value"), ("Evidence", "evidence"),
-                            ("Context membership", "context"), ("Combined pass", "full")):
+        dimensions = [("Value", "value"), ("Evidence", "evidence"), ("Context membership", "context")]
+        if report.get("require_known_context"):
+            dimensions.append(("Context knowledge", "knowledge"))
+        for label, name in dimensions + [("Combined pass", "full")]:
             count = report["transitions"][name]
             lines.append(f"| {label} | {count['improved']} | {count['regressed']} | {count['unchanged']} |")
         lines.extend(["", "A new value, evidence or membership failure fails the gate even if aggregate scores stay equal."])
+        if report.get("require_known_context"):
+            lines.append("New context knowledge failures also fail the gate, including uncited evidence.")
     return "\n".join(lines) + "\n"
 
 
@@ -404,6 +412,10 @@ def context_comparison_junit_xml(report: dict[str, Any]) -> str:
     prop("corpus_sha256", report["corpus_sha256"])
     prop("gate", "no_new_value_evidence_or_context_regressions")
     prop("no_regressions", report["no_regressions"])
+    dimensions = ("value", "evidence", "context")
+    if report.get("require_known_context"):
+        prop("require_known_context", True)
+        dimensions += ("knowledge",)
     for side in ("baseline", "candidate"):
         item = report[side]
         for key, value in item["summary"].items():
@@ -419,7 +431,7 @@ def context_comparison_junit_xml(report: dict[str, Any]) -> str:
                     check(f"{side}:{kind}:{digest}:{reason}", reason)
     if report["comparable"]:
         for row in report["changed_cases"]:
-            regressed = [name.upper() + "_REGRESSION" for name in ("value", "evidence", "context")
+            regressed = [name.upper() + "_REGRESSION" for name in dimensions
                          if row["changes"].get(name) == "regressed"]
             if regressed:
                 check(row["case_id"], ", ".join(regressed))

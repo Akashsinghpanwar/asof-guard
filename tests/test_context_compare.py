@@ -125,3 +125,66 @@ class ContextCompareTests(unittest.TestCase):
                         self.assertEqual(ET.fromstring(r.stdout).get("failures"),"0" if code==0 else "16")
                     else:
                         self.assertIn("**Result: "+("PASS (no new regressions)" if code==0 else "FAIL")+"**",r.stdout)
+
+    def test_strict_knowledge_equal_scores_and_absence_of_membership_regression(self):
+        queries = {r["case_id"]: r["query"] for r in self.corpus.query_cases()}
+        eligible = [(i, r) for i, r in enumerate(self.good["contexts"])
+                    if queries[r["case_id"]]["known_on"] < "2026-06-01"]
+        a, b = [i for i, r in eligible][:2]
+        old, new = deepcopy(self.good), deepcopy(self.good)
+        old["contexts"][a]["source_ids"].append("refund-v3")
+        new["contexts"][b]["source_ids"].append("refund-v3")
+        self.assertTrue(self.compare(old,new)["no_regressions"])
+        report = self.compare(old,new,require_known_context=True)
+        self.assertEqual(report["baseline"]["summary"],report["candidate"]["summary"])
+        self.assertEqual(report["transitions"]["context"]["regressed"],0)
+        self.assertEqual(report["transitions"]["knowledge"],{"improved":1,"regressed":1,"unchanged":34})
+        self.assertFalse(report["no_regressions"])
+        xml = ET.fromstring(context_comparison_junit_xml(report))
+        self.assertEqual(xml.get("failures"),"1")
+        self.assertEqual(xml.find(".//failure").get("message"),"KNOWLEDGE_REGRESSION")
+        md = context_comparison_markdown_summary(report)
+        self.assertIn("| Context knowledge | 1 | 1 | 34 |",md)
+        self.assertIn("| All visible evidence IDs known by cutoff | 35 | 35 |",md)
+        self.assertNotIn("refund-v3",md)
+        self.assertTrue(self.compare(new,new,require_known_context=True)["no_regressions"])
+        self.assertTrue(self.compare(old,self.good,require_known_context=True)["no_regressions"])
+        self.assertEqual(self.compare(new,new,require_known_context=True)["candidate"]["summary"]["passed"],35)
+
+    def test_strict_knowledge_regression_when_combined_already_failed(self):
+        old = deepcopy(self.good)
+        row = next(r for r in old["contexts"] if r["source_ids"])
+        row["source_ids"] = []
+        new = deepcopy(old)
+        next(r for r in new["contexts"] if r["case_id"] == row["case_id"])["source_ids"] = ["PRIVATE-unknown"]
+        report = self.compare(old,new,require_known_context=True)
+        self.assertEqual(report["transitions"]["full"]["regressed"],0)
+        self.assertEqual(report["transitions"]["knowledge"]["regressed"],1)
+        self.assertFalse(report["no_regressions"])
+        self.assertNotIn("PRIVATE",context_comparison_junit_xml(report))
+        self.assertNotIn("PRIVATE",context_comparison_markdown_summary(report))
+        new["contexts"].pop()
+        report = self.compare(old,new,require_known_context=True)
+        self.assertFalse(report["comparable"])
+        self.assertFalse(report["no_regressions"])
+        self.assertIsNone(report["transitions"])
+
+    def test_strict_knowledge_cli(self):
+        bad = deepcopy(self.good)
+        bad["contexts"][0]["source_ids"].append("private-extra")
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = [Path(tmp)/name for name in ("old","old-context","new","new-context")]
+            for p,obj in zip(paths,(self.obs,self.good,self.obs,bad)):
+                p.write_text(json.dumps(obj))
+            args = [sys.executable,"-m","asof_guard","compare-context","examples/corpus.json",*map(str,paths)]
+            self.assertEqual(subprocess.run(args,cwd=ROOT,capture_output=True).returncode,0)
+            for fmt in ("json","junit","markdown"):
+                proc = subprocess.run(args+["--require-known-context","--format",fmt],cwd=ROOT,capture_output=True,text=True)
+                self.assertEqual(proc.returncode,1,proc.stderr)
+                self.assertNotIn("private-extra",proc.stdout)
+                if fmt=="json":
+                    self.assertEqual(json.loads(proc.stdout)["transitions"]["knowledge"]["regressed"],1)
+                elif fmt=="junit":
+                    self.assertEqual(ET.fromstring(proc.stdout).find(".//failure").get("message"),"KNOWLEDGE_REGRESSION")
+                else:
+                    self.assertIn("| Context knowledge | 0 | 1 | 35 |",proc.stdout)

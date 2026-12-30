@@ -51,6 +51,12 @@ def main():
         incremental = bool(os.environ.get("ASOF_BASELINE", ""))
         context_gate = bool(os.environ.get("ASOF_CONTEXTS", ""))
         paired = bool(os.environ.get("ASOF_BASELINE_CONTEXTS", ""))
+        knowledge_input = os.environ.get("ASOF_REQUIRE_KNOWN_CONTEXT", "false")
+        if knowledge_input not in ("true", "false"):
+            raise ContractError("require-known-context must be true or false")
+        knowledge = knowledge_input == "true"
+        if knowledge and not context_gate:
+            raise ContractError("require-known-context requires contexts")
         # Never silently downgrade a partial paired configuration to another gate.
         if paired != (incremental and context_gate):
             raise ContractError("paired context comparison requires baseline, contexts and baseline-contexts")
@@ -59,11 +65,12 @@ def main():
             old_contexts = load(workspace_path(root, "ASOF_BASELINE_CONTEXTS", existing=True))
             contexts = load(workspace_path(root, "ASOF_CONTEXTS", existing=True))
             report = compare_context_suites(corpus, baseline, old_contexts, observations, contexts,
-                                            limit=limit, query_plan=query_plan)
+                                            limit=limit, query_plan=query_plan, require_known_context=knowledge)
             xml = context_comparison_junit_xml(report)
         elif context_gate:
             contexts = load(workspace_path(root, "ASOF_CONTEXTS", existing=True))
-            report = grade_context_suite(corpus, observations, contexts, limit=limit, query_plan=query_plan)
+            report = grade_context_suite(corpus, observations, contexts, limit=limit, query_plan=query_plan,
+                                         require_known_context=knowledge)
             xml = context_junit_xml(report)
         elif incremental:
             baseline = load(workspace_path(root, "ASOF_BASELINE", existing=True))
@@ -86,6 +93,8 @@ def main():
         if markdown_path is not None:
             with markdown_path.open("x", encoding="utf-8") as stream:
                 stream.write(markdown)
+        if knowledge:
+            print("AsOf Guard: strict context knowledge gate enabled.")
         if paired:
             old, new = report["baseline"]["summary"], report["candidate"]["summary"]
             print(f"AsOf Guard: paired context gate; baseline {old['passed']}/{old['total']} combined passes; "

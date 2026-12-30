@@ -306,3 +306,37 @@ class ActionRunnerTests(unittest.TestCase):
                 self.assertFalse((self.cwd/"report.xml").exists())
                 self.assertFalse((self.cwd/"report.md").exists())
                 self.assertNotIn("PRIVATE",proc.stderr)
+
+    def test_strict_context_action_refuses_silent_downgrade(self):
+        from copy import deepcopy
+        corpus = Corpus.from_json(self.raw)
+        good = {"corpus_sha256":corpus.sha256,"contexts":[
+            {"case_id":q["case_id"],"source_ids":retrieve(self.raw,q["query"],point_in_time=True)["source_ids"]}
+            for q in corpus.query_cases()]}
+        bad = deepcopy(good)
+        bad["contexts"][0]["source_ids"].append("PRIVATE-unknown")
+        for name,obj in (("good.json",good),("bad.json",bad),("baseline.json",self.data)):
+            (self.cwd/name).write_text(json.dumps(obj))
+        configs = [
+            ("absolute",1,{"ASOF_CONTEXTS":"bad.json","ASOF_REQUIRE_KNOWN_CONTEXT":"true"}),
+            ("paired",1,{"ASOF_CONTEXTS":"bad.json","ASOF_BASELINE_CONTEXTS":"good.json","ASOF_BASELINE":"baseline.json","ASOF_REQUIRE_KNOWN_CONTEXT":"true"}),
+            ("known",0,{"ASOF_CONTEXTS":"bad.json","ASOF_BASELINE_CONTEXTS":"bad.json","ASOF_BASELINE":"baseline.json","ASOF_REQUIRE_KNOWN_CONTEXT":"true"}),
+            ("ordinary",0,{"ASOF_CONTEXTS":"bad.json","ASOF_REQUIRE_KNOWN_CONTEXT":"false"}),
+            ("missing-context",2,{"ASOF_REQUIRE_KNOWN_CONTEXT":"true"}),
+            ("missing-baseline-context",2,{"ASOF_CONTEXTS":"bad.json","ASOF_BASELINE":"baseline.json","ASOF_REQUIRE_KNOWN_CONTEXT":"true"}),
+            ("bad-setting",2,{"ASOF_CONTEXTS":"bad.json","ASOF_REQUIRE_KNOWN_CONTEXT":"TRUE"}),
+        ]
+        for name,code,opts in configs:
+            with self.subTest(name=name):
+                p = self.run_action(self.data,ASOF_REPORT=name+".xml",ASOF_MARKDOWN_REPORT=name+".md",**opts)
+                self.assertEqual(p.returncode,code,p.stderr)
+                if code==2:
+                    self.assertFalse((self.cwd/(name+".xml")).exists())
+                    self.assertFalse((self.cwd/(name+".md")).exists())
+                else:
+                    xml = (self.cwd/(name+".xml")).read_text()
+                    md = (self.cwd/(name+".md")).read_text()
+                    self.assertEqual(ET.fromstring(xml).get("failures"),str(code))
+                    self.assertNotIn("PRIVATE",xml+md)
+                    if name!="ordinary":
+                        self.assertIn("Strict knowledge gate enabled",md)

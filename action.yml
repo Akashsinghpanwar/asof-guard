@@ -19,6 +19,10 @@ inputs:
     description: Optional independently captured baseline model-context IDs; requires baseline and contexts
     required: false
     default: ''
+  require-known-context:
+    description: Require all actual context IDs known by the query cutoff; requires contexts; true or false
+    required: false
+    default: 'false'
   report:
     description: New JUnit XML file path in the checked-out workspace
     required: false
@@ -47,6 +51,7 @@ runs:
         ASOF_CONTEXTS: ${{ inputs.contexts }}
         ASOF_BASELINE: ${{ inputs.baseline }}
         ASOF_BASELINE_CONTEXTS: ${{ inputs['baseline-contexts'] }}
+        ASOF_REQUIRE_KNOWN_CONTEXT: ${{ inputs['require-known-context'] }}
         ASOF_REPORT: ${{ inputs.report }}
         ASOF_MARKDOWN_REPORT: ${{ inputs['markdown-report'] }}
         ASOF_QUERY_PLAN: ${{ inputs['query-plan'] }}

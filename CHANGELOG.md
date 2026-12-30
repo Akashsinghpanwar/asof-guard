@@ -2,6 +2,8 @@
 
 ## 0.4.0.dev0 (unreleased)
 
+- Strict knowledge-availability policy now supports paired regression comparisons and the composite action; complete captures, independent knowledge transitions and redacted reports.
+
 - Optional context knowledge-availability gate refuses unknown and not-yet-known evidence IDs, including uncited records, with redacted CLI reports and two frozen counterfactual replays.
 
 - Actual Haystack BM25 and PromptBuilder replay, with exact two-clock metadata filters and independently captured rendered context IDs on both frozen fixtures.

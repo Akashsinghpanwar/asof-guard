@@ -137,6 +137,8 @@ def main(argv=None):
         context_compare.add_argument(name)
     context_compare.add_argument("--limit", type=int, default=10000)
     context_compare.add_argument("--plan")
+    context_compare.add_argument("--require-known-context", action="store_true",
+                                 help="gate new unknown or future evidence in captured context")
     context_compare.add_argument("--format", choices=("json", "junit", "markdown"), default="json")
     args = p.parse_args(argv)
     try:
@@ -236,7 +238,8 @@ def main(argv=None):
         if args.command == "compare-context":
             report = compare_context_suites(corpus, load(args.baseline), load(args.baseline_contexts),
                                             load(args.candidate), load(args.candidate_contexts),
-                                            limit=args.limit, query_plan=query_plan)
+                                            limit=args.limit, query_plan=query_plan,
+                                            require_known_context=args.require_known_context)
             if args.format == "junit":
                 print(context_comparison_junit_xml(report))
             elif args.format == "markdown":

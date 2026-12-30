@@ -202,6 +202,13 @@ jobs:
               Path(name+".json").write_text(json.dumps(trace))
           trace["contexts"].append({"case_id":"extra","source_ids":[]})
           Path("extra.json").write_text(json.dumps(trace))
+          trace=json.loads(Path("eligible.json").read_text())
+          query_by_id={q["case_id"]:q["query"] for q in corpus.query_cases()}
+          for ctx in trace["contexts"]:
+              query=query_by_id[ctx["case_id"]]
+              ctx["source_ids"].extend(r["source_id"] for r in rows
+                                       if r["fact"]==query["fact"] and r["known_from"]>query["known_on"])
+          Path("future.json").write_text(json.dumps(trace))
           PYTEST
       - uses: ./
         with:
@@ -300,6 +307,54 @@ jobs:
               assert "| Ordinary passes | 36 | 36 |" in md
               if name=="regressed": assert "| Context membership | 0 | 16 | 20 |" in md
               if name=="incomplete": assert "No paired transitions computed" in md
+          PYTEST
+      - uses: ./
+        id: strict_absolute
+        continue-on-error: true
+        with:
+          corpus: examples/corpus.json
+          observations: context-answers.json
+          contexts: future.json
+          require-known-context: 'true'
+          report: strict-absolute.xml
+          markdown-report: strict-absolute.md
+      - uses: ./
+        id: strict_paired
+        continue-on-error: true
+        with:
+          corpus: examples/corpus.json
+          baseline: context-answers.json
+          baseline-contexts: eligible.json
+          observations: context-answers.json
+          contexts: future.json
+          require-known-context: 'true'
+          report: strict-paired.xml
+          markdown-report: strict-paired.md
+      - uses: ./
+        id: strict_missing_context
+        continue-on-error: true
+        with:
+          corpus: examples/corpus.json
+          observations: context-answers.json
+          require-known-context: 'true'
+          report: strict-missing.xml
+      - env:
+          ABSOLUTE: ${{ steps.strict_absolute.outcome }}
+          PAIRED: ${{ steps.strict_paired.outcome }}
+          MISSING: ${{ steps.strict_missing_context.outcome }}
+        run: |
+          test "$ABSOLUTE" = failure
+          test "$PAIRED" = failure
+          test "$MISSING" = failure
+          test ! -e strict-missing.xml
+          python - <<'PYTEST'
+          from pathlib import Path
+          from xml.etree import ElementTree as ET
+          for name,reason in [("absolute","FUTURE_CONTEXT_KNOWLEDGE"),("paired","KNOWLEDGE_REGRESSION")]:
+              root=ET.parse(f"strict-{name}.xml").getroot()
+              assert root.get("failures")=="30"
+              assert all(f.get("message")==reason for f in root.findall(".//failure"))
+              assert "Strict knowledge gate enabled" in Path(f"strict-{name}.md").read_text()
           PYTEST
       - run: python -m pip install .
       - working-directory: ${{ runner.temp }}

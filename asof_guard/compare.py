@@ -34,16 +34,23 @@ def compare_suites(corpus: Corpus, baseline: dict[str, Any], candidate: dict[str
 
 def compare_context_suites(corpus: Corpus, baseline: dict[str, Any], baseline_contexts: dict[str, Any],
                            candidate: dict[str, Any], candidate_contexts: dict[str, Any], *,
-                           limit: int = 10000, query_plan: dict[str, Any] | None = None) -> dict[str, Any]:
+                           limit: int = 10000, query_plan: dict[str, Any] | None = None,
+                           require_known_context: bool = False) -> dict[str, Any]:
     """Gate newly failing value, evidence or context membership per matched case.
 
     All four independently captured files must cover the same trusted scope.
     Contexts must come from the respective actual model inputs, not citations
     or reference decisions. A pass permits pre-existing failures and does not
     establish semantic entailment, authentication or causal use.
+    The optional knowledge gate compares availability for every recorded
+    evidence ID, including uncited IDs, under the same policy on both sides.
+    Pre-existing knowledge failures remain visible but do not by themselves
+    block a paired comparison.
     """
-    old = grade_context_suite(corpus, baseline, baseline_contexts, limit=limit, query_plan=query_plan)
-    new = grade_context_suite(corpus, candidate, candidate_contexts, limit=limit, query_plan=query_plan)
+    old = grade_context_suite(corpus, baseline, baseline_contexts, limit=limit, query_plan=query_plan,
+                              require_known_context=require_known_context)
+    new = grade_context_suite(corpus, candidate, candidate_contexts, limit=limit, query_plan=query_plan,
+                              require_known_context=require_known_context)
     keys = ("observation_coverage", "context_coverage")
     report = {
         "corpus_sha256": corpus.sha256,
@@ -54,9 +61,11 @@ def compare_context_suites(corpus: Corpus, baseline: dict[str, Any], baseline_co
         "transitions": None,
         "changed_cases": [],
     }
-    return _paired_transitions(report, old, new,
-                               (("value", "value_ok"), ("evidence", "evidence_ok"),
-                                ("context", "citations_in_context"), ("full", "passed")))
+    dimensions = (("value", "value_ok"), ("evidence", "evidence_ok"), ("context", "citations_in_context"))
+    if require_known_context:
+        report["require_known_context"] = True
+        dimensions += (("knowledge", "context_knowledge_ok"),)
+    return _paired_transitions(report, old, new, dimensions + (("full", "passed"),))
 
 
 def _paired_transitions(report, old, new, dimensions):
