@@ -2,6 +2,8 @@
 
 ## 0.4.0.dev0 (unreleased)
 
+- Optional Ragas ID-based retrieval evaluation and paired strict knowledge regression example distinguishes earlier background from future context with unchanged retrieval metrics.
+
 - Optional TempoEval complement example distinguishes focus-year precision, gold-ID recall and strict knowledge eligibility on three controlled synthetic contexts.
 
 - Copyable strict pytest regression checks independently serialized model inputs for both frozen fixtures, with matching capture IDs and deliberately failing future-context counterfactuals in CI.
