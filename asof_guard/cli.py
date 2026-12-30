@@ -115,6 +115,8 @@ def main(argv=None):
     context_suite.add_argument("contexts")
     context_suite.add_argument("--limit", type=int, default=10000)
     context_suite.add_argument("--plan")
+    context_suite.add_argument("--require-known-context", action="store_true",
+                               help="reject unknown or not-yet-known IDs anywhere in captured context")
     context_suite.add_argument("--format", choices=("json", "junit", "markdown"), default="json")
     repeated = subs.add_parser("repeat-suite", help="gate independently captured repeated runs on exact coverage")
     repeated.add_argument("corpus")
@@ -216,7 +218,8 @@ def main(argv=None):
                 print(render_explanation(report))
             return 0 if report["grade"]["passed"] else 1
         if args.command == "context-suite":
-            report = grade_context_suite(corpus, load(args.observations), load(args.contexts), limit=args.limit, query_plan=query_plan)
+            report = grade_context_suite(corpus, load(args.observations), load(args.contexts), limit=args.limit, query_plan=query_plan,
+                                         require_known_context=args.require_known_context)
             if args.format == "junit":
                 print(context_junit_xml(report))
             elif args.format == "markdown":

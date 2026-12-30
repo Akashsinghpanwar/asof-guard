@@ -2,6 +2,8 @@
 
 ## 0.4.0.dev0 (unreleased)
 
+- Optional context knowledge-availability gate refuses unknown and not-yet-known evidence IDs, including uncited records, with redacted CLI reports and two frozen counterfactual replays.
+
 - Actual Haystack BM25 and PromptBuilder replay, with exact two-clock metadata filters and independently captured rendered context IDs on both frozen fixtures.
 
 - Paired model-context and evidence regression gate in the composite action: four independently captured files, complete trusted scope, fail-closed configuration and optional redacted Markdown/JUnit reports.

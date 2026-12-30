@@ -191,6 +191,8 @@ def context_junit_xml(report: dict[str, Any]) -> str:
     prop("corpus_sha256", report["corpus_sha256"])
     prop("gate", "complete_evidence_and_context")
     prop("all_passed", report["all_passed"])
+    if report.get("require_known_context"):
+        prop("require_known_context", True)
     for key, value in report["summary"].items():
         prop("summary." + key, value)
     tests = failures = 0
@@ -266,6 +268,11 @@ def context_markdown_summary(report: dict[str, Any]) -> str:
         else "## Boundary coverage",
         "",
     ]
+    if report.get("require_known_context"):
+        lines.insert(lines.index(f"| Combined passes | {summary['passed']} |"),
+                     f"| All visible evidence IDs known by cutoff | {summary['known_context_passed']} |")
+        lines.insert(lines.index("Membership includes captured abstentions with no citations. It does not prove causal use."),
+                     "Strict knowledge gate enabled: unknown and future context IDs fail.")
     if observations.get("scope") == "query_plan":
         lines.extend([f"Query plan SHA-256: `{observations['plan_sha256']}`", ""])
     lines.extend([

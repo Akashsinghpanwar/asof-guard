@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .core import Corpus, ContractError, fields, ident, _normalize_response
+from .core import Corpus, ContractError, Query, fields, ident, _normalize_response
 from .plan import _planned_cases
 from .suite import grade_suite
 
@@ -19,7 +19,8 @@ def _context_ids(values: Any) -> list[str]:
 
 def grade_context_suite(corpus: Corpus, observations: dict[str, Any],
                         contexts: dict[str, Any], *, limit: int = 10000,
-                        query_plan: dict[str, Any] | None = None) -> dict[str, Any]:
+                        query_plan: dict[str, Any] | None = None,
+                        require_known_context: bool = False) -> dict[str, Any]:
     """Require eligible citations AND membership in the actual model context.
 
     The context file must be captured independently from what was actually
@@ -28,7 +29,17 @@ def grade_context_suite(corpus: Corpus, observations: dict[str, Any],
     reference decisions. IDs and corpus digests are not authentication.
     This is exact ID membership, not textual entailment or provenance proof.
     Both files must cover the trusted query scope exactly once.
+
+    Opt in to require_known_context when every captured evidence ID is
+    catalogued in the trusted corpus. Reject unknown IDs and any revision
+    first known after the cutoff, even when it is not cited. This tests
+    knowledge leakage, not relevance or effective-date filtering of all
+    context: earlier revisions and previously announced future policies
+    may legitimately be included as background. It cannot inspect text
+    that was not represented in the independently captured IDs.
     """
+    if type(require_known_context) is not bool:
+        raise ContractError("require_known_context must be boolean")
     fields(contexts, {"corpus_sha256", "contexts"})
     if contexts["corpus_sha256"] != corpus.sha256:
         raise ContractError("context corpus digest differs from trusted corpus")
@@ -65,13 +76,27 @@ def grade_context_suite(corpus: Corpus, observations: dict[str, Any],
             issues.append("MISSING_CONTEXT")
         elif absent:
             issues.append("CITATION_NOT_IN_CONTEXT")
-        results.append({**result, "base_passed": result["passed"],
-                        "passed": result["passed"] and membership_ok,
+        knowledge = {}
+        if require_known_context:
+            query = Query.from_dict(result["query"])
+            visible = by_case.get(case_id, set())
+            unknown = sorted(visible - corpus.by_id.keys())
+            future = sorted(source_id for source_id in visible & corpus.by_id.keys()
+                            if corpus.by_id[source_id].known_from > query.known_on)
+            if unknown:
+                issues.append("UNKNOWN_CONTEXT_SOURCE")
+            if future:
+                issues.append("FUTURE_CONTEXT_KNOWLEDGE")
+            knowledge = {"context_knowledge_ok": present and not unknown and not future,
+                         "unknown_context_source_ids": unknown,
+                         "future_context_source_ids": future}
+        results.append({**result, **knowledge, "base_passed": result["passed"],
+                        "passed": result["passed"] and membership_ok and knowledge.get("context_knowledge_ok", True),
                         "context_present": present, "citations_in_context": membership_ok,
                         "citations_missing_from_context": absent, "issues": sorted(set(issues))})
 
     all_passed = base["coverage"]["complete"] and coverage["complete"] and all(r["passed"] for r in results)
-    return {"corpus_sha256": corpus.sha256, "all_passed": all_passed,
+    report = {"corpus_sha256": corpus.sha256, "all_passed": all_passed,
             "summary": {"total": len(results),
                         "base_passed": base["summary"]["passed"],
                         "value_correct": base["summary"]["value_correct"],
@@ -79,3 +104,7 @@ def grade_context_suite(corpus: Corpus, observations: dict[str, Any],
                         "citations_in_context": sum(r["citations_in_context"] for r in results),
                         "passed": sum(r["passed"] for r in results)},
             "observation_coverage": base["coverage"], "context_coverage": coverage, "results": results}
+    if require_known_context:
+        report["require_known_context"] = True
+        report["summary"]["known_context_passed"] = sum(r["context_knowledge_ok"] for r in results)
+    return report

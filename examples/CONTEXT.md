@@ -318,3 +318,47 @@ absolute context gate, and `baseline` alone keeps the ordinary incremental
 gate. Any partial paired configuration is rejected without writing reports;
 incomplete coverage in a valid configuration writes failing reports. All
 input and new output paths must be inside the checked-out workspace.
+
+## Reject uncited future evidence (development)
+
+Citation membership does not tell you whether a prompt also contains future
+evidence that the model did not cite. In development checkouts, use:
+
+```sh
+asof-guard context-suite corpus.json observations.json contexts.json \
+  --require-known-context --format markdown
+```
+
+Or call `grade_context_suite(corpus, observations, contexts,
+require_known_context=True)`. This opt-in check assumes **every recorded
+evidence ID** maps to the trusted manifest, including evidence about other
+facts. It refuses unknown IDs (`UNKNOWN_CONTEXT_SOURCE`) and IDs whose
+`known_from` is strictly after the query's knowledge cutoff
+(`FUTURE_CONTEXT_KNOWLEDGE`). Missing capture still fails. Raw JSON lists
+offending IDs for local debugging; Markdown and JUnit omit them.
+
+It is specifically a knowledge-availability gate, not a universal
+effective-date or relevance check: a previously known superseded revision or
+a future-effective policy already announced by the cutoff may be useful
+background. The emitted citation still has to pass the full two-clock
+eligibility check. If context includes external evidence not represented by
+the manifest, catalog it independently before enabling this option. This
+cannot detect leakage from uncaptured IDs, model training or arbitrary text.
+
+Reproduce the controlled counterfactual from the repository root:
+
+```sh
+python -m examples.context_knowledge_demo
+python -m examples.context_knowledge_demo --corpus examples/pep719/corpus.json
+```
+
+| Fixture | Ordinary + membership | Strict knowledge gate | Uncited future evidence cases |
+| --- | ---: | ---: | ---: |
+| Synthetic | 36/36 | 6/36 | 30 |
+| PEP 719 archive | 132/132 | 24/132 | 108 |
+
+The artificial retriever appends all future same-fact records to otherwise
+correct context. Both the scripted answers and their citations stay fixed;
+the counts are a deliberate leakage stress test, not a measured LLM failure
+rate. The CLI option is currently development-only; the existing composite
+action and paired compare gate retain their original membership semantics.
