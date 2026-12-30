@@ -42,7 +42,11 @@ Use the demo-capable checkout below, not the initial release archive, to
 regenerate the page with `python -m examples.build_playground`. The development
 context switch holds scripted correct answers fixed and compares independently
 generated eligible and latest-version context IDs, detecting 16/36 and 48/132
-mismatches in the latter condition.
+mismatches in the latter condition. A third mode adds deliberately planted
+not-yet-known same-fact evidence without changing membership or citations:
+36/36 and 132/132 ordinary membership passes become 6/36 and 24/132 under
+the opt-in strict knowledge gate. These are controlled stress tests, not
+model behaviour measurements. See [strict context checks](examples/CONTEXT.md#reject-uncited-future-evidence-development).
 
 ## Install
 

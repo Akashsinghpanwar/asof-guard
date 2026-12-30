@@ -2,6 +2,8 @@
 
 ## 0.4.0.dev0 (unreleased)
 
+- Offline playground illustrates uncited future evidence with independent membership and strict knowledge badges, both frozen fixtures and actual Python-graded results.
+
 - Strict knowledge-availability policy now supports paired regression comparisons and the composite action; complete captures, independent knowledge transitions and redacted reports.
 
 - Optional context knowledge-availability gate refuses unknown and not-yet-known evidence IDs, including uncited records, with redacted CLI reports and two frozen counterfactual replays.

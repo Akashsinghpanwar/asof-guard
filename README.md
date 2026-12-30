@@ -150,8 +150,10 @@ application-specific regression queries. [Explain individual citation failures](
 [Download the standalone HTML playground](https://github.com/Akashsinghpanwar/asof-guard/blob/main/docs/index.html)
 using GitHub's download/raw-file control, then open it locally. GitHub's code
 viewer does not execute the page. It shows captured results for both fixtures,
-plus a context switch that keeps the scripted answer fixed and exposes missing
-citation IDs, without model calls.
+plus a context switch that keeps scripted answers fixed and exposes both missing
+citations and uncited future evidence. The latter deliberately plants future
+IDs: ordinary membership passes 168/168, while the strict knowledge gate
+passes 30/168. No model calls or measured model failure rate.
 
 ## Install
 

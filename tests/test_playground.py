@@ -41,3 +41,23 @@ class PlaygroundTests(unittest.TestCase):
             self.assertFalse(c["contexts"]["latest"]["passed"])
             self.assertEqual(c["contexts"]["latest"]["issues"],["CITATION_NOT_IN_CONTEXT"])
             self.assertEqual(c["contexts"]["eligible"]["source_ids"],c["fixed"]["response"]["source_ids"])
+
+    def test_future_context_keeps_all_citations_visible_but_strict_gate_fails(self):
+        for d,total,strict_passes in zip(model()["datasets"],(36,132),(6,24)):
+            metrics=d["context_metrics"]
+            self.assertEqual(metrics["eligible"]["strict_passed"],total)
+            self.assertEqual(metrics["future"]["base_passed"],total)
+            self.assertEqual(metrics["future"]["citations_in_context"],total)
+            self.assertEqual(metrics["future"]["passed"],total)
+            self.assertEqual(metrics["future"]["strict_passed"],strict_passes)
+            self.assertEqual(metrics["future"]["known_context_passed"],strict_passes)
+            first=d["cases"][0]
+            result=first["contexts"]["future"]
+            self.assertTrue(result["passed"])
+            self.assertTrue(result["citations_in_context"])
+            self.assertFalse(result["strict_passed"])
+            self.assertFalse(result["context_knowledge_ok"])
+            self.assertEqual(result["strict_issues"],["FUTURE_CONTEXT_KNOWLEDGE"])
+            self.assertTrue(set(result["future_source_ids"]).issubset(result["source_ids"]))
+            self.assertTrue(set(first["fixed"]["response"]["source_ids"]).issubset(result["source_ids"]))
+            self.assertFalse(set(first["fixed"]["response"]["source_ids"]) & set(result["future_source_ids"]))

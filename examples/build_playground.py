@@ -5,7 +5,7 @@ import argparse
 import json
 from pathlib import Path
 
-from asof_guard import Corpus, grade_suite, grade_context_suite
+from asof_guard import Corpus, Query, grade_suite, grade_context_suite
 from examples.retrieval_demo import capture as capture_refund, retrieve
 from examples.pep719.replay import capture as capture_pep
 
@@ -21,14 +21,25 @@ def dataset(label, source, corpus, bad, good, rows):
     # Independent scripted context at the retrieval boundary. Keep the
     # corrected answer fixed in both counterfactual conditions.
     context_reports = {}
-    for label_key, corrected in (("eligible", True), ("latest", False)):
-        context = {"corpus_sha256": corpus.sha256, "contexts": [
-            {"case_id": case["case_id"], "source_ids": retrieve(rows, case["query"], point_in_time=corrected)["source_ids"]}
-            for case in corpus.query_cases()]}
+    for label_key in ("eligible", "latest", "future"):
+        captured = []
+        for case in corpus.query_cases():
+            query = Query.from_dict(case["query"])
+            ids = retrieve(rows, case["query"], point_in_time=label_key != "latest")["source_ids"]
+            if label_key == "future":
+                # Artificially add uncited, future same-fact records without
+                # changing the independent scripted answer or citation.
+                ids = ids + [r.source_id for r in corpus.records
+                             if r.fact == query.fact and r.known_from > query.known_on]
+            captured.append({"case_id": case["case_id"], "source_ids": ids})
+        context = {"corpus_sha256": corpus.sha256, "contexts": captured}
         report = grade_context_suite(corpus, good, context)
+        strict = grade_context_suite(corpus, good, context, require_known_context=True)
         context_reports[label_key] = {
-            "summary": report["summary"],
+            "summary": {**report["summary"], "strict_passed": strict["summary"]["passed"],
+                        "known_context_passed": strict["summary"]["known_context_passed"]},
             "rows": {r["case_id"]: r for r in report["results"]},
+            "strict_rows": {r["case_id"]: r for r in strict["results"]},
             "ids": {r["case_id"]: r["source_ids"] for r in context["contexts"]},
         }
     categories = [
@@ -47,8 +58,13 @@ def dataset(label, source, corpus, bad, good, rows):
         contexts = {}
         for key, ctx in context_reports.items():
             row = ctx["rows"][case_id]
+            strict = ctx["strict_rows"][case_id]
             contexts[key] = {"source_ids": ctx["ids"][case_id], "passed": row["passed"],
-                             "citations_in_context": row["citations_in_context"], "issues": row["issues"]}
+                             "citations_in_context": row["citations_in_context"], "issues": row["issues"],
+                             "strict_passed": strict["passed"],
+                             "context_knowledge_ok": strict["context_knowledge_ok"],
+                             "future_source_ids": strict["future_context_source_ids"],
+                             "strict_issues": strict["issues"]}
         selected.append({"contexts": contexts, "label": title, "case_id": case_id, "query": match["query"],
                          "expected": match["expected"],
                          "baseline": {"response": observations[0][case_id], "grade": {
