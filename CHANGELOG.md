@@ -2,6 +2,8 @@
 
 ## 0.4.0.dev0 (unreleased)
 
+- Windows installed CLI smoke job exercises Unicode paths, legacy stdout encoding, distinct exit codes, and both context demonstrations outside the checkout.
+
 - CLI output documents are UTF-8 regardless of host stdout encoding, preserving multilingual evidence in redirected JSON and consistent XML/Markdown reports.
 
 - Context replay examples and installed demos now capture serialized retrieval cards separately from scripted answer IDs; a fabricated-citation regression proves the trace cannot silently adopt the answer.
