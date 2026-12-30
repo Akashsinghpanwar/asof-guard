@@ -73,6 +73,10 @@ git checkout --detach v0.3.0
 python -m pip install -e .
 ```
 
+For the context-aware CI starter, [download the pinned starter snapshot](examples/starter/README.md#get-the-starter-files),
+added after the v0.3.0 tag and tested with its wheel. The release source
+archive itself contains the earlier citation-only starter.
+
 The [release CI](https://github.com/Akashsinghpanwar/asof-guard/actions/runs/52594593991)
 passed all 20 jobs. Main contains later development work. Use separate
 virtual environments to avoid mixing the published wheel with a checkout.

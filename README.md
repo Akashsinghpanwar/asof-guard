@@ -16,7 +16,7 @@ Evidence:     FAIL — FUTURE_KNOWLEDGE
 No LLM judge, API key, telemetry, or vector database required. MIT licensed;
 early alpha with a dependency-free runtime.
 
-[Try the no-install evidence playground](#interactive-playground) or run the
+[Download the offline browser demo (no installation)](#interactive-playground) or run the
 30-second Python demo below.
 
 ## Try v0.3.0 in 30 seconds
@@ -69,7 +69,8 @@ The third column checks the cited version, not the answer value.
 [Try a 30-second ToolSlice + AsOf Guard example](examples/cross_project/README.md#try-both-released-packages-in-30-seconds)
 to see how shrinking tool JSON can accidentally break evidence. The
 [copyable CI starter](examples/starter/README.md) runs a complete boundary
-replay with the released v0.3.0 context gate.
+replay with the released v0.3.0 context gate. The starter files were added
+after that release; [download the tested starter snapshot without Git](examples/starter/README.md#get-the-starter-files).
 
 These examples are scripted, not model-accuracy benchmarks.
 

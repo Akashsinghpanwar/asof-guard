@@ -17,10 +17,34 @@ against three different independently recorded input contexts:
 The five no-evidence cases are valid abstentions. These are synthetic,
 deterministic counterfactuals, not measured LLM accuracy.
 
+## Get the starter files
+
+The context-aware starter was added **after** the v0.3.0 tag. The released
+wheel supports the context gate, but the v0.3.0 source tarball contains the
+older, citation-only starter, not `run_context_capture.py`.
+
+No Git client? [Download the tested starter source ZIP](https://github.com/Akashsinghpanwar/asof-guard/archive/aef8ad6d596c0728b91f5d385ff42e42d6374bad.zip)
+from the immutable commit, extract it, and open
+`asof-guard-aef8ad6d596c0728b91f5d385ff42e42d6374bad/examples/starter/`.
+Copy the four files below into a fresh directory. Use the v0.3.0 wheel
+installation command in the next section, **not** the ZIP's development
+package.
+
+| File | Purpose |
+| --- | --- |
+| `corpus.json` | Independent reference manifest |
+| `run_capture.py` | Toy retrieval and response callback |
+| `run_context_capture.py` | Record the response and its separate input context |
+| `workflow.yml` | Optional GitHub Actions configuration |
+
+[Browse the same pinned directory](https://github.com/Akashsinghpanwar/asof-guard/tree/aef8ad6d596c0728b91f5d385ff42e42d6374bad/examples/starter)
+if you prefer to download individual files. You may also copy the files from
+the current checkout, but the snapshot above was tested with the release.
+
 ## Run locally
 
-Download or copy this directory into an empty directory. In a fresh Python
-environment with these files:
+In a fresh Python environment, from the directory containing the starter
+files:
 
 ```sh
 python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.3.0/asof_guard-0.3.0-py3-none-any.whl#sha256=48e520d542e0c270d2e20da0dd514914699d3e0d09e918736c3e03b2724b64ee'
