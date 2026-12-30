@@ -113,7 +113,8 @@ or a general production failure rate.
 
 1. Export an independently trusted version manifest: fact key, scalar value,
    unique source ID, effective and knowledge intervals. If you have full dated
-   manifests, [import complete snapshots](examples/SNAPSHOTS.md).
+   manifests, [import complete snapshots](examples/SNAPSHOTS.md). For documents
+   with several facts, [preserve separate fact-version IDs](examples/MULTIFACT.md).
 2. Generate boundary queries, without giving gold labels to the candidate.
 3. Capture the actual answers and emitted source IDs; gate releases on both
    value/evidence correctness and complete coverage.

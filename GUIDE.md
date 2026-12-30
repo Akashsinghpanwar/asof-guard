@@ -461,6 +461,7 @@ are exclusive endpoints; null means open-ended. All dates are ISO
 calendar days (not timestamps). A correction is represented by retiring the
 old knowledge interval and adding the corrected record. An overlap is
 ambiguous even when two values match: we abstain rather than guess.
+If a document edition contains several facts, [assign distinct fact-version IDs](examples/MULTIFACT.md) rather than using the parent document ID for every citation.
 An answer must include one exact eligible citation and the expected scalar
 with matching JSON representation. An abstention has empty source IDs and
 no value. Missing or multiple eligible records require abstention.
