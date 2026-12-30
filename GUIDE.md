@@ -81,6 +81,12 @@ The [release CI](https://github.com/Akashsinghpanwar/asof-guard/actions/runs/525
 passed all 20 jobs. Main contains later development work. Use separate
 virtual environments to avoid mixing the published wheel with a checkout.
 
+Development CLI document output is UTF-8, independently of the Python
+stdout locale. When piping JSON or reports into another process, read the
+bytes as UTF-8; use a byte-preserving redirect (some older shells transcode
+native command output). The v0.3.0 CLI may require setting
+`PYTHONIOENCODING=utf-8` for multilingual JSON.
+
 ## Try it in 30 seconds
 
 Prefer notebooks? [Open the quickstart in Colab](https://colab.research.google.com/github/Akashsinghpanwar/asof-guard/blob/main/examples/quickstart.ipynb) or run [the notebook](examples/quickstart.ipynb) in a fresh Jupyter kernel. It installs the published checksum-pinned v0.3.0 wheel and runs both eligibility and context-membership checks on a custom manifest. No API key or model call.

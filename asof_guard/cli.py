@@ -33,8 +33,19 @@ def load(path):
     return json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=unique)
 
 
+def _write_stdout(text, *, end="\n"):
+    """CLI documents are UTF-8, independent of the host's text encoding."""
+    output = text + end
+    stream = getattr(sys.stdout, "buffer", None)
+    if stream is not None:
+        stream.write(output.encode("utf-8"))
+    else:
+        # Support an embedding program's text-only stdout (e.g. StringIO).
+        sys.stdout.write(output)
+
+
 def emit(data):
-    print(json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False))
+    _write_stdout(json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False))
 
 
 def main(argv=None):
@@ -164,20 +175,20 @@ def main(argv=None):
                 if args.format == "json":
                     emit(report)
                 else:
-                    print(render_knowledge_demo(report))
+                    _write_stdout(render_knowledge_demo(report))
                 return 0 if report["demonstrated"] else 1
             if args.context:
                 report = context_demo_report()
                 if args.format == "json":
                     emit(report)
                 else:
-                    print(render_context_demo(report))
+                    _write_stdout(render_context_demo(report))
                 return 0 if report["demonstrated"] else 1
             report = demo_report()
             if args.format == "json":
                 emit(report)
             else:
-                print(render_demo(report))
+                _write_stdout(render_demo(report))
             # The demonstration intentionally includes a failing baseline.
             # Zero means the corrected replay completed with full coverage.
             fixed = report["boundary_replay"]["as_of"]
@@ -245,15 +256,15 @@ def main(argv=None):
             if args.format == "json":
                 emit(report)
             else:
-                print(render_explanation(report))
+                _write_stdout(render_explanation(report))
             return 0 if report["grade"]["passed"] else 1
         if args.command == "context-suite":
             report = grade_context_suite(corpus, load(args.observations), load(args.contexts), limit=args.limit, query_plan=query_plan,
                                          require_known_context=args.require_known_context, require_capture_id=args.require_capture_id)
             if args.format == "junit":
-                print(context_junit_xml(report))
+                _write_stdout(context_junit_xml(report))
             elif args.format == "markdown":
-                print(context_markdown_summary(report), end="")
+                _write_stdout(context_markdown_summary(report), end="")
             else:
                 emit(report)
             return 0 if report["all_passed"] else 1
@@ -269,9 +280,9 @@ def main(argv=None):
                                             limit=args.limit, query_plan=query_plan,
                                             require_known_context=args.require_known_context, require_capture_id=args.require_capture_id)
             if args.format == "junit":
-                print(context_comparison_junit_xml(report))
+                _write_stdout(context_comparison_junit_xml(report))
             elif args.format == "markdown":
-                print(context_comparison_markdown_summary(report), end="")
+                _write_stdout(context_comparison_markdown_summary(report), end="")
             else:
                 emit(report)
             return 0 if report["no_regressions"] else 1
@@ -279,18 +290,18 @@ def main(argv=None):
             report = compare_suites(corpus, load(args.baseline), load(args.candidate),
                                     limit=args.limit, query_plan=query_plan)
             if args.format == "junit":
-                print(comparison_junit_xml(report))
+                _write_stdout(comparison_junit_xml(report))
             elif args.format == "markdown":
-                print(comparison_markdown_summary(report), end="")
+                _write_stdout(comparison_markdown_summary(report), end="")
             else:
                 emit(report)
             return 0 if report["no_regressions"] else 1
         report = grade_suite(corpus, load(args.observations), require_complete=args.require_complete,
                              limit=args.limit, query_plan=query_plan)
         if args.format == "junit":
-            print(junit_xml(report))
+            _write_stdout(junit_xml(report))
         elif args.format == "markdown":
-            print(markdown_summary(report), end="")
+            _write_stdout(markdown_summary(report), end="")
         else:
             emit(report)
         complete = report.get("coverage", {}).get("complete", True)

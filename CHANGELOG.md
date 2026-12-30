@@ -2,6 +2,8 @@
 
 ## 0.4.0.dev0 (unreleased)
 
+- CLI output documents are UTF-8 regardless of host stdout encoding, preserving multilingual evidence in redirected JSON and consistent XML/Markdown reports.
+
 - Context replay examples and installed demos now capture serialized retrieval cards separately from scripted answer IDs; a fabricated-citation regression proves the trace cannot silently adopt the answer.
 
 - Copyable multi-fact document edition recipe tests wrong sibling claims, document-only citations, future sibling context and removed cards even when values match.
