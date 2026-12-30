@@ -679,3 +679,25 @@ jobs:
           assert report["latest"]["base_passed"]==132
           assert report["latest"]["passed"]==84
           PYTEST
+
+  haystack-smoke:
+    runs-on: ubuntu-latest
+    env:
+      HAYSTACK_TELEMETRY_ENABLED: 'False'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'haystack-ai==3.6.0' .
+      - run: python -m unittest discover -s tests -p test_haystack_demo.py -v
+      - run: |
+          python -m examples.haystack_demo --mode as-of > good.json
+          rc=0; python -m examples.haystack_demo --mode stale-context > stale.json || rc=$?
+          test "$rc" -eq 1
+          python - <<'PYTEST'
+          import json
+          good=json.load(open("good.json")); stale=json.load(open("stale.json"))
+          assert good["all_passed"] and good["summary"]["passed"]==36
+          assert not stale["all_passed"] and stale["summary"]["base_passed"]==36 and stale["summary"]["passed"]==20
+          PYTEST

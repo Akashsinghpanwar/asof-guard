@@ -2,6 +2,8 @@
 
 ## 0.4.0.dev0 (unreleased)
 
+- Actual Haystack BM25 and PromptBuilder replay, with exact two-clock metadata filters and independently captured rendered context IDs on both frozen fixtures.
+
 - Paired model-context and evidence regression gate in the composite action: four independently captured files, complete trusted scope, fail-closed configuration and optional redacted Markdown/JUnit reports.
 
 - Optional composite-action Markdown report for complete ordinary/context gates, using the same graded result as JUnit with distinct no-overwrite workspace paths.
