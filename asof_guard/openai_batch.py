@@ -11,24 +11,39 @@ from typing import Any, Iterable
 from .batch import _unique, _invalid_constant, assemble_batch
 from .core import Corpus, ContractError, canonical, ident, _normalize_response
 from .plan import _planned_cases
+from .identity import validate_capture_id
 
 
 def openai_batch_plan(corpus: Corpus, *, run_id: str, limit: int = 10000,
-                      query_plan: dict[str, Any] | None = None) -> dict[str, Any]:
+                      query_plan: dict[str, Any] | None = None,
+                      capture_id: str | None = None) -> dict[str, Any]:
     """Map trusted queries to run- and snapshot-scoped custom IDs, without gold.
 
     Choose a new run_id for each independent candidate/configuration/trial.
     IDs detect accidental mixing; they do not authenticate output.
+    Optional capture_id binds the custom IDs to the acquisition and exact scope.
+    Generate it before building requests and use it in independent context logs.
     """
     run_id = ident(run_id)
     cases = _planned_cases(corpus, query_plan, limit=limit)
     if not cases:
         raise ContractError("batch plan requires at least one query")
-    return {"corpus_sha256": corpus.sha256, "run_id": run_id, "cases": [
+    prefix = ["asof-guard/openai-responses-batch/v1", corpus.sha256, run_id]
+    result = {"corpus_sha256": corpus.sha256, "run_id": run_id}
+    if capture_id is not None:
+        # A different namespace prevents assigning a capture ID after acquisition.
+        # Bind to the entire case scope, not just the overlapping individual case.
+        validate_capture_id(capture_id)
+        scope = sorted(case["case_id"] for case in cases)
+        scope_sha256 = hashlib.sha256(canonical(scope).encode("utf-8")).hexdigest()
+        prefix = ["asof-guard/openai-responses-batch/v2", corpus.sha256, run_id,
+                  capture_id, scope_sha256]
+        result["capture_id"] = capture_id
+    result["cases"] = [
         {**case, "custom_id": hashlib.sha256(canonical(
-            ["asof-guard/openai-responses-batch/v1", corpus.sha256, run_id,
-             case["case_id"]]).encode("utf-8")).hexdigest()}
-        for case in cases]}
+            [*prefix, case["case_id"]]).encode("utf-8")).hexdigest()}
+        for case in cases]
+    return result
 
 
 def _decode(line: str):
@@ -80,14 +95,18 @@ def _answer(row):
 
 def assemble_openai_batch(corpus: Corpus, lines: Iterable[str], *, run_id: str,
                           limit: int = 10000,
-                          query_plan: dict[str, Any] | None = None) -> dict[str, Any]:
+                          query_plan: dict[str, Any] | None = None,
+                          capture_id: str | None = None) -> dict[str, Any]:
     """Convert unordered Batch output to normal trusted AsOf observations.
 
     Any error, refusal, malformed JSON, duplicate or unmatched ID aborts
     the whole import. Missing rows remain missing; require complete grading.
     No retry, repair, gold lookup or network call is made.
+    With capture_id, only IDs generated with that acquisition-time binding
+    and full original scope are accepted. They cannot be retroactively tagged.
     """
-    plan = openai_batch_plan(corpus, run_id=run_id, limit=limit, query_plan=query_plan)
+    plan = openai_batch_plan(corpus, run_id=run_id, limit=limit, query_plan=query_plan,
+                            capture_id=capture_id)
     by_id = {case["custom_id"]: case["case_id"] for case in plan["cases"]}
     seen = set()
     converted = []
@@ -100,9 +119,15 @@ def assemble_openai_batch(corpus: Corpus, lines: Iterable[str], *, run_id: str,
             if custom_id in seen:
                 raise ContractError("duplicate custom_id")
             seen.add(custom_id)
-            converted.append(canonical({"corpus_sha256": corpus.sha256,
-                                        "case_id": by_id[custom_id],
-                                        "response": _answer(row)}))
+            converted_row = {"corpus_sha256": corpus.sha256,
+                             "case_id": by_id[custom_id],
+                             "response": _answer(row)}
+            if capture_id is not None:
+                converted_row["capture_id"] = capture_id
+            converted.append(canonical(converted_row))
         except (ValueError, UnicodeError, RecursionError) as exc:
+            if capture_id is not None:
+                raise ContractError(f"OpenAI batch line {number}: invalid row or capture identity") from None
             raise ContractError(f"OpenAI batch line {number}: {exc}") from exc
-    return assemble_batch(corpus, converted, limit=limit, query_plan=query_plan)
+    return assemble_batch(corpus, converted, limit=limit, query_plan=query_plan,
+                          capture_id=capture_id)

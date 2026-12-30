@@ -47,6 +47,50 @@ the original trial; the adapter never retries or repairs responses.
 A matching ID only detects accidental mixing; it cannot prove which provider,
 model, retrieval configuration or evidence produced the output.
 
+## Bind the downloaded output to model-facing context (0.4 development)
+
+For context-aware CI, generate a new opaque capture ID **before** constructing
+the batch request file. Save it with the original query scope and run label:
+
+```sh
+CAPTURE_ID=$(python -c 'import uuid; print(uuid.uuid4().hex)')
+asof-guard openai-batch-plan corpus.json --run-id retrieval-build-42 \
+  --capture-id "$CAPTURE_ID" > batch-plan.json
+```
+
+The resulting custom IDs are different from unbound IDs: they incorporate this
+capture ID and the entire trusted query scope. Use them unchanged in the
+provider requests. For each request, independently log the source IDs from the
+actual serialized input **after** retrieval, filtering and budget truncation.
+Write one JSONL row to `context-rows.jsonl` with exactly
+`corpus_sha256`, `capture_id`, `case_id` and `source_ids` (an array).
+Use the digest and case ID from the plan; the source IDs must come from the
+request renderer, never from the returned answer or the evaluator's gold.
+Log an empty array when the input genuinely contained no evidence, not when
+context logging failed. Save the capture ID with the logs.
+
+After downloading completed output, restore the original capture ID:
+
+```sh
+set -e
+asof-guard openai-batch-import corpus.json downloaded-output.jsonl \
+  --run-id retrieval-build-42 --capture-id "$CAPTURE_ID" > observations.json
+asof-guard assemble-context corpus.json context-rows.jsonl \
+  --capture-id "$CAPTURE_ID" > contexts.json
+asof-guard context-suite corpus.json observations.json contexts.json \
+  --require-capture-id --require-known-context --format markdown
+```
+
+Reuse the same `--plan` and `--limit` for all four commands, when applicable.
+A different capture ID or smaller overlapping query scope cannot import the
+original output in bound mode; legacy/unbound results cannot be retrospectively
+tagged. Unknown, duplicate and malformed records abort without partial output.
+Missing response or context rows fail complete grading. Enable
+`--require-known-context` only when all captured evidence IDs belong to the
+trusted corpus: it also detects uncited future evidence. These identifiers
+prevent accidental mixing, not forgery or proof of provider-side input.
+The adapter does not inspect unlogged text or authenticate context.
+
 ## Offline regression
 
 ```sh
@@ -58,5 +102,8 @@ scripted retrieval captures. Shuffled import preserves all 36 synthetic and
 132 archived PEP 719 observations. The archived corrected replay remains
 132/132, while the latest-only result remains 72/132. Tests also exercise
 missing, duplicate, failed, malformed, stale-corpus and wrong-run results.
+Bound tests independently serialize input context and provider-shaped output for
+all 168 frozen cases, reject cross-run and cross-scope joins, and detect
+uncited future-context leakage while scripted answers remain unchanged.
 These are local interface tests, not live provider requests or model-quality
 measurements. No credentials are needed.

@@ -96,12 +96,14 @@ def main(argv=None):
     batch_plan.add_argument("--run-id", required=True)
     batch_plan.add_argument("--limit", type=int, default=10000)
     batch_plan.add_argument("--plan")
+    batch_plan.add_argument("--capture-id", help="bind custom IDs to a new acquisition-time capture ID")
     batch_import = subs.add_parser("openai-batch-import", help="join downloaded Responses API batch results")
     batch_import.add_argument("corpus")
     batch_import.add_argument("responses")
     batch_import.add_argument("--run-id", required=True)
     batch_import.add_argument("--limit", type=int, default=10000)
     batch_import.add_argument("--plan")
+    batch_import.add_argument("--capture-id", help="require the original acquisition-time capture ID")
     check = subs.add_parser("check", help="grade a single observed response")
     check.add_argument("corpus")
     check.add_argument("query")
@@ -228,11 +230,11 @@ def main(argv=None):
                                             limit=args.limit, query_plan=query_plan))
             return 0
         if args.command == "openai-batch-plan":
-            emit(openai_batch_plan(corpus, run_id=args.run_id, limit=args.limit, query_plan=query_plan))
+            emit(openai_batch_plan(corpus, run_id=args.run_id, limit=args.limit, query_plan=query_plan, capture_id=args.capture_id))
             return 0
         if args.command == "openai-batch-import":
             with Path(args.responses).open(encoding="utf-8") as stream:
-                emit(assemble_openai_batch(corpus, stream, run_id=args.run_id, limit=args.limit, query_plan=query_plan))
+                emit(assemble_openai_batch(corpus, stream, run_id=args.run_id, limit=args.limit, query_plan=query_plan, capture_id=args.capture_id))
             return 0
         if args.command == "check":
             result = grade(corpus, Query.from_dict(load(args.query)), load(args.response))
