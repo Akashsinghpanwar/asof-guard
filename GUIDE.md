@@ -35,7 +35,9 @@ Choose a synthetic or real archived corpus and inspect actual captured
 results side by side. The HTML is generated from Python suite outputs,
 not a separate JavaScript evaluator. It works offline, has no analytics,
 and needs no model. The displayed cases are representative; summary counts
-cover the entire fixture.
+cover the entire fixture. Changing the corpus, case or context mode updates
+the page fragment; reopening the same page with that fragment restores the
+selection. No history is transmitted or stored by the demo.
 
 The initial v0.1.0 release predates the playground and newer integrations.
 Use the demo-capable checkout below, not the initial release archive, to

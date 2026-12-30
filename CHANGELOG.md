@@ -2,6 +2,8 @@
 
 ## 0.4.0.dev0 (unreleased)
 
+- Playground deep links restore exact public fixture cases and context modes, with earlier quickstart links and actual Chromium checks at desktop and mobile widths.
+
 - Offline Responses Batch plans optionally bind custom IDs to an acquisition-time capture ID and exact query scope; imports reject retroactive binding and cross-run/scope joins before independent context grading.
 
 - Tagged external JSONL answer and independent context assembly with strict acquisition-time capture identity, custom scopes, redacted malformed-row diagnostics and missing coverage preserved.

@@ -85,7 +85,7 @@ def model():
     pep_rows = json.loads((HERE / "pep719/corpus.json").read_text(encoding="utf-8"))
     pep = dataset("Real PEP 719 archive", "https://github.com/Akashsinghpanwar/asof-guard/tree/main/examples/pep719",
                   Corpus.from_json(pep_rows), capture_pep(False), capture_pep(True), pep_rows)
-    return {"datasets": [refund, pep]}
+    return {"datasets": [{"key": "refund", **refund}, {"key": "pep719", **pep}]}
 
 
 def render():

@@ -524,6 +524,12 @@ jobs:
           node-version: '22'
       - run: python -m examples.build_playground --check
       - run: node tests/playground_ui.cjs
+      - run: python -m pip install playwright==1.62.0
+      - name: Actual Chromium responsive and deep-link smoke
+        run: |
+          npm install --prefix "$RUNNER_TEMP/asof-browser" --no-audit --no-fund @sparticuz/chromium@143.0.4
+          export ASOF_CHROMIUM_EXECUTABLE=$(cd "$RUNNER_TEMP/asof-browser" && node --input-type=module -e 'import chromium from "@sparticuz/chromium"; console.log(await chromium.executablePath())')
+          python tests/playground_browser.py
   langchain-smoke:
     runs-on: ubuntu-latest
     steps:

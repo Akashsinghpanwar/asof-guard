@@ -15,25 +15,27 @@ header{display:flex;align-items:center;justify-content:space-between;gap:18px;pa
 .hero{padding:38px 0 22px}.eyebrow{text-transform:uppercase;letter-spacing:.12em;color:var(--accent);font-weight:700;font-size:12px}
 h1{font-size:clamp(36px,5.3vw,68px);line-height:1.07;letter-spacing:-.045em;margin:10px 0 12px;max-width:850px}
 h1 em{color:var(--accent);font-style:normal}.lede{color:var(--muted);max-width:760px;margin:0;font-size:18px}
-.controls{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0 20px}label{display:block;font-size:13px;color:var(--muted);font-weight:650;margin-bottom:6px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:18px}.primary{display:inline-block;background:var(--accent);color:var(--bg);font-weight:750;padding:10px 16px;border-radius:9px;text-decoration:none}.primary:hover{text-decoration:underline}.hint{font-size:13px;color:var(--muted);margin:0 0 12px}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 20px}label{display:block;font-size:13px;color:var(--muted);font-weight:650;margin-bottom:6px}
 select{display:block;width:100%;min-height:48px;border-radius:10px;padding:10px 12px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:inherit}
 select:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0 24px}.metric,.card,.query{border:1px solid var(--border);border-radius:14px;background:var(--panel)}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 24px}.metric,.card,.query{border:1px solid var(--border);border-radius:14px;background:var(--panel)}
 .metric{padding:17px 18px}.metric strong{display:block;font-size:clamp(25px,3vw,37px);letter-spacing:-.03em}.metric small{color:var(--muted);display:block}
 .metric.bad strong{color:var(--bad)}.metric.good strong{color:var(--good)}
-.query{padding:18px;margin-bottom:14px}.query h2{font-size:19px;margin:0 0 12px}.clocks{display:grid;grid-template-columns:1fr 1fr;gap:12px}.clock{background:#101828;border-radius:8px;padding:12px;color:var(--muted);font-size:13px}.clock strong{display:block;color:var(--text);font-size:20px;font-family:ui-monospace,monospace}
+.query{padding:18px;margin-bottom:14px}.query h2{font-size:19px;margin:0 0 12px}.clocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.clock{background:#101828;border-radius:8px;padding:12px;color:var(--muted);font-size:13px}.clock strong{display:block;color:var(--text);font-size:20px;font-family:ui-monospace,monospace}
 .expected{margin:14px 0 0;font-size:14px}.mono{font-family:ui-monospace,SFMono-Regular,monospace;overflow-wrap:anywhere;word-break:break-word}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card{padding:18px;min-width:0}.card h3{margin:0 0 10px;font-size:18px}.card .value{font-size:29px;font-weight:750;letter-spacing:-.02em;margin:6px 0 15px;overflow-wrap:anywhere}.label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.07em;font-weight:650}
 .citation{font-size:13px;min-height:58px;overflow-wrap:anywhere;margin:6px 0 18px}.badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.badge{border:1px solid;border-radius:22px;padding:6px 10px;font-size:13px;font-weight:700}.pass{color:var(--good);background:#173125;border-color:#467757}.fail{color:var(--bad);background:#3a252c;border-color:#82414a}.reason{color:var(--muted);font-size:13px;overflow-wrap:anywhere}.reason span{color:var(--text)}
-.context-demo{margin-top:26px}.context-demo h2{margin:0 0 8px}.context-demo .note{color:var(--muted);font-size:14px;margin:0 0 12px}.context-demo .metric strong{font-size:24px}.context-demo .metrics{grid-template-columns:repeat(2,1fr)}.context-demo .future-list{color:var(--bad);font-size:13px;overflow-wrap:anywhere;margin:6px 0 12px}.context-demo .controls{grid-template-columns:1fr}.context-demo .citation{min-height:0}.context-demo .card{margin-top:12px}footer{margin-top:30px;color:var(--muted);font-size:13px;border-top:1px solid var(--border);padding-top:16px}.source{display:flex;flex-wrap:wrap;gap:8px 18px}
-@media(max-width:650px){main{padding:20px 14px 42px}header{align-items:flex-start}.hero{padding-top:28px}.controls,.cards{grid-template-columns:1fr}.metrics{gap:7px}.metric{padding:10px 8px}.metric small{font-size:11px}.clocks{gap:8px}.clock{padding:10px}.clock strong{font-size:17px}.citation{min-height:0}}
+.context-demo{margin-top:26px}.context-demo h2{margin:0 0 8px}.context-demo .note{color:var(--muted);font-size:14px;margin:0 0 12px}.context-demo .metric strong{font-size:24px}.context-demo .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.context-demo .future-list{color:var(--bad);font-size:13px;overflow-wrap:anywhere;margin:6px 0 12px}.context-demo .controls{grid-template-columns:1fr}.context-demo .citation{min-height:0}.context-demo .card{margin-top:12px}footer{margin-top:30px;color:var(--muted);font-size:13px;border-top:1px solid var(--border);padding-top:16px}.source{display:flex;flex-wrap:wrap;gap:8px 18px}
+@media(max-width:650px){main{padding:20px 14px 42px}header{align-items:flex-start}.hero{padding-top:28px}.controls,.cards{grid-template-columns:1fr}.metrics{gap:7px}.metric{padding:10px 8px}.metric small{font-size:11px}.clocks{gap:8px}.clock{padding:10px}.citation{min-height:0}header{flex-wrap:wrap}.metric strong{overflow-wrap:anywhere}.clock strong{font-size:clamp(14px,4.2vw,17px)}}
 </style>
 </head>
 <body>
 <main>
 <header><div class="brand"><span>ASOF</span> GUARD / PLAYGROUND</div><a href="https://github.com/Akashsinghpanwar/asof-guard">GitHub repository ↗</a></header>
-<section class="hero"><div class="eyebrow">Evidence quality · point-in-time testing</div><h1>Right answer.<br><em>Wrong evidence?</em></h1><p class="lede">Two dates determine which source was eligible: when a fact applied, and what was known by the requested cutoff. Explore captured results from two deterministic retrievers.</p></section>
+<section class="hero"><div class="eyebrow">Evidence quality · point-in-time testing</div><h1>Right answer.<br><em>Wrong evidence?</em></h1><p class="lede">Two dates determine which source was eligible: when a fact applied, and what was known by the requested cutoff. Explore captured results from two deterministic retrievers.</p>
+<div class="hero-actions"><a class="primary" href="https://github.com/Akashsinghpanwar/asof-guard#try-v030-in-30-seconds">Run in Python · no API key ↗</a><a href="https://github.com/Akashsinghpanwar/asof-guard/blob/main/GUIDE.md">Developer guide ↗</a></div></section>
 <div class="controls"><div><label for="dataset">Choose an example corpus</label><select id="dataset"></select></div><div><label for="scenario">Inspect a representative case</label><select id="scenario"></select></div></div>
+<p class="hint">Selections update the URL fragment. Copy the page address to revisit the exact case on the same playground.</p>
 <section class="metrics" aria-label="Full suite results">
 <div class="metric"><strong id="metric-value">—</strong><small>Baseline value checks</small></div>
 <div class="metric bad"><strong id="metric-hidden">—</strong><small>Correct value, wrong evidence</small></div>
@@ -52,7 +54,7 @@ select:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
 <div class="eyebrow">Independent context · two distinct checks</div>
 <h2>A correct citation is not enough.</h2>
 <p class="note">The scripted as-of answer above stays fixed. Switch the independently generated evidence context: the citation can be missing, or correct but surrounded by future evidence. This controlled stress test is not actual model behaviour.</p>
-<div class="controls"><div><label for="context-mode">Evidence context supplied to answer stage</label><select id="context-mode"><option value="latest">Latest-version context (wrong historical view)</option><option value="eligible">Eligible as-of context</option><option value="future">Eligible + uncited future evidence</option></select></div></div>
+<div class="controls"><div><label for="context-mode">Evidence context supplied to answer stage</label><select id="context-mode"><option value="latest">Latest (ignores cutoff)</option><option value="eligible">Eligible as-of context</option><option value="future">Eligible + future IDs</option></select></div></div>
 <div aria-live="polite">
 <div class="metrics" aria-label="Full context suite"><div class="metric good"><strong id="context-base">—</strong><small>Ordinary evidence passes</small></div><div class="metric"><strong id="context-combined">—</strong><small>Evidence + membership passes</small></div><div class="metric"><strong id="context-strict">—</strong><small>Strict knowledge gate passes</small></div><div class="metric bad"><strong id="context-lost">—</strong><small>Correct responses failing membership</small></div></div>
 <div class="cards"><article class="card"><div class="label">Fixed citation</div><div class="citation mono" id="context-cited"></div></article><article class="card"><div class="label">Captured context IDs</div><div class="citation mono" id="context-visible"></div><div class="label">Evidence unavailable by cutoff</div><div id="context-future" class="future-list mono"></div><div class="badges"><span id="context-membership" class="badge"></span><span id="context-gate" class="badge"></span><span id="context-knowledge" class="badge"></span></div><p class="reason">Membership diagnostics: <span id="context-issues"></span></p><p class="reason">Strict gate diagnostics: <span id="context-strict-issues"></span></p></article></div>
@@ -71,7 +73,7 @@ function answer(r){return r.status==="abstain"?"Abstain":JSON.stringify(r.value)
 function cite(r){return r.source_ids.length?r.source_ids.join(", "):"No citation";}
 function badge(id,caption,pass){const el=$(id);el.textContent=caption+": "+(pass?"PASS":"FAIL");el.className="badge "+(pass?"pass":"fail");}
 function showAnswer(prefix,row){$(prefix+"-value").textContent=answer(row.response);$(prefix+"-source").textContent=cite(row.response);badge(prefix+"-value-check","Value",row.grade.value_ok);badge(prefix+"-evidence-check","Evidence",row.grade.evidence_ok);$(prefix+"-issues").textContent=row.grade.issues.join(" · ")||"None";}
-function render(){
+function render(updateURL=true){
  const d=data[Number($("dataset").value)], c=d.cases[Number($("scenario").value)];
  $("metric-value").textContent=d.before.value_correct+"/"+d.before.total;
  $("metric-hidden").textContent=String(d.hidden);
@@ -95,10 +97,34 @@ function render(){
  $("context-strict-issues").textContent=ctx.strict_issues.join(" · ")||"None";
  $("context-issues").textContent=ctx.issues.join(" · ")||"None";
  $("source").href=d.source;
+ if (updateURL) {
+   const params=new URLSearchParams({dataset:d.key,case:c.case_id,context:mode});
+   // Only precomputed public fixture keys enter the fragment. No telemetry.
+   try { history.replaceState(null,"","#"+params.toString()); } catch (_) {}
+ }
 }
-function scenarios(){const d=data[Number($("dataset").value)];$("scenario").replaceChildren(...d.cases.map((c,i)=>option(c.label,i)));render();}
+function scenarios(){
+ const d=data[Number($("dataset").value)];
+ $("scenario").replaceChildren(...d.cases.map((c,i)=>option(c.label,i)));
+}
+function restore(){
+ const params=new URLSearchParams(location.hash.slice(1));
+ const requested=data.findIndex(d=>d.key===params.get("dataset"));
+ $("dataset").value=String(Math.max(0,requested));
+ scenarios();
+ const d=data[Number($("dataset").value)];
+ const caseIndex=d.cases.findIndex(c=>c.case_id===params.get("case"));
+ $("scenario").value=String(Math.max(0,caseIndex));
+ const mode=params.get("context");
+ $("context-mode").value=Object.hasOwn(d.context_metrics,mode)?mode:"latest";
+ render(false);
+}
 $("dataset").replaceChildren(...data.map((d,i)=>option(d.label,i)));
-$("context-mode").value="latest";$("context-mode").addEventListener("change",render);$("dataset").addEventListener("change",scenarios);$("scenario").addEventListener("change",render);scenarios();
+$("context-mode").addEventListener("change",()=>render());
+$("dataset").addEventListener("change",()=>{scenarios();render();});
+$("scenario").addEventListener("change",()=>render());
+window.addEventListener("hashchange",restore);
+restore();
 </script>
 </body>
 </html>

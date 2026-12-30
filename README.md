@@ -16,6 +16,9 @@ Evidence:     FAIL — FUTURE_KNOWLEDGE
 No LLM judge, API key, telemetry, or vector database required. MIT licensed;
 early alpha with a dependency-free runtime.
 
+[Try the no-install evidence playground](#interactive-playground) or run the
+30-second Python demo below.
+
 ## Try v0.3.0 in 30 seconds
 
 Install the [published alpha wheel](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.3.0) in a fresh Python 3.10+ environment. No Git checkout,
@@ -155,7 +158,9 @@ viewer does not execute the page. It shows captured results for both fixtures,
 plus a context switch that keeps scripted answers fixed and exposes both missing
 citations and uncited future evidence. The latter deliberately plants future
 IDs: ordinary membership passes 168/168, while the strict knowledge gate
-passes 30/168. No model calls or measured model failure rate.
+passes 30/168. Selections update a stable URL fragment with the public fixture
+and case ID, so the same local or hosted page can restore the exact scenario.
+No model calls or measured model failure rate.
 
 ## Install
 
