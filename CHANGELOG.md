@@ -2,6 +2,8 @@
 
 ## 0.4.0.dev0 (unreleased)
 
+- Tagged external JSONL answer and independent context assembly with strict acquisition-time capture identity, custom scopes, redacted malformed-row diagnostics and missing coverage preserved.
+
 - Copyable strict development starter with immutable SDK/action pin, deliberately planted uncited future evidence, mixed-run refusal, and redacted CI reports.
 
 - Independent synchronous/async answer capture accepts opaque run IDs; actual OpenTelemetry context export binds the same acquisition-time ID, with valid cross-run file pairs rejected even when answers are identical.

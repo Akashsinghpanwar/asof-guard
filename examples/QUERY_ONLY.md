@@ -153,3 +153,65 @@ The archived PEP 719 regression simulates an interrupted run after 100 of
 are generated, and the merged result equals the original complete capture.
 That is 100 fewer repeat requests in this scripted example, not a measured
 provider savings or an LLM accuracy claim.
+
+## Import independently logged context IDs with a run binding (development)
+
+For external workers or trace export pipelines, the answer JSONL and the
+actual input-context JSONL may arrive separately and in different orders.
+Assign one new evaluator-owned 32-character lowercase hexadecimal
+`capture_id` (for example `uuid.uuid4().hex`) **before** running the
+application; carry it through both acquisition paths and every row.
+
+The answer row is the usual response envelope with the extra `capture_id`:
+
+```json
+{"corpus_sha256":"<trusted digest>","capture_id":"<original opaque capture ID>","case_id":"<original case ID>","response":{"status":"answer","value":30,"source_ids":["refund-v1"]}}
+```
+
+The independently recorded actual model input row contains IDs, not raw
+document text or an answer:
+
+```json
+{"corpus_sha256":"<trusted digest>","capture_id":"<original opaque capture ID>","case_id":"<original case ID>","source_ids":["refund-v1"]}
+```
+
+Deduplicate visible source IDs at actual acquisition, after retrieval,
+reranking, projection and serialization. An empty `source_ids` array is
+a recorded empty context; a missing row is missing evidence capture. Do not
+reconstruct it from the emitted citations or gold labels. Unknown and
+not-yet-known IDs remain in the assembled context and can fail the strict
+knowledge gate.
+
+```sh
+# CAPTURE_ID is the original ID saved by your evaluation runner.
+asof-guard assemble corpus.json responses.jsonl --capture-id "$CAPTURE_ID" > observations.json
+asof-guard assemble-context corpus.json context.jsonl --capture-id "$CAPTURE_ID" > contexts.json
+asof-guard context-suite corpus.json observations.json contexts.json --require-capture-id --require-known-context --format markdown
+```
+
+The tagged `assemble` and `assemble-context` commands require the matching
+acquisition-time ID and trusted corpus digest on every row, reject duplicate
+or unexpected cases/invalid rows, and emit ordered artifacts with that same
+ID. Neither invents missing rows. Malformed or mixed-run input exits 2 and
+writes no report to stdout. Valid incomplete exports assemble but fail the
+coverage gate. Tagged diagnostics identify the bad line without echoing its
+contents. Existing untagged `assemble` remains compatible; it never strips
+an existing row's capture ID.
+
+Use the same original `--plan` (if applicable) and `--limit` on both imports
+and the grading command. Python equivalents:
+`assemble_batch(corpus, response_lines, capture_id=run_id)` and
+`assemble_context_batch(corpus, context_lines, capture_id=run_id)`.
+When resuming unexecuted queries, `pending ... --capture-id "$CAPTURE_ID"`
+also validates every existing answer row and returns an ordinary query-only
+file; retain the ID separately. Do not re-run a context-only capture later
+and assign it an earlier ID, or retag rows from two different executions.
+These consistency checks do not authenticate the runner, prove provenance,
+or verify actual model input independently of your instrumentation.
+
+Reproduce the shuffled independent exports on both frozen fixtures, plus
+missing/unknown context, exact custom scope and mixed-run refusals:
+
+```sh
+python -m unittest discover -s tests -p test_context_batch.py -v
+```

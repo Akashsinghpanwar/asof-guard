@@ -126,6 +126,7 @@ format, a working offline runner, and [resume missing batch queries](examples/QU
 [`capture_suite` or `capture_suite_async`](GUIDE.md#plug-your-existing-pipeline-into-the-boundary-suite)
 with a read-only application callback. No gold labels are passed to it.
 For downloaded Responses API batch results, see the [offline Batch adapter](examples/OPENAI_BATCH.md).
+[Import separate JSONL context and answer logs with capture binding](examples/QUERY_ONLY.md#import-independently-logged-context-ids-with-a-run-binding-development) (development).
 [Verify actual model-context citation membership](examples/CONTEXT.md), [bind capture IDs to prevent cross-run mixups](examples/CONTEXT.md#prevent-accidental-cross-run-file-pairing-development) (development), independently of version eligibility; [reject uncited future evidence](examples/CONTEXT.md#reject-uncited-future-evidence-development) (development; includes `asof-guard demo --knowledge`); [OpenTelemetry trace example](examples/OTEL_CONTEXT.md). [Redacted context Markdown reports](examples/CONTEXT.md#read-a-redacted-markdown-report-development) (development).
 [ToolSlice + AsOf Guard v0.3.0 context replay](examples/cross_project/CONTEXT_PROJECTION.md) detects missing evidence IDs even when the scripted answer and citation pass.
 For existing deployments with known failures, [gate only new regressions](examples/INCREMENTAL_CI.md), including [paired context membership](examples/CONTEXT.md#compare-releases-without-masking-new-context-failures-development) (development).

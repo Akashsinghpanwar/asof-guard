@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 from .core import Corpus, ContractError, Query, grade
 from .csv_import import import_csv
-from .batch import assemble_batch, pending_batch_queries
+from .batch import assemble_batch, pending_batch_queries, assemble_context_batch
 from .openai_batch import openai_batch_plan, assemble_openai_batch
 from .snapshots import import_snapshots
 from .context import grade_context_suite
@@ -78,11 +78,19 @@ def main(argv=None):
     assemble.add_argument("responses")
     assemble.add_argument("--limit", type=int, default=10000)
     assemble.add_argument("--plan", help="use an explicit trusted query plan instead of generated boundaries")
+    assemble.add_argument("--capture-id", help="require matching acquisition-time capture ID on every response row")
+    assemble_context = subs.add_parser("assemble-context", help="join independently tagged JSONL context IDs")
+    assemble_context.add_argument("corpus")
+    assemble_context.add_argument("contexts")
+    assemble_context.add_argument("--capture-id", required=True)
+    assemble_context.add_argument("--limit", type=int, default=10000)
+    assemble_context.add_argument("--plan")
     pending = subs.add_parser("pending", help="export missing query IDs from a partial JSONL run")
     pending.add_argument("corpus")
     pending.add_argument("responses")
     pending.add_argument("--limit", type=int, default=10000)
     pending.add_argument("--plan", help="use the original trusted query plan")
+    pending.add_argument("--capture-id", help="require the original acquisition-time capture ID on every row")
     batch_plan = subs.add_parser("openai-batch-plan", help="export query-only Responses API batch IDs")
     batch_plan.add_argument("corpus")
     batch_plan.add_argument("--run-id", required=True)
@@ -212,7 +220,12 @@ def main(argv=None):
         if args.command in ("assemble", "pending"):
             with Path(args.responses).open(encoding="utf-8") as stream:
                 operation = assemble_batch if args.command == "assemble" else pending_batch_queries
-                emit(operation(corpus, stream, limit=args.limit, query_plan=query_plan))
+                emit(operation(corpus, stream, limit=args.limit, query_plan=query_plan, capture_id=args.capture_id))
+            return 0
+        if args.command == "assemble-context":
+            with Path(args.contexts).open(encoding="utf-8") as stream:
+                emit(assemble_context_batch(corpus, stream, capture_id=args.capture_id,
+                                            limit=args.limit, query_plan=query_plan))
             return 0
         if args.command == "openai-batch-plan":
             emit(openai_batch_plan(corpus, run_id=args.run_id, limit=args.limit, query_plan=query_plan))
