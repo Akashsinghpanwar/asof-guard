@@ -345,7 +345,20 @@ eligibility check. If context includes external evidence not represented by
 the manifest, catalog it independently before enabling this option. This
 cannot detect leakage from uncaptured IDs, model training or arbitrary text.
 
-Reproduce the controlled counterfactual from the repository root:
+Try a one-command demonstration from an installed **development** wheel
+(or a source installation, not the published v0.3.0):
+
+```sh
+asof-guard demo --knowledge
+asof-guard demo --knowledge --format json
+```
+
+It holds the scripted responses fixed and reports 36/36 membership passes
+in both conditions, versus 36/36 clean and 6/36 contaminated strict passes.
+The installed command needs no Git checkout, fixture files or model.
+It exits 0 only when the controlled contrast is actually demonstrated.
+
+Reproduce the full two-fixture counterfactual from the repository root:
 
 ```sh
 python -m examples.context_knowledge_demo

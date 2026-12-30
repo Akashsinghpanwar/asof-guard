@@ -38,6 +38,8 @@ jobs:
           python -c 'import json; r=json.load(open("demo.json")); assert r["boundary_replay"]["effective_only"]["passed"] == 15 and r["boundary_replay"]["as_of"]["passed"] == 36'
           asof-guard demo --context --format json > context-demo.json
           python -c 'import json; r=json.load(open("context-demo.json")); assert r["demonstrated"] and [r["context_replay"][m]["passed"] for m in ("eligible","latest","removed_ids")] == [36,20,11]'
+          asof-guard demo --knowledge --format json > knowledge-demo.json
+          python -c 'import json; r=json.load(open("knowledge-demo.json")); assert r["demonstrated"] and r["identical_scripted_responses"]; assert [r["knowledge_replay"][m]["strict_passed"] for m in ("eligible","future")] == [36,6]; assert r["knowledge_replay"]["future"]["membership_passed"] == 36'
           asof-guard cases "$GITHUB_WORKSPACE/examples/corpus.json" --queries-only > queries.json
           python -c 'import json; rows=json.load(open("queries.json"))["cases"]; assert len(rows)==36 and all(set(r)=={"case_id","query"} for r in rows)'
           asof-guard check "$GITHUB_WORKSPACE/examples/corpus.json" "$GITHUB_WORKSPACE/examples/query.json" "$GITHUB_WORKSPACE/examples/correct.json"

@@ -156,3 +156,87 @@ def render_context_demo(report):
                       "  " + ", ".join(sample["issues"])])
     lines.append("Scripted counterfactual, not a model accuracy or provenance-authentication test.")
     return "\n".join(lines)
+
+
+def knowledge_demo_report():
+    """Hold correct scripted responses and citations fixed; add future context."""
+    from .capture import capture_context_suite
+    from .context import grade_context_suite
+
+    rows = load_demo_corpus()
+    corpus = Corpus.from_json(rows)
+    reports = {}
+    sample = None
+    fixed_observations = None
+    identical = True
+    for mode in ("eligible", "future"):
+        def respond(raw_query):
+            query = Query.from_dict(raw_query)
+            selected = retrieve(rows, raw_query, point_in_time=True)
+            # Simulate a bug in a model-facing evidence renderer: safe
+            # current evidence is accompanied by future same-fact cards.
+            ids = selected["source_ids"]
+            if mode == "future":
+                ids = ids + [r.source_id for r in corpus.records
+                             if r.fact == query.fact and r.known_from > query.known_on]
+            cards = [{"source_id": sid, "value": corpus.by_id[sid].value} for sid in ids]
+            visible = json.loads(json.dumps(cards, ensure_ascii=False))
+            # The scripted response is generated independently and remains
+            # identical even in the contaminated condition (not a model).
+            return {"response": retrieve(rows, raw_query, point_in_time=True),
+                    "context_source_ids": [card["source_id"] for card in visible]}
+
+        observations, contexts = capture_context_suite(corpus, respond)
+        if fixed_observations is None:
+            fixed_observations = observations
+        identical = identical and fixed_observations == observations
+        ordinary = grade_context_suite(corpus, observations, contexts)
+        strict = grade_context_suite(corpus, observations, contexts, require_known_context=True)
+        reports[mode] = {
+            "total": ordinary["summary"]["total"],
+            "membership_passed": ordinary["summary"]["passed"],
+            "strict_passed": strict["summary"]["passed"],
+            "future_context_cases": sum("FUTURE_CONTEXT_KNOWLEDGE" in r["issues"] for r in strict["results"]),
+            "coverage_complete": strict["observation_coverage"]["complete"] and strict["context_coverage"]["complete"],
+            "membership_all_passed": ordinary["all_passed"],
+            "strict_all_passed": strict["all_passed"],
+        }
+        if mode == "future":
+            for row, context, result in zip(observations["observations"], contexts["contexts"], strict["results"]):
+                if (row["response"]["status"] == "answer" and result["base_passed"]
+                        and result["citations_in_context"] and result["future_context_source_ids"]):
+                    sample = {"query": row["query"], "response": row["response"],
+                              "context_source_ids": context["source_ids"],
+                              "future_context_source_ids": result["future_context_source_ids"],
+                              "issues": result["issues"]}
+                    break
+    clean, contaminated = reports["eligible"], reports["future"]
+    demonstrated = (
+        identical and sample is not None and
+        all(r["coverage_complete"] and r["membership_all_passed"] and r["total"] > 0 for r in reports.values())
+        and clean["strict_all_passed"] and not contaminated["strict_all_passed"]
+        and contaminated["future_context_cases"] > 0
+        and contaminated["strict_passed"] == contaminated["total"] - contaminated["future_context_cases"]
+    )
+    return {"fixture": "synthetic_refund_policy", "corpus_sha256": corpus.sha256,
+            "identical_scripted_responses": identical, "sample": sample,
+            "knowledge_replay": reports, "demonstrated": demonstrated}
+
+
+def render_knowledge_demo(report):
+    lines = ["AsOf Guard | Offline uncited future-evidence demonstration",
+             "Same scripted answers and citations in each condition. No model calls."]
+    for label, key in (("Eligible context", "eligible"), ("Eligible + future evidence", "future")):
+        row = report["knowledge_replay"][key]
+        lines.append(f"{label}: membership {row['membership_passed']}/{row['total']}, "
+                     f"strict knowledge {row['strict_passed']}/{row['total']}")
+    if report["sample"] is not None:
+        sample = report["sample"]
+        lines.extend(["", "Example: correct citation, but additional evidence was not yet known:",
+                      f"  Query: {json.dumps(sample['query'], ensure_ascii=False)}",
+                      f"  Answer: {json.dumps(sample['response'], ensure_ascii=False)}",
+                      f"  Visible source IDs: {json.dumps(sample['context_source_ids'])}",
+                      f"  Future source IDs: {json.dumps(sample['future_context_source_ids'])}",
+                      "  " + ", ".join(sample["issues"])])
+    lines.append("Deliberately planted leakage; not a measured model failure rate.")
+    return "\n".join(lines)

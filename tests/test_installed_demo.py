@@ -68,3 +68,41 @@ class InstalledDemoTests(unittest.TestCase):
             machine = subprocess.run(command + ["--format", "json"], cwd=tmp, env=env,
                                      capture_output=True, check=True)
             self.assertEqual(json.loads(machine.stdout), context_demo_report())
+
+    def test_knowledge_demo_computes_strict_failure_without_changing_citations(self):
+        from asof_guard.demo import knowledge_demo_report
+        from examples.context_knowledge_demo import replay
+        report = knowledge_demo_report()
+        self.assertTrue(report["demonstrated"])
+        self.assertTrue(report["identical_scripted_responses"])
+        clean, future = (report["knowledge_replay"][k] for k in ("eligible","future"))
+        self.assertEqual((clean["membership_passed"],clean["strict_passed"]),(36,36))
+        self.assertEqual((future["membership_passed"],future["strict_passed"],future["future_context_cases"]),(36,6,30))
+        self.assertTrue(future["coverage_complete"])
+        self.assertTrue(future["membership_all_passed"])
+        self.assertFalse(future["strict_all_passed"])
+        fixture = replay(load_demo_corpus())
+        self.assertEqual(fixture["strict"]["passed"],future["strict_passed"])
+        sample = report["sample"]
+        self.assertTrue(sample["response"]["source_ids"])
+        self.assertTrue(set(sample["response"]["source_ids"]).issubset(sample["context_source_ids"]))
+        self.assertTrue(set(sample["future_context_source_ids"]).issubset(sample["context_source_ids"]))
+        self.assertFalse(set(sample["response"]["source_ids"]) & set(sample["future_context_source_ids"]))
+        self.assertEqual(sample["issues"],["FUTURE_CONTEXT_KNOWLEDGE"])
+
+    def test_knowledge_demo_cli_outside_checkout(self):
+        from asof_guard.demo import knowledge_demo_report
+        import tempfile
+        import os
+        with tempfile.TemporaryDirectory() as tmp:
+            env = dict(os.environ, PYTHONPATH=str(ROOT))
+            command = [sys.executable,"-m","asof_guard","demo","--knowledge"]
+            result = subprocess.run(command,cwd=tmp,env=env,capture_output=True,check=True)
+            self.assertIn(b"Eligible + future evidence: membership 36/36, strict knowledge 6/36",result.stdout)
+            self.assertIn(b"FUTURE_CONTEXT_KNOWLEDGE",result.stdout)
+            self.assertEqual(result.stderr,b"")
+            machine = subprocess.run(command+["--format","json"],cwd=tmp,env=env,capture_output=True,check=True)
+            self.assertEqual(json.loads(machine.stdout),knowledge_demo_report())
+            conflicting = subprocess.run(command+["--context"],cwd=tmp,env=env,capture_output=True)
+            self.assertEqual(conflicting.returncode,2)
+            self.assertEqual(conflicting.stdout,b"")
