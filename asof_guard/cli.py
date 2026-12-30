@@ -117,6 +117,8 @@ def main(argv=None):
     context_suite.add_argument("contexts")
     context_suite.add_argument("--limit", type=int, default=10000)
     context_suite.add_argument("--plan")
+    context_suite.add_argument("--require-capture-id", action="store_true",
+                                 help="require matching opaque capture IDs in each pair")
     context_suite.add_argument("--require-known-context", action="store_true",
                                help="reject unknown or not-yet-known IDs anywhere in captured context")
     context_suite.add_argument("--format", choices=("json", "junit", "markdown"), default="json")
@@ -139,6 +141,8 @@ def main(argv=None):
         context_compare.add_argument(name)
     context_compare.add_argument("--limit", type=int, default=10000)
     context_compare.add_argument("--plan")
+    context_compare.add_argument("--require-capture-id", action="store_true",
+                                 help="require matching opaque capture IDs in each pair")
     context_compare.add_argument("--require-known-context", action="store_true",
                                  help="gate new unknown or future evidence in captured context")
     context_compare.add_argument("--format", choices=("json", "junit", "markdown"), default="json")
@@ -230,7 +234,7 @@ def main(argv=None):
             return 0 if report["grade"]["passed"] else 1
         if args.command == "context-suite":
             report = grade_context_suite(corpus, load(args.observations), load(args.contexts), limit=args.limit, query_plan=query_plan,
-                                         require_known_context=args.require_known_context)
+                                         require_known_context=args.require_known_context, require_capture_id=args.require_capture_id)
             if args.format == "junit":
                 print(context_junit_xml(report))
             elif args.format == "markdown":
@@ -248,7 +252,7 @@ def main(argv=None):
             report = compare_context_suites(corpus, load(args.baseline), load(args.baseline_contexts),
                                             load(args.candidate), load(args.candidate_contexts),
                                             limit=args.limit, query_plan=query_plan,
-                                            require_known_context=args.require_known_context)
+                                            require_known_context=args.require_known_context, require_capture_id=args.require_capture_id)
             if args.format == "junit":
                 print(context_comparison_junit_xml(report))
             elif args.format == "markdown":

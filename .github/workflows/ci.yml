@@ -211,6 +211,12 @@ jobs:
               ctx["source_ids"].extend(r["source_id"] for r in rows
                                        if r["fact"]==query["fact"] and r["known_from"]>query["known_on"])
           Path("future.json").write_text(json.dumps(trace))
+          for source,target,run_id in [("context-answers.json","bound-answers.json","a"*32),
+                                       ("eligible.json","bound-contexts.json","a"*32),
+                                       ("eligible.json","mismatched-contexts.json","b"*32)]:
+              data=json.loads(Path(source).read_text())
+              data["capture_id"]=run_id
+              Path(target).write_text(json.dumps(data))
           PYTEST
       - uses: ./
         with:
@@ -357,6 +363,35 @@ jobs:
               assert root.get("failures")=="30"
               assert all(f.get("message")==reason for f in root.findall(".//failure"))
               assert "Strict knowledge gate enabled" in Path(f"strict-{name}.md").read_text()
+          PYTEST
+      - uses: ./
+        with:
+          corpus: examples/corpus.json
+          observations: bound-answers.json
+          contexts: bound-contexts.json
+          require-capture-id: 'true'
+          report: bound.xml
+          markdown-report: bound.md
+      - uses: ./
+        id: wrong_capture
+        continue-on-error: true
+        with:
+          corpus: examples/corpus.json
+          observations: bound-answers.json
+          contexts: mismatched-contexts.json
+          require-capture-id: 'true'
+          report: mismatched.xml
+      - env:
+          WRONG_CAPTURE: ${{ steps.wrong_capture.outcome }}
+        run: |
+          test "$WRONG_CAPTURE" = failure
+          test ! -e mismatched.xml
+          python - <<'PYTEST'
+          from xml.etree import ElementTree as ET
+          from pathlib import Path
+          assert ET.parse("bound.xml").find(".//property[@name='matched_capture_id']").get("value")=="true"
+          assert "a"*32 not in Path("bound.xml").read_text()
+          assert "Matching capture ID verified" in Path("bound.md").read_text()
           PYTEST
       - run: python -m pip install .
       - working-directory: ${{ runner.temp }}

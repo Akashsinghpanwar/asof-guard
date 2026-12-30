@@ -35,7 +35,8 @@ def compare_suites(corpus: Corpus, baseline: dict[str, Any], candidate: dict[str
 def compare_context_suites(corpus: Corpus, baseline: dict[str, Any], baseline_contexts: dict[str, Any],
                            candidate: dict[str, Any], candidate_contexts: dict[str, Any], *,
                            limit: int = 10000, query_plan: dict[str, Any] | None = None,
-                           require_known_context: bool = False) -> dict[str, Any]:
+                           require_known_context: bool = False,
+                           require_capture_id: bool = False) -> dict[str, Any]:
     """Gate newly failing value, evidence or context membership per matched case.
 
     All four independently captured files must cover the same trusted scope.
@@ -48,9 +49,9 @@ def compare_context_suites(corpus: Corpus, baseline: dict[str, Any], baseline_co
     block a paired comparison.
     """
     old = grade_context_suite(corpus, baseline, baseline_contexts, limit=limit, query_plan=query_plan,
-                              require_known_context=require_known_context)
+                              require_known_context=require_known_context, require_capture_id=require_capture_id)
     new = grade_context_suite(corpus, candidate, candidate_contexts, limit=limit, query_plan=query_plan,
-                              require_known_context=require_known_context)
+                              require_known_context=require_known_context, require_capture_id=require_capture_id)
     keys = ("observation_coverage", "context_coverage")
     report = {
         "corpus_sha256": corpus.sha256,
@@ -62,6 +63,9 @@ def compare_context_suites(corpus: Corpus, baseline: dict[str, Any], baseline_co
         "changed_cases": [],
     }
     dimensions = (("value", "value_ok"), ("evidence", "evidence_ok"), ("context", "citations_in_context"))
+    if old.get("matched_capture_id") or new.get("matched_capture_id"):
+        report["matched_capture_ids"] = {"baseline": bool(old.get("matched_capture_id")),
+                                         "candidate": bool(new.get("matched_capture_id"))}
     if require_known_context:
         report["require_known_context"] = True
         dimensions += (("knowledge", "context_knowledge_ok"),)

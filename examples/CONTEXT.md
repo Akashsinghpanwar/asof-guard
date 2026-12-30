@@ -397,3 +397,46 @@ in addition to `contexts`. For incremental mode also provide `baseline`
 and `baseline-contexts`. Invalid boolean strings and a missing context input
 refuse the configuration rather than downgrade to ordinary evidence checks.
 The redacted JUnit and Markdown reports mark the strict knowledge policy.
+
+## Prevent accidental cross-run file pairing (development)
+
+When an application runs the same regression matrix twice, its answers and
+contexts might have the same corpus digest and case IDs, yet come from
+different executions. Use a new opaque run ID at capture time:
+
+```python
+from uuid import uuid4
+from asof_guard import capture_context_suite, grade_context_suite
+
+# app_callback records actual model input IDs and the emitted response
+# in one application execution, as in the earlier examples.
+observations, contexts = capture_context_suite(
+    corpus, app_callback, capture_id=uuid4().hex,
+)
+report = grade_context_suite(corpus, observations, contexts,
+                             require_capture_id=True)
+```
+
+The optional `capture_id` is stored in both JSON files. It must be a unique
+32-character lowercase hexadecimal identifier, not an email, API key or
+other sensitive string. The bounded async capture accepts the same option.
+For independently exported captures, the application must assign the same
+fresh run ID at capture time to both files. Do not add it retrospectively to
+make unrelated captures match.
+
+If either file contains an ID, the other must contain the same ID. With
+`require_capture_id=True`, untagged legacy pairs also refuse grading. CLI
+equivalents:
+
+```sh
+asof-guard context-suite corpus.json observations.json contexts.json --require-capture-id
+asof-guard compare-context corpus.json old-obs.json old-ctx.json new-obs.json new-ctx.json --require-capture-id
+```
+
+For the development composite action, set `require-capture-id: 'true'`
+alongside context inputs. Pair comparison validates both pairs separately;
+the baseline and candidate may have different IDs. Redacted reports record
+matching status, not the actual ID. Invalid or mismatched IDs fail before
+grading and produce no reports. Existing untagged captures remain compatible
+unless the requirement is enabled. The IDs prevent accidental file mixups,
+not deliberate tampering or proof that a model saw the recorded data.

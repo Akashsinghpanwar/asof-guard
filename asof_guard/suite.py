@@ -5,6 +5,7 @@ from typing import Any
 import hashlib
 from .core import Corpus, ContractError, Query, canonical, fields, grade
 from .plan import _planned_cases
+from .identity import capture_id_from
 
 
 def grade_suite(corpus: Corpus, data: dict[str, Any], *, require_complete: bool = False,
@@ -17,7 +18,8 @@ def grade_suite(corpus: Corpus, data: dict[str, Any], *, require_complete: bool 
     query_plan always enforces exact coverage of its queries instead.
     """
     require_complete = require_complete or query_plan is not None
-    fields(data, {"corpus_sha256", "observations"})
+    fields(data, {"corpus_sha256", "observations"}, {"capture_id"})
+    capture_id_from(data)
     if data["corpus_sha256"] != corpus.sha256:
         raise ContractError("corpus digest differs from the captured observations")
     observations = data["observations"]

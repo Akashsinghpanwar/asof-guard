@@ -55,8 +55,12 @@ def main():
         if knowledge_input not in ("true", "false"):
             raise ContractError("require-known-context must be true or false")
         knowledge = knowledge_input == "true"
-        if knowledge and not context_gate:
-            raise ContractError("require-known-context requires contexts")
+        binding_input = os.environ.get("ASOF_REQUIRE_CAPTURE_ID", "false")
+        if binding_input not in ("true", "false"):
+            raise ContractError("require-capture-id must be true or false")
+        binding = binding_input == "true"
+        if (knowledge or binding) and not context_gate:
+            raise ContractError("require-known-context and require-capture-id require contexts")
         # Never silently downgrade a partial paired configuration to another gate.
         if paired != (incremental and context_gate):
             raise ContractError("paired context comparison requires baseline, contexts and baseline-contexts")
@@ -65,12 +69,12 @@ def main():
             old_contexts = load(workspace_path(root, "ASOF_BASELINE_CONTEXTS", existing=True))
             contexts = load(workspace_path(root, "ASOF_CONTEXTS", existing=True))
             report = compare_context_suites(corpus, baseline, old_contexts, observations, contexts,
-                                            limit=limit, query_plan=query_plan, require_known_context=knowledge)
+                                            limit=limit, query_plan=query_plan, require_known_context=knowledge, require_capture_id=binding)
             xml = context_comparison_junit_xml(report)
         elif context_gate:
             contexts = load(workspace_path(root, "ASOF_CONTEXTS", existing=True))
             report = grade_context_suite(corpus, observations, contexts, limit=limit, query_plan=query_plan,
-                                         require_known_context=knowledge)
+                                         require_known_context=knowledge, require_capture_id=binding)
             xml = context_junit_xml(report)
         elif incremental:
             baseline = load(workspace_path(root, "ASOF_BASELINE", existing=True))

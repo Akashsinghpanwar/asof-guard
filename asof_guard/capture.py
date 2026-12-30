@@ -7,6 +7,7 @@ from typing import Any, Awaitable, Callable
 from .core import ContractError, Corpus, _normalize_response, fields
 from .context import _context_ids
 from .plan import _planned_cases
+from .identity import validate_capture_id
 
 
 class CaptureError(RuntimeError):
@@ -34,6 +35,7 @@ def capture_suite(corpus: Corpus, respond: Callable[[dict[str, str]], dict[str, 
 def capture_context_suite(
     corpus: Corpus, respond: Callable[[dict[str, str]], dict[str, Any]], *,
     limit: int = 10000, query_plan: dict[str, Any] | None = None,
+    capture_id: str | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Capture a response and independently recorded context IDs per query.
 
@@ -43,8 +45,13 @@ def capture_context_suite(
     input boundary, not infer them from the response or oracle. No partial
     captures, fallback, authentication or implicit external calls.
     Returns (observations_file, contexts_file) for grade_context_suite.
+    Optionally bind both files to the caller's unique opaque run identifier
+    (e.g. uuid.uuid4().hex); validate before any application calls.
     """
-    return _capture_sync(corpus, respond, limit=limit, query_plan=query_plan, contextual=True)
+    if capture_id is not None:
+        validate_capture_id(capture_id)
+    return _capture_sync(corpus, respond, limit=limit, query_plan=query_plan, contextual=True,
+                         capture_id=capture_id)
 
 
 def _capture_row(case, raw, contextual):
@@ -64,14 +71,17 @@ def _capture_row(case, raw, contextual):
     return ({"case_id": case_id, "query": query, "response": response}, context)
 
 
-def _capture_result(corpus, rows, contextual):
+def _capture_result(corpus, rows, contextual, capture_id=None):
     observations = {"corpus_sha256": corpus.sha256, "observations": [r[0] for r in rows]}
     if not contextual:
         return observations
-    return observations, {"corpus_sha256": corpus.sha256, "contexts": [r[1] for r in rows]}
+    contexts = {"corpus_sha256": corpus.sha256, "contexts": [r[1] for r in rows]}
+    if capture_id is not None:
+        observations["capture_id"] = contexts["capture_id"] = capture_id
+    return observations, contexts
 
 
-def _capture_sync(corpus, respond, *, limit, query_plan, contextual):
+def _capture_sync(corpus, respond, *, limit, query_plan, contextual, capture_id=None):
     if not callable(respond):
         raise ContractError("respond must be callable")
     cases = _planned_cases(corpus, query_plan, limit=limit)
@@ -84,7 +94,7 @@ def _capture_sync(corpus, respond, *, limit, query_plan, contextual):
         except Exception as exc:
             raise CaptureError(case["case_id"], "CALL_FAILED") from exc
         rows.append(_capture_row(case, raw, contextual))
-    return _capture_result(corpus, rows, contextual)
+    return _capture_result(corpus, rows, contextual, capture_id)
 
 
 async def capture_suite_async(
@@ -110,13 +120,16 @@ async def capture_suite_async(
 async def capture_context_suite_async(
     corpus: Corpus, respond: Callable[[dict[str, str]], Awaitable[dict[str, Any]]], *,
     limit: int = 10000, max_concurrency: int = 1, query_plan: dict[str, Any] | None = None,
+    capture_id: str | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Bounded async variant of capture_context_suite; same-run pairs stay aligned."""
+    if capture_id is not None:
+        validate_capture_id(capture_id)
     return await _capture_async(corpus, respond, limit=limit, max_concurrency=max_concurrency,
-                                query_plan=query_plan, contextual=True)
+                                query_plan=query_plan, contextual=True, capture_id=capture_id)
 
 
-async def _capture_async(corpus, respond, *, limit, max_concurrency, query_plan, contextual):
+async def _capture_async(corpus, respond, *, limit, max_concurrency, query_plan, contextual, capture_id=None):
     if not callable(respond):
         raise ContractError("respond must be callable")
     if type(max_concurrency) is not int or max_concurrency < 1:
@@ -158,4 +171,4 @@ async def _capture_async(corpus, respond, *, limit, max_concurrency, query_plan,
         raise
     if any(row is None for row in rows):
         raise ContractError("async capture ended incomplete")
-    return _capture_result(corpus, rows, contextual)
+    return _capture_result(corpus, rows, contextual, capture_id)

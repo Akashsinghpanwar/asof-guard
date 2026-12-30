@@ -5,6 +5,7 @@ from typing import Any
 
 from .core import Corpus, ContractError, Query, fields, ident, _normalize_response
 from .plan import _planned_cases
+from .identity import check_capture_pair
 from .suite import grade_suite
 
 
@@ -20,7 +21,8 @@ def _context_ids(values: Any) -> list[str]:
 def grade_context_suite(corpus: Corpus, observations: dict[str, Any],
                         contexts: dict[str, Any], *, limit: int = 10000,
                         query_plan: dict[str, Any] | None = None,
-                        require_known_context: bool = False) -> dict[str, Any]:
+                        require_known_context: bool = False,
+                        require_capture_id: bool = False) -> dict[str, Any]:
     """Require eligible citations AND membership in the actual model context.
 
     The context file must be captured independently from what was actually
@@ -28,7 +30,10 @@ def grade_context_suite(corpus: Corpus, observations: dict[str, Any],
     same run as observations. Do not populate it from emitted citations or
     reference decisions. IDs and corpus digests are not authentication.
     This is exact ID membership, not textual entailment or provenance proof.
-    Both files must cover the trusted query scope exactly once.
+    Both files must cover the trusted query scope exactly once. If either
+    contains an opaque capture_id, both must carry the same identifier.
+    require_capture_id also refuses untagged legacy pairs. IDs detect
+    accidental cross-run pairing, not deliberate tampering or provenance.
 
     Opt in to require_known_context when every captured evidence ID is
     catalogued in the trusted corpus. Reject unknown IDs and any revision
@@ -40,7 +45,8 @@ def grade_context_suite(corpus: Corpus, observations: dict[str, Any],
     """
     if type(require_known_context) is not bool:
         raise ContractError("require_known_context must be boolean")
-    fields(contexts, {"corpus_sha256", "contexts"})
+    fields(contexts, {"corpus_sha256", "contexts"}, {"capture_id"})
+    bound = check_capture_pair(observations, contexts, require_capture_id)
     if contexts["corpus_sha256"] != corpus.sha256:
         raise ContractError("context corpus digest differs from trusted corpus")
     if not isinstance(contexts["contexts"], list):
@@ -104,6 +110,8 @@ def grade_context_suite(corpus: Corpus, observations: dict[str, Any],
                         "citations_in_context": sum(r["citations_in_context"] for r in results),
                         "passed": sum(r["passed"] for r in results)},
             "observation_coverage": base["coverage"], "context_coverage": coverage, "results": results}
+    if bound:
+        report["matched_capture_id"] = True
     if require_known_context:
         report["require_known_context"] = True
         report["summary"]["known_context_passed"] = sum(r["context_knowledge_ok"] for r in results)

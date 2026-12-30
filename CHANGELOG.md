@@ -2,6 +2,8 @@
 
 ## 0.4.0.dev0 (unreleased)
 
+- Optional opaque capture IDs bind independently captured answer/context files and refuse mixed runs; strict SDK, CLI and CI action options plus redacted binding status.
+
 - Bundled one-command strict knowledge demo with serialized context IDs, fixed scripted answers, actual clean/contaminated gate results and installed-wheel CI smoke.
 
 - Offline playground illustrates uncited future evidence with independent membership and strict knowledge badges, both frozen fixtures and actual Python-graded results.
