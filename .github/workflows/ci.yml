@@ -770,6 +770,9 @@ jobs:
           assert report["eligible"]["passed"]==132
           assert report["latest"]["base_passed"]==132
           assert report["latest"]["passed"]==84
+          assert report["cross_run_pair_refused"] is True
+          assert report["eligible"]["matched_capture_id"] is True
+          assert report["latest"]["matched_capture_id"] is True
           PYTEST
 
   haystack-smoke:

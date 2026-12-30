@@ -20,7 +20,8 @@ class CaptureError(RuntimeError):
 
 
 def capture_suite(corpus: Corpus, respond: Callable[[dict[str, str]], dict[str, Any]],
-                  *, limit: int = 10000, query_plan: dict[str, Any] | None = None) -> dict[str, Any]:
+                  *, limit: int = 10000, query_plan: dict[str, Any] | None = None,
+                  capture_id: str | None = None) -> dict[str, Any]:
     """Run one synchronous application call per generated boundary or explicit plan query.
 
     Preflight the full matrix or explicit plan and case limit before invoking the callback. The
@@ -28,8 +29,14 @@ def capture_suite(corpus: Corpus, respond: Callable[[dict[str, str]], dict[str, 
     the returned structured response so later mutations cannot change results.
     Abort on errors without silently skipping cases or substituting abstentions.
     Caller owns model/API cost, timeouts, retries and any side effects.
+    Optionally tag observations with a unique evaluator-owned opaque capture
+    ID for a separately recorded context artifact. This does not prove
+    provenance; carry the same ID at actual acquisition on both paths.
     """
-    return _capture_sync(corpus, respond, limit=limit, query_plan=query_plan, contextual=False)
+    if capture_id is not None:
+        validate_capture_id(capture_id)
+    return _capture_sync(corpus, respond, limit=limit, query_plan=query_plan, contextual=False,
+                         capture_id=capture_id)
 
 
 def capture_context_suite(
@@ -73,11 +80,13 @@ def _capture_row(case, raw, contextual):
 
 def _capture_result(corpus, rows, contextual, capture_id=None):
     observations = {"corpus_sha256": corpus.sha256, "observations": [r[0] for r in rows]}
+    if capture_id is not None:
+        observations["capture_id"] = capture_id
     if not contextual:
         return observations
     contexts = {"corpus_sha256": corpus.sha256, "contexts": [r[1] for r in rows]}
     if capture_id is not None:
-        observations["capture_id"] = contexts["capture_id"] = capture_id
+        contexts["capture_id"] = capture_id
     return observations, contexts
 
 
@@ -104,6 +113,7 @@ async def capture_suite_async(
     limit: int = 10000,
     max_concurrency: int = 1,
     query_plan: dict[str, Any] | None = None,
+    capture_id: str | None = None,
 ) -> dict[str, Any]:
     """Capture complete observations with a bounded number of async workers.
 
@@ -112,9 +122,13 @@ async def capture_suite_async(
     and cancel/await the remaining workers; do not return a partial suite.
     Cancellation is cooperative and cannot undo requests already sent.
     No implicit retries, timeouts, threads, model calls or network requests.
+    Optionally bind observations to a separately acquired context artifact
+    with the same evaluator-owned opaque capture ID.
     """
+    if capture_id is not None:
+        validate_capture_id(capture_id)
     return await _capture_async(corpus, respond, limit=limit, max_concurrency=max_concurrency,
-                                query_plan=query_plan, contextual=False)
+                                query_plan=query_plan, contextual=False, capture_id=capture_id)
 
 
 async def capture_context_suite_async(

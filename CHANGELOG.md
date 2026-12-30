@@ -2,6 +2,8 @@
 
 ## 0.4.0.dev0 (unreleased)
 
+- Independent synchronous/async answer capture accepts opaque run IDs; actual OpenTelemetry context export binds the same acquisition-time ID, with valid cross-run file pairs rejected even when answers are identical.
+
 - Optional opaque capture IDs bind independently captured answer/context files and refuse mixed runs; strict SDK, CLI and CI action options plus redacted binding status.
 
 - Bundled one-command strict knowledge demo with serialized context IDs, fixed scripted answers, actual clean/contaminated gate results and installed-wheel CI smoke.

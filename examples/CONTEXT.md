@@ -421,8 +421,11 @@ The optional `capture_id` is stored in both JSON files. It must be a unique
 32-character lowercase hexadecimal identifier, not an email, API key or
 other sensitive string. The bounded async capture accepts the same option.
 For independently exported captures, the application must assign the same
-fresh run ID at capture time to both files. Do not add it retrospectively to
-make unrelated captures match.
+fresh run ID at capture time to both files. The standalone synchronous
+`capture_suite(..., capture_id=run_id)` and bounded async
+`capture_suite_async(..., capture_id=run_id)` support this with a separate
+actual context export, as in the [OpenTelemetry example](OTEL_CONTEXT.md).
+Do not add it retrospectively to make unrelated captures match.
 
 If either file contains an ID, the other must contain the same ID. With
 `require_capture_id=True`, untagged legacy pairs also refuse grading. CLI

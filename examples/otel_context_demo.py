@@ -5,9 +5,11 @@ import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
+from uuid import uuid4
 
 from asof_guard import Corpus, ContractError, Query, capture_suite, grade_context_suite
 from asof_guard.core import ident
+from asof_guard.identity import validate_capture_id
 from asof_guard.context import _context_ids
 from examples.retrieval_demo import retrieve
 
@@ -21,7 +23,7 @@ def _digest(ids):
 def span_attributes(corpus, query, run_id, ids):
     """Compute a fingerprint before the SDK can truncate/drop attributes."""
     values=_context_ids(ids)
-    return {"asof_guard.run_id":ident(run_id),
+    return {"asof_guard.run_id":validate_capture_id(run_id),
             "asof_guard.corpus_sha256":corpus.sha256,
             "asof_guard.case_id":Query.from_dict(query).case_id,
             "asof_guard.context_ids":values,
@@ -35,9 +37,9 @@ def contexts_from_spans(corpus, spans, *, run_id):
     duplicate case IDs, dropped/truncated or malformed attributes. Missing
     spans remain missing so complete-coverage grading detects them. The
     fingerprint detects accidental mutation, not authenticity or tampering;
-    the caller must select the actual same-run observations independently.
+    the exported capture_id must match observations tagged at acquisition.
     """
-    ident(run_id)
+    validate_capture_id(run_id)
     contexts=[]
     seen=set()
     for span in spans:
@@ -59,12 +61,13 @@ def contexts_from_spans(corpus, spans, *, run_id):
             raise ContractError("duplicate context span case ID")
         seen.add(case_id)
         contexts.append({"case_id":case_id,"source_ids":ids})
-    return {"corpus_sha256":corpus.sha256,
+    return {"corpus_sha256":corpus.sha256, "capture_id":run_id,
             "contexts":sorted(contexts,key=lambda row:row["case_id"])}
 
 
-def capture_spans(rows, *, corrected, run_id="offline-replay"):
+def capture_spans(rows, *, corrected, run_id=None):
     """Export only to memory; capture the scripted candidate separately."""
+    run_id = uuid4().hex if run_id is None else validate_capture_id(run_id)
     from opentelemetry.sdk.resources import Resource
     from opentelemetry.sdk.trace import TracerProvider
     from opentelemetry.sdk.trace.export import SimpleSpanProcessor
@@ -84,7 +87,7 @@ def capture_spans(rows, *, corrected, run_id="offline-replay"):
             with tracer.start_as_current_span(SPAN_NAME,attributes=span_attributes(corpus,query,run_id,ids)):
                 pass
             return retrieve(rows,query,point_in_time=True)
-        observations=capture_suite(corpus,candidate)
+        observations=capture_suite(corpus,candidate,capture_id=run_id)
         # Deliberately reverse the exporter order to exercise a key join.
         spans=list(reversed(exporter.get_finished_spans()))
         return observations,spans
@@ -95,11 +98,24 @@ def capture_spans(rows, *, corrected, run_id="offline-replay"):
 def replay(rows):
     corpus=Corpus.from_json(rows)
     reports={}
+    captures={}
     for name,corrected in [("eligible",True),("latest",False)]:
-        observations,spans=capture_spans(rows,corrected=corrected,run_id=name)
-        contexts=contexts_from_spans(corpus,spans,run_id=name)
-        report=grade_context_suite(corpus,observations,contexts)
-        reports[name]={"exported_spans":len(spans),"all_passed":report["all_passed"],**report["summary"]}
+        observations,spans=capture_spans(rows,corrected=corrected)
+        contexts=contexts_from_spans(corpus,spans,run_id=observations["capture_id"])
+        report=grade_context_suite(corpus,observations,contexts,require_capture_id=True)
+        captures[name]=(observations,contexts)
+        reports[name]={"exported_spans":len(spans),"all_passed":report["all_passed"],
+                       "matched_capture_id":report["matched_capture_id"],**report["summary"]}
+    # Independently valid exports can still belong to different executions.
+    # The responses are exactly identical in this controlled fixture.
+    if captures["eligible"][0]["observations"] != captures["latest"][0]["observations"]:
+        raise AssertionError("controlled replay changed scripted responses")
+    try:
+        grade_context_suite(corpus,captures["eligible"][0],captures["latest"][1],require_capture_id=True)
+    except ContractError:
+        reports["cross_run_pair_refused"]=True
+    else:
+        raise AssertionError("mismatched captures passed the join")
     return reports
 
 

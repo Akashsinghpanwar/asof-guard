@@ -14,7 +14,7 @@ without raw document text or answer values:
 
 | Span attribute | Meaning |
 | --- | --- |
-| `asof_guard.run_id` | Explicit evaluation execution identifier |
+| `asof_guard.run_id` | Unique 32-character lowercase hex capture ID |
 | `asof_guard.corpus_sha256` | Independently maintained corpus digest |
 | `asof_guard.case_id` | Trusted query identity, not model output |
 | `asof_guard.context_ids` | Deduplicated actual visible source IDs |
@@ -27,9 +27,31 @@ The helper refuses duplicate, mixed-run, dropped or malformed attributes
 and mismatching ID-array fingerprints. It ignores unrelated span names.
 Missing or unexpected cases remain visible to the complete-coverage gate,
 rather than being silently treated as abstentions. An empty recorded ID
-array is distinct from no span. The supplied observations must come from
-the actual same application run; run identifiers and fingerprints are not
-authentication, and the adapter does not prove causal use or entailment.
+array is distinct from no span. The development helper now exports the validated span run ID as the
+context artifact's `capture_id`. Bind the independently collected answers
+at the moment of acquisition with `capture_suite(..., capture_id=run_id)`
+(or `capture_suite_async`). Grade with `require_capture_id=True` so even a
+separately valid context export with the same corpus and cases refuses
+a cross-run join. Generate a new opaque ID per execution, never reuse a
+label like "nightly" or add tags retrospectively. Run identifiers and
+fingerprints are not authentication; the adapter does not prove causal use
+or entailment.
+
+```python
+from uuid import uuid4
+from asof_guard import capture_suite, grade_context_suite
+from examples.otel_context_demo import contexts_from_spans
+
+run_id = uuid4().hex
+# Your respond function records the actual input boundary span using
+# span_attributes(corpus, query, run_id, actual_ids), then returns the answer.
+observations = capture_suite(corpus, respond, capture_id=run_id)
+contexts = contexts_from_spans(corpus, exporter.get_finished_spans(), run_id=run_id)
+report = grade_context_suite(corpus, observations, contexts, require_capture_id=True)
+```
+
+Both exports should retain their acquisition-time IDs. The redacted
+report only includes the matching status, not the ID.
 
 ## Reproduce the real SDK fixture
 
@@ -54,7 +76,10 @@ This is a controlled counterfactual, not an observed model failure rate.
 The 64 missed memberships are detected even though the ordinary responses
 pass. Tests also deliberately remove one span, mix run IDs, duplicate a
 span and force actual SDK attribute dropping. Each invalid or incomplete
-capture fails.
+capture fails. The replay also deliberately pairs independently valid
+exports with different run IDs; `cross_run_pair_refused` is true for both
+fixtures, even though the scripted observations have identical contents.
+Matching same-run IDs are verified for each correct pairing.
 
 Integrate the returned contexts with
 [context regression and JUnit CI](CONTEXT.md). For production, choose the

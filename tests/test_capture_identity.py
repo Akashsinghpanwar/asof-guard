@@ -9,7 +9,8 @@ import tempfile
 import unittest
 from xml.etree import ElementTree as ET
 
-from asof_guard import (Corpus, ContractError, capture_context_suite, capture_context_suite_async,
+from asof_guard import (Corpus, ContractError, capture_suite, capture_suite_async,
+                       capture_context_suite, capture_context_suite_async,
                        grade_context_suite, grade_suite, compare_context_suites,
                        context_junit_xml, context_markdown_summary,
                        context_comparison_junit_xml, context_comparison_markdown_summary)
@@ -75,6 +76,27 @@ class CaptureIdentityTests(unittest.TestCase):
         obs,ctx=asyncio.run(capture_context_suite_async(self.corpus,callback,max_concurrency=3,capture_id=A))
         self.assertEqual((obs,ctx),(self.obs,self.ctx))
         self.assertEqual(len(calls),36)
+
+    def test_independent_answer_capture_can_bind_actual_external_trace(self):
+        calls=[]
+        def callback(q):
+            calls.append(q)
+            return respond(q)["response"]
+        async def async_callback(q):
+            return callback(q)
+        with self.assertRaises(ContractError):
+            capture_suite(self.corpus,callback,capture_id="invalid")
+        with self.assertRaises(ContractError):
+            asyncio.run(capture_suite_async(self.corpus,async_callback,capture_id="invalid"))
+        self.assertFalse(calls)
+        sync=capture_suite(self.corpus,callback,capture_id=A)
+        async_=asyncio.run(capture_suite_async(self.corpus,async_callback,capture_id=A,max_concurrency=3))
+        self.assertEqual(sync,self.obs)
+        self.assertEqual(async_,self.obs)
+        self.assertTrue(grade_context_suite(self.corpus,sync,self.ctx,require_capture_id=True)["all_passed"])
+        with self.assertRaises(ContractError):
+            grade_context_suite(self.corpus,async_,self.other_ctx,require_capture_id=True)
+        self.assertNotIn("capture_id",capture_suite(self.corpus,callback))
 
     def test_paired_reports_bound_per_side_not_cross_side(self):
         report=compare_context_suites(self.corpus,self.obs,self.ctx,self.other,self.other_ctx,
