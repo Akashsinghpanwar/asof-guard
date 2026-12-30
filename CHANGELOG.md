@@ -2,6 +2,8 @@
 
 ## 0.4.0.dev0 (unreleased)
 
+- Optional TempoEval complement example distinguishes focus-year precision, gold-ID recall and strict knowledge eligibility on three controlled synthetic contexts.
+
 - Copyable strict pytest regression checks independently serialized model inputs for both frozen fixtures, with matching capture IDs and deliberately failing future-context counterfactuals in CI.
 
 - Runnable offline Responses Batch context replay writes separate serialized input, context-log and provider-shaped outputs for both frozen fixtures; full CLI tests detect planted future evidence and refuse cross-run pairs.

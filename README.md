@@ -143,6 +143,7 @@ application-specific regression queries. [Explain individual citation failures](
 | --- | --- |
 | GitHub Actions / CI | [Copyable v0.3.0 context starter kit](examples/starter/README.md), [JUnit, Markdown and composite action](GUIDE.md#publish-regression-reports-in-ci) |
 | Existing tests | [pytest](examples/PYTEST.md), [paired regression gate](GUIDE.md#compare-candidate-and-baseline-without-hiding-regressions) |
+| Temporal retrieval metrics | [TempoEval + strict point-in-time gate](examples/TEMPOEVAL.md) (development) |
 | Agent frameworks | [LangChain](examples/LANGCHAIN.md), [Promptfoo](examples/PROMPTFOO.md), [Haystack BM25 + rendered prompt](examples/HAYSTACK.md) (development) |
 | Vector search | [Qdrant local mode and serialized context](examples/QDRANT.md), [multi-chunk version grouping](examples/QDRANT.md#multi-chunk-documents-group-before-limiting-development), [LlamaIndex](examples/LLAMAINDEX.md) |
 | SQL or search | [SQLite](examples/SQLITE.md), [FTS5 cutoff starvation](examples/FTS.md), [cache cutoff contamination](examples/CACHE.md) |
