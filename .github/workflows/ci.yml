@@ -251,6 +251,56 @@ jobs:
           assert "**Result: FAIL**" in extra_md and "| Contexts | 36 | 37 | 36 | 0 | 1 | incomplete |" in extra_md
 
           PYTEST
+      - uses: ./
+        with:
+          corpus: examples/corpus.json
+          baseline: context-answers.json
+          baseline-contexts: latest.json
+          observations: context-answers.json
+          contexts: latest.json
+          report: paired-known.xml
+          markdown-report: paired-known.md
+      - uses: ./
+        id: paired_context_regression
+        continue-on-error: true
+        with:
+          corpus: examples/corpus.json
+          baseline: context-answers.json
+          baseline-contexts: eligible.json
+          observations: context-answers.json
+          contexts: latest.json
+          report: paired-regressed.xml
+          markdown-report: paired-regressed.md
+      - uses: ./
+        id: paired_context_incomplete
+        continue-on-error: true
+        with:
+          corpus: examples/corpus.json
+          baseline: context-answers.json
+          baseline-contexts: extra.json
+          observations: context-answers.json
+          contexts: eligible.json
+          report: paired-incomplete.xml
+          markdown-report: paired-incomplete.md
+      - env:
+          REGRESSION: ${{ steps.paired_context_regression.outcome }}
+          INCOMPLETE: ${{ steps.paired_context_incomplete.outcome }}
+        run: |
+          test "$REGRESSION" = failure
+          test "$INCOMPLETE" = failure
+          python - <<'PYTEST'
+          from pathlib import Path
+          from xml.etree import ElementTree as ET
+          for name, count in [("known",0),("regressed",16),("incomplete",2)]:
+              root=ET.parse(f"paired-{name}.xml").getroot()
+              assert root.get("failures")==str(count)
+              assert root.find(".//property[@name='candidate.base_passed']").get("value")=="36"
+              md=Path(f"paired-{name}.md").read_text()
+              assert "**Result: "+("PASS (no new regressions)" if count==0 else "FAIL")+"**" in md
+              assert "| Ordinary passes | 36 | 36 |" in md
+              if name=="regressed": assert "| Context membership | 0 | 16 | 20 |" in md
+              if name=="incomplete": assert "No paired transitions computed" in md
+          PYTEST
       - run: python -m pip install .
       - working-directory: ${{ runner.temp }}
         run: |

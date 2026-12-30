@@ -6,7 +6,7 @@ import sys
 # -I removes the caller's working directory from module search paths.
 # Explicitly load our own code, not a possibly shadowing caller package.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from asof_guard import Corpus, ContractError, grade_suite, junit_xml, compare_suites, comparison_junit_xml, comparison_markdown_summary, grade_context_suite, context_junit_xml, markdown_summary, context_markdown_summary
+from asof_guard import Corpus, ContractError, grade_suite, junit_xml, compare_suites, comparison_junit_xml, comparison_markdown_summary, grade_context_suite, context_junit_xml, markdown_summary, context_markdown_summary, compare_context_suites, context_comparison_junit_xml, context_comparison_markdown_summary
 from asof_guard.cli import load
 
 
@@ -50,9 +50,18 @@ def main():
         observations = load(obs_path)
         incremental = bool(os.environ.get("ASOF_BASELINE", ""))
         context_gate = bool(os.environ.get("ASOF_CONTEXTS", ""))
-        if incremental and context_gate:
-            raise ContractError("contexts and baseline are mutually exclusive")
-        if context_gate:
+        paired = bool(os.environ.get("ASOF_BASELINE_CONTEXTS", ""))
+        # Never silently downgrade a partial paired configuration to another gate.
+        if paired != (incremental and context_gate):
+            raise ContractError("paired context comparison requires baseline, contexts and baseline-contexts")
+        if paired:
+            baseline = load(workspace_path(root, "ASOF_BASELINE", existing=True))
+            old_contexts = load(workspace_path(root, "ASOF_BASELINE_CONTEXTS", existing=True))
+            contexts = load(workspace_path(root, "ASOF_CONTEXTS", existing=True))
+            report = compare_context_suites(corpus, baseline, old_contexts, observations, contexts,
+                                            limit=limit, query_plan=query_plan)
+            xml = context_comparison_junit_xml(report)
+        elif context_gate:
             contexts = load(workspace_path(root, "ASOF_CONTEXTS", existing=True))
             report = grade_context_suite(corpus, observations, contexts, limit=limit, query_plan=query_plan)
             xml = context_junit_xml(report)
@@ -67,7 +76,8 @@ def main():
         if markdown_path is not None:
             # Both formats describe exactly the same graded result. A failed
             # coverage gate still writes both reports; invalid input writes neither.
-            markdown = (context_markdown_summary(report) if context_gate
+            markdown = (context_comparison_markdown_summary(report) if paired
+                        else context_markdown_summary(report) if context_gate
                         else comparison_markdown_summary(report) if incremental
                         else markdown_summary(report))
         # Never overwrite an existing file, even if a file appears after preflight.
@@ -76,6 +86,13 @@ def main():
         if markdown_path is not None:
             with markdown_path.open("x", encoding="utf-8") as stream:
                 stream.write(markdown)
+        if paired:
+            old, new = report["baseline"]["summary"], report["candidate"]["summary"]
+            print(f"AsOf Guard: paired context gate; baseline {old['passed']}/{old['total']} combined passes; "
+                  f"candidate {new['passed']}/{new['total']} combined passes. "
+                  f"Complete comparison: {report['comparable']}. "
+                  f"No new value, evidence or context regressions: {report['no_regressions']}.")
+            return 0 if report["no_regressions"] else 1
         if context_gate:
             summary, coverage = report["summary"], report["context_coverage"]
             print(f"AsOf Guard: context gate; {summary['base_passed']}/{summary['total']} ordinary passes; "

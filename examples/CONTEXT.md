@@ -296,6 +296,25 @@ This is a scripted counterfactual, not model quality. Both ordinary suites
 pass 36/36, but 16 context memberships regress without changing any answers.
 Swapping which query loses an ID also fails even at identical scores.
 This is exact ID membership, not proof of causal use or authenticity.
-The `compare-context` command and SDK are not in v0.3.0; the composite
-action still supports absolute context or ordinary incremental mode.
-Use the development CLI for paired context CI today.
+The `compare-context` command, SDK and paired composite action are
+new development features, not in v0.3.0. To use the paired gate in CI,
+point to a reviewed development checkout or immutable commit:
+
+```yaml
+- uses: ./  # local reviewed source; pin a reviewed commit across repositories
+  with:
+    corpus: corpus.json
+    baseline: baseline-observations.json
+    baseline-contexts: baseline-contexts.json
+    observations: candidate-observations.json
+    contexts: candidate-contexts.json
+    report: paired-context.xml
+    markdown-report: paired-context.md
+```
+
+The three optional inputs `baseline`, `baseline-contexts` and `contexts`
+must all be supplied for paired comparison. `contexts` alone keeps the
+absolute context gate, and `baseline` alone keeps the ordinary incremental
+gate. Any partial paired configuration is rejected without writing reports;
+incomplete coverage in a valid configuration writes failing reports. All
+input and new output paths must be inside the checked-out workspace.

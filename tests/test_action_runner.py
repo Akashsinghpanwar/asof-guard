@@ -248,3 +248,61 @@ class ActionRunnerTests(unittest.TestCase):
         self.assertFalse((self.cwd/"invalid.md").exists())
         self.assertFalse((self.cwd/"report.xml").exists())
         self.assertNotIn("PRIVATE",proc.stderr)
+
+    def test_paired_context_gate_and_equal_aggregate_regression(self):
+        from copy import deepcopy
+        corpus = Corpus.from_json(self.raw)
+        good = {"corpus_sha256": corpus.sha256, "contexts": [
+            {"case_id": q["case_id"], "source_ids": retrieve(self.raw, q["query"], point_in_time=True)["source_ids"]}
+            for q in corpus.query_cases()]}
+        bad = {"corpus_sha256": corpus.sha256, "contexts": [
+            {"case_id": q["case_id"], "source_ids": retrieve(self.raw, q["query"], point_in_time=False)["source_ids"]}
+            for q in corpus.query_cases()]}
+        (self.cwd/"baseline.json").write_text(json.dumps(self.data))
+        configs = {"ASOF_BASELINE": "baseline.json", "ASOF_BASELINE_CONTEXTS": "old.json", "ASOF_CONTEXTS": "new.json"}
+        swapped_old, swapped_new = deepcopy(good), deepcopy(good)
+        a, b = [i for i, row in enumerate(good["contexts"]) if row["source_ids"]][:2]
+        swapped_old["contexts"][a]["source_ids"] = []
+        swapped_new["contexts"][b]["source_ids"] = []
+        missing = deepcopy(good); missing["contexts"].pop()
+        extra = deepcopy(good); extra["contexts"].append({"case_id": "PRIVATE-extra", "source_ids": ["PRIVATE-source"]})
+        for name, old, new, code, failures in [
+            ("known", bad, bad, 0, 0), ("improve", bad, good, 0, 0),
+            ("regress", good, bad, 1, 16), ("swapped", swapped_old, swapped_new, 1, 1),
+            ("missing", missing, good, 1, 2), ("extra", good, extra, 1, 2)]:
+            with self.subTest(name=name):
+                (self.cwd/"old.json").write_text(json.dumps(old))
+                (self.cwd/"new.json").write_text(json.dumps(new))
+                proc = self.run_action(self.data, **configs, ASOF_REPORT=name+".xml", ASOF_MARKDOWN_REPORT=name+".md")
+                self.assertEqual(proc.returncode, code, proc.stderr)
+                xml = ET.parse(self.cwd/(name+".xml")).getroot()
+                md = (self.cwd/(name+".md")).read_text()
+                self.assertEqual(xml.get("failures"), str(failures))
+                self.assertIn("paired context gate", proc.stdout)
+                self.assertIn("**Result: " + ("PASS (no new regressions)" if code == 0 else "FAIL")+"**", md)
+                self.assertIn("| Ordinary passes | 36 | 36 |", md)
+                self.assertNotIn("PRIVATE", md+(self.cwd/(name+".xml")).read_text()+proc.stdout)
+                if name == "swapped":
+                    self.assertIn("| Context membership | 1 | 1 | 34 |", md)
+                if name in ("missing", "extra"):
+                    self.assertIn("No paired transitions computed", md)
+
+    def test_paired_context_partial_and_invalid_configurations_fail_closed(self):
+        corpus = Corpus.from_json(self.raw)
+        ctx = {"corpus_sha256": corpus.sha256, "contexts": [
+            {"case_id": q["case_id"], "source_ids": retrieve(self.raw, q["query"], point_in_time=True)["source_ids"]}
+            for q in corpus.query_cases()]}
+        (self.cwd/"baseline.json").write_text(json.dumps(self.data))
+        (self.cwd/"ctx.json").write_text(json.dumps(ctx))
+        (self.cwd/"invalid.json").write_text(json.dumps({**ctx, "corpus_sha256":"PRIVATE"}))
+        options = {"ASOF_BASELINE": "baseline.json", "ASOF_BASELINE_CONTEXTS": "ctx.json", "ASOF_CONTEXTS": "ctx.json"}
+        for override in [
+            {"ASOF_BASELINE":""}, {"ASOF_BASELINE_CONTEXTS":""}, {"ASOF_CONTEXTS":""},
+            {"ASOF_BASELINE":"", "ASOF_CONTEXTS":""}, {"ASOF_BASELINE_CONTEXTS":"absent.json"},
+            {"ASOF_BASELINE_CONTEXTS":str(ROOT/"examples/corpus.json")}, {"ASOF_BASELINE_CONTEXTS":"invalid.json"}]:
+            with self.subTest(override=override):
+                proc = self.run_action(self.data, **{**options, **override}, ASOF_MARKDOWN_REPORT="report.md")
+                self.assertEqual(proc.returncode, 2, proc.stderr)
+                self.assertFalse((self.cwd/"report.xml").exists())
+                self.assertFalse((self.cwd/"report.md").exists())
+                self.assertNotIn("PRIVATE",proc.stderr)

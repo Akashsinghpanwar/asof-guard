@@ -8,11 +8,15 @@ inputs:
     description: Captured observations JSON path in the checked-out workspace
     required: true
   contexts:
-    description: Optional independently captured actual model-context IDs; cannot be combined with baseline
+    description: Optional candidate actual model-context IDs; supply baseline-contexts for paired incremental mode
     required: false
     default: ''
   baseline:
     description: Optional trusted baseline observations; gate new regressions rather than all failures
+    required: false
+    default: ''
+  baseline-contexts:
+    description: Optional independently captured baseline model-context IDs; requires baseline and contexts
     required: false
     default: ''
   report:
@@ -20,7 +24,7 @@ inputs:
     required: false
     default: asof-report.xml
   markdown-report:
-    description: Optional new aggregate Markdown report path in the workspace; absolute, context or incremental gate
+    description: Optional new aggregate Markdown report path in the workspace; absolute, context, incremental or paired context gate
     required: false
     default: ''
   query-plan:
@@ -42,6 +46,7 @@ runs:
         ASOF_OBSERVATIONS: ${{ inputs.observations }}
         ASOF_CONTEXTS: ${{ inputs.contexts }}
         ASOF_BASELINE: ${{ inputs.baseline }}
+        ASOF_BASELINE_CONTEXTS: ${{ inputs['baseline-contexts'] }}
         ASOF_REPORT: ${{ inputs.report }}
         ASOF_MARKDOWN_REPORT: ${{ inputs['markdown-report'] }}
         ASOF_QUERY_PLAN: ${{ inputs['query-plan'] }}

@@ -2,6 +2,8 @@
 
 ## 0.4.0.dev0 (unreleased)
 
+- Paired model-context and evidence regression gate in the composite action: four independently captured files, complete trusted scope, fail-closed configuration and optional redacted Markdown/JUnit reports.
+
 - Optional composite-action Markdown report for complete ordinary/context gates, using the same graded result as JUnit with distinct no-overwrite workspace paths.
 
 - Redacted context Markdown reports with separate observation/context coverage, ordinary vs combined counts, issue summaries and unchanged gate exit codes.
