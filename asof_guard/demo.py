@@ -13,8 +13,8 @@ def load_demo_corpus():
     return json.loads(files("asof_guard").joinpath("demo_corpus.json").read_text(encoding="utf-8"))
 
 
-def retrieve(rows, query, *, point_in_time):
-    """Simulate effective-time lookup with/without knowledge-time filtering."""
+def retrieve_cards(rows, query, *, point_in_time):
+    """Select model-facing evidence cards, separately from any response."""
     candidates = []
     for row in rows:
         if row["fact"] != query["fact"]:
@@ -28,11 +28,38 @@ def retrieve(rows, query, *, point_in_time):
                 continue
         candidates.append(row)
     if not candidates or (point_in_time and len(candidates) != 1):
-        return {"status": "abstain", "source_ids": []}
+        return []
     # A common bug: use the most recently published candidate even when
     # the question asks about an earlier knowledge cutoff.
     selected = max(candidates, key=lambda r: (r["known_from"], r["effective_from"], r["source_id"]))
+    return [{"source_id": selected["source_id"], "value": selected["value"]}]
+
+
+def retrieve(rows, query, *, point_in_time):
+    """Script a response from the toy retriever, without the expected grade."""
+    cards = retrieve_cards(rows, query, point_in_time=point_in_time)
+    if not cards:
+        return {"status": "abstain", "source_ids": []}
+    selected = cards[0]
     return {"status": "answer", "value": selected["value"], "source_ids": [selected["source_id"]]}
+
+
+def context_ids(cards):
+    """Capture IDs from a serialized input, never from the answer object."""
+    serialized = json.dumps(cards, ensure_ascii=False)
+    return [card["source_id"] for card in json.loads(serialized) if "source_id" in card]
+
+
+def knowledge_cards(rows, query, *, contaminated):
+    cards = retrieve_cards(rows, query, point_in_time=True)
+    if contaminated:
+        # Independent renderer bug: append not-yet-known same-fact records.
+        # Sort IDs for stable replay even if input rows are reordered.
+        future = sorted(
+            (row for row in rows if row["fact"] == query["fact"]
+             and row["known_from"] > query["known_on"]), key=lambda row: row["source_id"])
+        cards.extend({"source_id": row["source_id"], "value": row["value"]} for row in future)
+    return cards
 
 
 def capture(rows, *, point_in_time):
@@ -99,15 +126,11 @@ def context_demo_report():
         def respond(query):
             # Independent simulated retrieval input; never extract from the
             # response that will be graded. Deliberately scripted, no model.
-            selected = retrieve(rows, query, point_in_time=mode != "latest")
-            cards = [{"source_id": sid, "value": selected["value"]}
-                     for sid in selected["source_ids"]]
+            cards = retrieve_cards(rows, query, point_in_time=mode != "latest")
             if mode == "removed_ids":
                 cards = [{"value": card["value"]} for card in cards]
-            visible = json.loads(json.dumps(cards, ensure_ascii=False))
             return {"response": retrieve(rows, query, point_in_time=True),
-                    "context_source_ids": [card["source_id"] for card in visible
-                                           if "source_id" in card]}
+                    "context_source_ids": context_ids(cards)}
 
         observations, contexts = capture_context_suite(corpus, respond)
         if fixed_observations is None:
@@ -171,20 +194,11 @@ def knowledge_demo_report():
     identical = True
     for mode in ("eligible", "future"):
         def respond(raw_query):
-            query = Query.from_dict(raw_query)
-            selected = retrieve(rows, raw_query, point_in_time=True)
-            # Simulate a bug in a model-facing evidence renderer: safe
-            # current evidence is accompanied by future same-fact cards.
-            ids = selected["source_ids"]
-            if mode == "future":
-                ids = ids + [r.source_id for r in corpus.records
-                             if r.fact == query.fact and r.known_from > query.known_on]
-            cards = [{"source_id": sid, "value": corpus.by_id[sid].value} for sid in ids]
-            visible = json.loads(json.dumps(cards, ensure_ascii=False))
+            cards = knowledge_cards(rows, raw_query, contaminated=mode == "future")
             # The scripted response is generated independently and remains
             # identical even in the contaminated condition (not a model).
             return {"response": retrieve(rows, raw_query, point_in_time=True),
-                    "context_source_ids": [card["source_id"] for card in visible]}
+                    "context_source_ids": context_ids(cards)}
 
         observations, contexts = capture_context_suite(corpus, respond)
         if fixed_observations is None:

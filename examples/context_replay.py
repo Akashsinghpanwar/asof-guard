@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from asof_guard import Corpus, grade_context_suite, capture_context_suite
-from examples.retrieval_demo import retrieve
+from asof_guard.demo import context_ids, retrieve, retrieve_cards
 
 
 def replay(rows):
@@ -18,9 +18,9 @@ def replay(rows):
             # In an application, capture IDs at the actual input boundary
             # before the candidate responds. Here we deliberately hold the
             # scripted answer fixed for a counterfactual test.
-            context_ids=retrieve(rows,query,point_in_time=corrected)["source_ids"]
+            cards=retrieve_cards(rows,query,point_in_time=corrected)
             return {"response":retrieve(rows,query,point_in_time=True),
-                    "context_source_ids":context_ids}
+                    "context_source_ids":context_ids(cards)}
         observations,context=capture_context_suite(corpus,respond)
         report=grade_context_suite(corpus,observations,context)
         results[mode]={"all_passed":report["all_passed"],**report["summary"]}

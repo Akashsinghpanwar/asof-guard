@@ -166,7 +166,8 @@ python -m examples.context_replay --corpus examples/pep719/corpus.json
 
 The scripted correct answers are deliberately held fixed while the
 independent toy retrieval context is switched between date-aware and
-latest-version retrieval. This simulates a candidate emitting an eligible
+latest-version retrieval. IDs are recorded from serialized evidence cards,
+not copied from the scripted answer. This simulates a candidate emitting an eligible
 citation despite not seeing it. It is a controlled counterfactual, not
 observed LLM behavior.
 
@@ -371,7 +372,8 @@ python -m examples.context_knowledge_demo --corpus examples/pep719/corpus.json
 | PEP 719 archive | 132/132 | 24/132 | 108 |
 
 The artificial retriever appends all future same-fact records to otherwise
-correct context. Both the scripted answers and their citations stay fixed;
+correct context before serialization. Membership is captured from those cards,
+not the response. Both scripted answers and their citations stay fixed;
 the counts are a deliberate leakage stress test, not a measured LLM failure
 rate. The CLI option is currently development-only. The development paired gate
 and composite action also accept this option; both retain their original

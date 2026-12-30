@@ -3,21 +3,19 @@ import argparse
 import json
 from pathlib import Path
 
-from asof_guard import Corpus, Query, capture_context_suite, grade_context_suite
-from examples.retrieval_demo import retrieve
+from asof_guard import Corpus, capture_context_suite, grade_context_suite
+from asof_guard.demo import context_ids, knowledge_cards, retrieve
 
 
 def replay(rows):
     corpus = Corpus.from_json(rows)
 
     def respond(raw_query):
-        query = Query.from_dict(raw_query)
-        answer = retrieve(rows, raw_query, point_in_time=True)
-        # Simulate a retriever that includes extra not-yet-known fact versions
-        # alongside the correct cited evidence. Hold the answer fixed.
-        extras = [r.source_id for r in corpus.records
-                  if r.fact == query.fact and r.known_from > query.known_on]
-        return {"response": answer, "context_source_ids": answer["source_ids"] + extras}
+        # Simulate an independent renderer with extra future evidence.
+        # Capture the serialized cards, not the answer's emitted citations.
+        cards = knowledge_cards(rows, raw_query, contaminated=True)
+        return {"response": retrieve(rows, raw_query, point_in_time=True),
+                "context_source_ids": context_ids(cards)}
 
     observations, contexts = capture_context_suite(corpus, respond)
     ordinary = grade_context_suite(corpus, observations, contexts)

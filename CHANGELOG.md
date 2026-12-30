@@ -2,6 +2,8 @@
 
 ## 0.4.0.dev0 (unreleased)
 
+- Context replay examples and installed demos now capture serialized retrieval cards separately from scripted answer IDs; a fabricated-citation regression proves the trace cannot silently adopt the answer.
+
 - Copyable multi-fact document edition recipe tests wrong sibling claims, document-only citations, future sibling context and removed cards even when values match.
 
 - Optional Ragas ID-based retrieval evaluation and paired strict knowledge regression example distinguishes earlier background from future context with unchanged retrieval metrics.
