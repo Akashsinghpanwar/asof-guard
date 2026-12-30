@@ -2,6 +2,8 @@
 
 ## 0.4.0.dev0 (unreleased)
 
+- Copyable strict pytest regression checks independently serialized model inputs for both frozen fixtures, with matching capture IDs and deliberately failing future-context counterfactuals in CI.
+
 - Runnable offline Responses Batch context replay writes separate serialized input, context-log and provider-shaped outputs for both frozen fixtures; full CLI tests detect planted future evidence and refuse cross-run pairs.
 
 - Verify locally built distribution contents byte-for-byte against tracked files, include the cross-project SVG, and replay the source archive independently of the Git checkout in CI.

@@ -50,3 +50,30 @@ variables in failure reports, so review pytest options and failure output
 before sharing test logs. Do not let test selection, xfail/skip markers, or
 CI job exceptions silently bypass the regression. The core package itself
 remains dependency-free; pytest is only needed for this example.
+
+
+## Catch future information even when the answer is correct
+
+The [strict context test](pytest_demo/test_strict_context.py) is a second
+copyable development-checkout example. It runs both frozen fixtures, records
+IDs from the serialized input independently of emitted citations, binds each
+capture pair, and requires complete coverage plus knowledge-date eligibility.
+
+```sh
+python -m pytest -q examples/pytest_demo/test_strict_context.py
+# 2 passed (36 synthetic + 132 archived cases)
+ASOF_CONTEXT_MODE=future python -m pytest -q examples/pytest_demo/test_strict_context.py
+# 2 deliberately failed: 168/168 ordinary and membership passes,
+# but only 30/168 strict passes (138 planted future-context cases).
+```
+
+In production, replace the simulated retrieval and fixed scripted output with
+your real read-only application callback. Capture the exact model-facing
+evidence IDs after filtering, serialization and truncation, never from the
+answer or oracle. Keep the fixture manifest independent and trusted; every
+visible evidence ID must be catalogued for strict mode. An ID check cannot
+inspect missing IDs, arbitrary prompt text, or prove causal use of evidence.
+Use `pytest.fail(context_markdown_summary(report), pytrace=False)` to show
+aggregate diagnostics on failure, and review even those diagnostics for
+sensitive counts and digests before sharing. This example requires the
+unreleased development checkout, not the v0.3.0 wheel.

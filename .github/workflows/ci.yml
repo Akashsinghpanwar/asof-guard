@@ -570,6 +570,20 @@ jobs:
           grep -F '| Full passes | 15 |' baseline.txt
           grep -F '| Correct values | 27 |' baseline.txt
           grep -F '| Correct evidence | 15 |' baseline.txt
+      - run: python -m pytest -q examples/pytest_demo/test_strict_context.py
+      - run: |
+          rc=0
+          ASOF_CONTEXT_MODE=future python -m pytest -q examples/pytest_demo/test_strict_context.py > strict-future.txt || rc=$?
+          test "$rc" -eq 1
+          grep -F '2 failed' strict-future.txt
+          grep -F '| Ordinary value + evidence passes | 36 |' strict-future.txt
+          grep -F '| Ordinary value + evidence passes | 132 |' strict-future.txt
+          grep -F '| Context present and all cited IDs visible | 36 |' strict-future.txt
+          grep -F '| Context present and all cited IDs visible | 132 |' strict-future.txt
+          grep -F '| Combined passes | 6 |' strict-future.txt
+          grep -F '| Combined passes | 24 |' strict-future.txt
+          grep -F '| `FUTURE_CONTEXT_KNOWLEDGE` | 30 |' strict-future.txt
+          grep -F '| `FUTURE_CONTEXT_KNOWLEDGE` | 108 |' strict-future.txt
   portable-dataset:
     runs-on: ubuntu-latest
     env:

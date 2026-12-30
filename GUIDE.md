@@ -352,7 +352,8 @@ assert not result["evidence_ok"]
 ### Use your existing pytest suite
 
 The [pytest integration example](examples/PYTEST.md) runs a complete evidence
-regression as one ordinary pytest test. Use the pinned development checkout above.
+regression as one ordinary pytest test, plus a strict model-context test for
+uncited future evidence. Use the pinned development checkout above.
 
 ### Plug your existing pipeline into the boundary suite
 
