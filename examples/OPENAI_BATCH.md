@@ -91,6 +91,61 @@ trusted corpus: it also detects uncited future evidence. These identifiers
 prevent accidental mixing, not forgery or proof of provider-side input.
 The adapter does not inspect unlogged text or authenticate context.
 
+## Try the complete local workflow without credentials
+
+The development fixture uses the actual plan/import and context-assembly
+entry points with synthetic provider-shaped output. It saves the exact
+serialized evidence input separately from the scripted answer. It does
+**not** construct an uploadable request file or call a model.
+
+From the development checkout in a fresh directory for each run:
+
+```sh
+python -m examples.openai_batch_context_demo batch-clean
+python -m examples.openai_batch_context_demo batch-leak --contaminated
+```
+
+Each directory includes its corpus, query-only batch plan, capture ID,
+rendered input records, independently recorded context rows and shuffled
+provider-shaped output. Import both runs without regenerating identifiers:
+
+```sh
+set -e
+for run in batch-clean batch-leak; do
+  capture=$(cat "$run/capture-id.txt")
+  python -m asof_guard openai-batch-import "$run/corpus.json" \
+    "$run/provider-output.jsonl" --run-id offline-replay \
+    --capture-id "$capture" > "$run/observations.json"
+  python -m asof_guard assemble-context "$run/corpus.json" \
+    "$run/context-rows.jsonl" --capture-id "$capture" > "$run/contexts.json"
+done
+python -m asof_guard context-suite batch-clean/corpus.json \
+  batch-clean/observations.json batch-clean/contexts.json \
+  --require-capture-id --require-known-context --format markdown
+# Exit 0: 36/36
+```
+
+Try the contaminated run separately (these commands intentionally fail):
+
+```sh
+python -m asof_guard context-suite batch-leak/corpus.json \
+  batch-leak/observations.json batch-leak/contexts.json \
+  --require-capture-id --require-known-context --format markdown
+# Exit 1: 6/36 strict, despite 36/36 ordinary and citation membership checks
+python -m asof_guard context-suite batch-clean/corpus.json \
+  batch-clean/observations.json batch-leak/contexts.json \
+  --require-capture-id --require-known-context
+# Exit 2: incompatible capture IDs, no report
+```
+
+Use `--fixture pep719` with two new output directories for the archived
+fixture: 132/132 clean and 24/132 strict in the deliberately contaminated
+condition. The fixture refuses an existing run directory rather than
+overwriting any captures. Replace the simulated renderer and download
+steps with your own authorized application's actual independently logged
+inputs and provider output. Do not use the fixture's scripted retrieval
+answers as your own model results.
+
 ## Offline regression
 
 ```sh

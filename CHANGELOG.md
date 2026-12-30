@@ -2,6 +2,8 @@
 
 ## 0.4.0.dev0 (unreleased)
 
+- Runnable offline Responses Batch context replay writes separate serialized input, context-log and provider-shaped outputs for both frozen fixtures; full CLI tests detect planted future evidence and refuse cross-run pairs.
+
 - Verify locally built distribution contents byte-for-byte against tracked files, include the cross-project SVG, and replay the source archive independently of the Git checkout in CI.
 
 - Playground deep links restore exact public fixture cases and context modes, with earlier quickstart links and actual Chromium checks at desktop and mobile widths.
