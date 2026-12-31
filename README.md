@@ -119,9 +119,21 @@ or a general production failure rate.
 
 ## Use as an AI agent skill
 
-Copy the [`asof-guard` skill folder](skills/asof-guard/) into your coding
-agent's project skills directory (for example, `.agents/skills/` for Codex
-or `.claude/skills/` for Claude Code). Restart the agent session and ask:
+Install the reviewed skill into your current project (Node.js 22.20+, using
+the third-party [skills CLI](https://github.com/vercel-labs/skills)):
+
+```sh
+npx --yes skills@1.13.1 add https://github.com/Akashsinghpanwar/asof-guard/tree/5eeb52054f2cf84db5c6988ce9d51bdeb00b13d0/skills/asof-guard --skill asof-guard --agent codex claude-code --project --copy --yes --no-telemetry --no-config
+```
+
+This command installs the skill for both Codex and Claude Code in the current
+project, not globally. To install for just one, supply only its agent name.
+The CLI and skill revision are pinned; installation telemetry is disabled.
+The command writes the skill files and a project lockfile. Alternatively,
+copy the [reviewed skill folder](https://github.com/Akashsinghpanwar/asof-guard/tree/5eeb52054f2cf84db5c6988ce9d51bdeb00b13d0/skills/asof-guard)
+manually into `.agents/skills/` (Codex) or `.claude/skills/` (Claude Code).
+
+Restart the agent session and ask:
 
 > Use the asof-guard skill to check whether my historical chatbot answers cite
 > the correct document revision. Start with the offline demo, then identify
@@ -131,7 +143,9 @@ The [Agent Skills](https://agentskills.io/) format provides portable instruction
 not an automatic integration or a new model. The skill uses the released Python
 wheel and tells the agent to leave private data local, avoid paid calls,
 require independent reference evidence, and report missing coverage.
-No model-specific behavior or automatic skill discovery has been benchmarked.
+The installer discovered one skill and copied byte-identical files into both
+project directories, with the pinned commit recorded in its lockfile.
+This validates installation, not agent invocation behavior or model accuracy.
 
 ## Use it with your RAG pipeline
 
