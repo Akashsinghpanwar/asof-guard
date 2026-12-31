@@ -1,4 +1,4 @@
-"""Copyable strict development starter, exact failure and report semantics."""
+"""Copyable strict release starter, exact failure and report semantics."""
 import json
 import os
 from pathlib import Path
@@ -12,7 +12,8 @@ from asof_guard import Corpus, grade_context_suite, compare_context_suites, Cont
 
 ROOT = Path(__file__).resolve().parents[1]
 START = ROOT / "examples/strict_starter"
-PIN = "bc7df8b4d566c44b30503bbac67a168b764fab13"
+PIN = "2eef3156a2f434d6dd2fd8616a66b4baf61801bf"
+WHEEL = "https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.4.0/asof_guard-0.4.0-py3-none-any.whl#sha256=3bc5f0ffed44621415f8c815f68bee21052c4053ce18c2216df640c7447e5de6"
 
 
 class StrictStarterTests(unittest.TestCase):
@@ -63,9 +64,14 @@ class StrictStarterTests(unittest.TestCase):
             self.assertNotEqual(retry.returncode, 0)
             self.assertEqual(before, (path / "clean/contexts.json").read_bytes())
 
-    def test_workflow_pins_same_development_source(self):
+    def test_workflow_pins_same_published_release(self):
         workflow = (START / "workflow.yml").read_text()
-        self.assertIn("git+https://github.com/Akashsinghpanwar/asof-guard.git@" + PIN, workflow)
+        self.assertIn(WHEEL, workflow)
+        self.assertNotIn("git+https://", workflow)
+        self.assertIn(WHEEL, (START / "README.md").read_text())
+        ci = (ROOT / ".github/workflows/ci.yml").read_text()
+        self.assertIn(WHEEL, ci)
+        self.assertIn("uses: Akashsinghpanwar/asof-guard@" + PIN, ci)
         self.assertIn("uses: Akashsinghpanwar/asof-guard@" + PIN, workflow)
         self.assertIn("require-known-context: 'true'", workflow)
         self.assertIn("require-capture-id: 'true'", workflow)

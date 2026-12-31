@@ -1,12 +1,12 @@
-# Add a strict historical RAG gate to CI (development preview)
+# Add a strict historical RAG gate to CI (v0.4.0)
 
 The ordinary gate may pass even when a model has seen an extra document
 that was not known at the requested cutoff. This small copyable project
 adds both strict knowledge availability and same-run capture binding.
 
-This is an **unreleased development preview**, pinned to a reviewed commit
-(`bc7df8b4d566c44b30503bbac67a168b764fab13`), not v0.3.0 or a PyPI release.
-For a released-only setup, use the [v0.3.0 starter](../starter/README.md).
+This starter uses the [published v0.4.0 early alpha](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.4.0): the wheel is pinned by SHA-256 and the action by the matching release commit
+(`2eef3156a2f434d6dd2fd8616a66b4baf61801bf`). No Git installation or PyPI package is required for the local replay.
+The [older v0.3.0 starter](../starter/README.md) remains available for reproduction.
 The core runtime uses only Python's standard library.
 
 | Synthetic input | Ordinary | Citation membership | Strict knowledge |
@@ -21,11 +21,11 @@ grading, even when their answer contents are identical.
 
 ## Try it locally
 
-Copy this directory into an empty directory. Use Python 3.10+ and Git in
-a fresh virtual environment. No model call, API key or service required.
+Save [corpus.json](corpus.json) and [run_capture.py](run_capture.py) in the same empty directory (use GitHub’s raw/download control).
+Use Python 3.10+ in a fresh virtual environment. No Git checkout, model call, API key or service required.
 
 ```sh
-python -m pip install 'git+https://github.com/Akashsinghpanwar/asof-guard.git@bc7df8b4d566c44b30503bbac67a168b764fab13'
+python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.4.0/asof_guard-0.4.0-py3-none-any.whl#sha256=3bc5f0ffed44621415f8c815f68bee21052c4053ce18c2216df640c7447e5de6'
 python run_capture.py clean
 python run_capture.py leak --contaminated
 
@@ -48,7 +48,7 @@ opaque ID before calls. Do not edit that ID to make unrelated files match.
 1. Copy `corpus.json` and `run_capture.py` to `asof-regression/`.
 2. Copy [workflow.yml](workflow.yml) to
    `.github/workflows/historical-evidence.yml`. The action and SDK pin
-   the same tested development commit; the job fails on either gate.
+   the same published release; the job fails on either gate.
 3. Replace the reference manifest with independently maintained version
    records and replace the scripted `call_application` with your read-only
    test call. Capture actual evidence IDs **after** retrieval, reranking
@@ -61,7 +61,9 @@ and freeze it independently of the candidate; store sensitive inputs in
 an authorized private location. Add `baseline` and `baseline-contexts`
 to the workflow action's inputs alongside the current observations and
 contexts, and retain both strict flags. Do not regenerate the baseline
-from the candidate. The paired gate permits known failures but fails
+from the candidate. The v0.4.0 gate verifies each pair’s matching ID; the
+application must create a different acquisition ID for the candidate (later
+development builds also reject duplicate tagged baselines). The paired gate permits known failures but fails
 new regressions per case; the absolute gate above is stricter.
 
 The strict knowledge gate assumes all captured evidence IDs are catalogued

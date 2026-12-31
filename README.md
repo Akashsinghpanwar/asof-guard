@@ -1,14 +1,15 @@
 # AsOf Guard
 
-**Your RAG answered 30 days. It was right. Its evidence was wrong.**
+**Your AI chatbot gave the right answer, but used the wrong document.**
 
-An offline Python toolkit to catch stale, future, or superseded citations in AI
-answers. Check the document version that was eligible at the requested date,
-not just whether the answer matches today's value.
+AsOf Guard is a free, offline Python test toolkit for AI chatbots and agents
+that answer questions from changing documents (RAG). It checks whether your AI
+cited a version available on the requested date, not just whether its answer
+looks correct.
 
 ```text
-Question:     What refund window applied on Feb 10, as known that day?
-AI answer:    30 days, refund-v1-closed (not known until Mar 15)
+Customer:     What was the refund window on Feb 10, as known that day?
+AI answer:    30 days (cites a policy revised on Mar 15)
 Value:        PASS
 Evidence:     FAIL — FUTURE_KNOWLEDGE
 ```
@@ -16,8 +17,13 @@ Evidence:     FAIL — FUTURE_KNOWLEDGE
 No LLM judge, API key, telemetry, or vector database required. MIT licensed;
 early alpha with a dependency-free runtime.
 
-[**Try the live interactive demo**](https://akashsinghpanwar.github.io/asof-guard/) (no installation or API key),
-[download the offline demo](#interactive-playground), or run the 30-second Python demo below.
+**Choose your starting point:**
+
+- [Try the interactive demo](https://akashsinghpanwar.github.io/asof-guard/) in your browser: no installation or account.
+- [Run a 30-second Python demo](#try-v040-in-30-seconds): no Git or API key.
+- [Add a strict test to your own project](examples/strict_starter/README.md): copy two files and a GitHub Actions workflow, using the published release.
+
+Use it for versioned refund policies, internal manuals, historical reports or AI answers that must not use information from the future.
 
 ## Try v0.4.0 in 30 seconds
 
@@ -35,24 +41,6 @@ but only 6/36 strict checks pass when uncited future evidence is planted.
 This is a controlled replay, not model accuracy. Examples marked development
 in the prior documentation are included in the v0.4.0 source tag; older
 v0.3.0 pins below remain reproducible.
-
-## Try v0.3.0 in 30 seconds
-
-This older section is retained for v0.3.0 reproduction.
-
-Install the [published alpha wheel](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.3.0) in a fresh Python 3.10+ environment. No Git checkout,
-API credentials, model calls or extra runtime packages needed. The URL pins
-the verified artifact by SHA-256.
-
-```sh
-python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.3.0/asof_guard-0.3.0-py3-none-any.whl#sha256=48e520d542e0c270d2e20da0dd514914699d3e0d09e918736c3e03b2724b64ee'
-asof-guard demo
-asof-guard demo --context
-```
-
-The first demo catches wrong-version citations (15/36 → 36/36 full passes).
-The second holds the scripted answer fixed while changing the model-facing
-evidence (36/36 → 20/36 or 11/36 context-aware passes).
 
 ## Use the Python SDK
 
@@ -154,7 +142,7 @@ For downloaded Responses API batch results, see the [offline Batch adapter](exam
 [Verify actual model-context citation membership](examples/CONTEXT.md), [bind capture IDs to prevent cross-run mixups](examples/CONTEXT.md#prevent-accidental-cross-run-file-pairing-development) (development), independently of version eligibility; [reject uncited future evidence](examples/CONTEXT.md#reject-uncited-future-evidence-development) (development; includes `asof-guard demo --knowledge`); [OpenTelemetry trace example](examples/OTEL_CONTEXT.md). [Redacted context Markdown reports](examples/CONTEXT.md#read-a-redacted-markdown-report-development) (development).
 [ToolSlice + AsOf Guard v0.3.0 context replay](examples/cross_project/CONTEXT_PROJECTION.md) detects missing evidence IDs even when the scripted answer and citation pass.
 For existing deployments with known failures, [gate only new regressions](examples/INCREMENTAL_CI.md), including [paired context membership](examples/CONTEXT.md#compare-releases-without-masking-new-context-failures-development) (development).
-For strict knowledge leakage and cross-run binding, [copy the pinned development CI starter](examples/strict_starter/README.md).
+For strict knowledge leakage and cross-run binding, [copy the published v0.4.0 CI starter](examples/strict_starter/README.md).
 Use a [custom query plan](examples/QUERY_PLAN.md) for exact coverage of
 application-specific regression queries. [Explain individual citation failures](examples/EXPLAIN.md) with their exact version intervals. [Plan changed-manifest regressions](examples/delta/README.md), including removed facts. [Audit reference history](examples/HISTORY.md) before testing an updated index. [Gate repeated application trials](examples/repeated/README.md) to catch intermittent citation failures.
 
@@ -185,6 +173,24 @@ IDs: ordinary membership passes 168/168, while the strict knowledge gate
 passes 30/168. Selections update a stable URL fragment with the public fixture
 and case ID, so the same local or hosted page can restore the exact scenario.
 No model calls or measured model failure rate.
+
+## Try v0.3.0 in 30 seconds
+
+This older section is retained for v0.3.0 reproduction.
+
+Install the [published alpha wheel](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.3.0) in a fresh Python 3.10+ environment. No Git checkout,
+API credentials, model calls or extra runtime packages needed. The URL pins
+the verified artifact by SHA-256.
+
+```sh
+python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.3.0/asof_guard-0.3.0-py3-none-any.whl#sha256=48e520d542e0c270d2e20da0dd514914699d3e0d09e918736c3e03b2724b64ee'
+asof-guard demo
+asof-guard demo --context
+```
+
+The first demo catches wrong-version citations (15/36 → 36/36 full passes).
+The second holds the scripted answer fixed while changing the model-facing
+evidence (36/36 → 20/36 or 11/36 context-aware passes).
 
 ## Install
 

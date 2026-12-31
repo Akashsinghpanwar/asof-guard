@@ -2,6 +2,8 @@
 
 ## 0.5.0.dev0 (unreleased)
 
+- Simplify onboarding and pin the strict CI starter to the published v0.4.0 wheel checksum and matching release action rather than an unreleased source checkout.
+
 - Paired answer and context regression gates refuse a duplicated tagged baseline acquisition as the candidate, even when both internally valid pairs would otherwise report no regressions. Untagged legacy comparisons remain supported.
 
 - Repeated-trial grading refuses duplicated acquisition IDs, with optional strict ID coverage in the SDK and CLI; the offline replay demonstrates separately tagged captures.
