@@ -162,3 +162,55 @@ all 168 frozen cases, reject cross-run and cross-scope joins, and detect
 uncited future-context leakage while scripted answers remain unchanged.
 These are local interface tests, not live provider requests or model-quality
 measurements. No credentials are needed.
+
+## Chat Completions Batch (development)
+
+Applications using the OpenAI Batch endpoint `/v1/chat/completions`
+rather than Responses can now use the same independent evidence tests.
+Select the endpoint **before acquisition** on both plan and import:
+
+```sh
+asof-guard openai-batch-plan corpus.json --run-id chat-build-1 --endpoint chat-completions > batch-plan.json
+# Construct your authorized requests with those exact custom IDs and
+# url /v1/chat/completions; request one choice and a final structured text answer.
+# After downloading your own output:
+asof-guard openai-batch-import corpus.json output.jsonl --run-id chat-build-1 --endpoint chat-completions > observations.json
+asof-guard suite corpus.json observations.json --require-complete --format markdown
+```
+
+The importer accepts one choice, index 0, finished with `stop`, containing
+assistant JSON text. Tool calls, multi-choice output, streaming chunks,
+truncation, content refusals, malformed JSON and HTTP errors refuse the
+whole import; a failed request is not an evidence abstention. Chat
+Completions import diagnostics omit raw row details. IDs are
+endpoint-scoped, so an identical run label and capture ID cannot
+accidentally join a Responses plan to a Chat Completions output. The
+default Responses plan retains its existing IDs and behavior.
+
+### Replay without a model or API key
+
+From a development checkout:
+
+```sh
+capture=$(python -m examples.openai_batch_context_demo chat-clean --fixture refund --endpoint chat-completions)
+asof-guard openai-batch-import chat-clean/corpus.json chat-clean/provider-output.jsonl --run-id offline-replay --capture-id "$capture" --endpoint chat-completions > chat-clean/observations.json
+asof-guard assemble-context chat-clean/corpus.json chat-clean/context-rows.jsonl --capture-id "$capture" > chat-clean/contexts.json
+asof-guard context-suite chat-clean/corpus.json chat-clean/observations.json chat-clean/contexts.json --require-capture-id --require-known-context
+```
+
+Create another new directory with `--contaminated` and its own capture ID to
+test the same scripted answers against context containing uncited future
+evidence. Test results for both frozen fixtures:
+
+| Fixture / mode | Ordinary answers | Membership | Strict context |
+| --- | ---: | ---: | ---: |
+| Synthetic refund / clean | 36/36 | 36/36 | 36/36 |
+| Synthetic refund / leaked | 36/36 | 36/36 | 6/36 |
+| PEP 719 archive / clean | 132/132 | 132/132 | 132/132 |
+| PEP 719 archive / leaked | 132/132 | 132/132 | 24/132 |
+
+These are local scripted, provider-shaped records, not real model results.
+The fixture writes independently serialized context and the response file;
+it never uploads requests. Use the original endpoint, capture ID and
+query scope in real applications; the identifiers detect accidental joins,
+not deliberate tampering.

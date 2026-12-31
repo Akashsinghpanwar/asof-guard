@@ -18,12 +18,13 @@ HERE = Path(__file__).resolve().parent
 RUN_ID = "offline-replay"
 
 
-def generate(directory: Path, *, fixture: str, contaminated: bool) -> str:
+def generate(directory: Path, *, fixture: str, contaminated: bool,
+             endpoint: str = "responses") -> str:
     path = HERE / ("corpus.json" if fixture == "refund" else "pep719/corpus.json")
     raw = json.loads(path.read_text(encoding="utf-8"))
     corpus = Corpus.from_json(raw)
     capture_id = uuid.uuid4().hex
-    plan = openai_batch_plan(corpus, run_id=RUN_ID, capture_id=capture_id)
+    plan = openai_batch_plan(corpus, run_id=RUN_ID, capture_id=capture_id, endpoint=endpoint)
     directory.mkdir(parents=False, exist_ok=False)
     (directory / "corpus.json").write_text(json.dumps(raw, indent=2)+"\n", encoding="utf-8")
     (directory / "batch-plan.json").write_text(json.dumps(plan, indent=2)+"\n", encoding="utf-8")
@@ -50,12 +51,18 @@ def generate(directory: Path, *, fixture: str, contaminated: bool) -> str:
                                        "source_ids": [card["source_id"] for card in visible]})+"\n")
             # Independent deterministic stand-in for a completed provider answer.
             answer = retrieve(raw, q, point_in_time=True)
+            if endpoint == "chat-completions":
+                body = {"object": "chat.completion", "id": "chatcmpl_fixture",
+                        "created": 0, "model": "offline-fixture", "choices": [
+                            {"index": 0, "finish_reason": "stop",
+                             "message": {"role": "assistant", "content": json.dumps(answer)}}]}
+            else:
+                body = {"object": "response", "status": "completed", "output": [
+                    {"type": "message", "role": "assistant", "status": "completed",
+                     "content": [{"type": "output_text", "text": json.dumps(answer)}]}]}
             output.write(json.dumps({
                 "custom_id": case["custom_id"], "error": None,
-                "response": {"status_code": 200, "body": {"object": "response",
-                    "status": "completed", "output": [{"type": "message", "role": "assistant",
-                        "status": "completed", "content": [{"type": "output_text",
-                            "text": json.dumps(answer)}]}]}}
+                "response": {"status_code": 200, "body": body}
             })+"\n")
     return capture_id
 
@@ -64,10 +71,11 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("directory", type=Path, help="new output directory; must not already exist")
     p.add_argument("--fixture", choices=("refund","pep719"), default="refund")
+    p.add_argument("--endpoint", choices=("responses", "chat-completions"), default="responses")
     p.add_argument("--contaminated", action="store_true", help="plant uncited future evidence")
     args = p.parse_args()
     try:
-        print(generate(args.directory, fixture=args.fixture, contaminated=args.contaminated))
+        print(generate(args.directory, fixture=args.fixture, contaminated=args.contaminated, endpoint=args.endpoint))
     except OSError:
         p.exit(2, "Could not create fixture run directory or files; use a new directory.\n")
 

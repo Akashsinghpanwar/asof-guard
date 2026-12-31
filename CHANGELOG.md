@@ -2,6 +2,8 @@
 
 ## 0.6.0.dev0 (unreleased)
 
+- Import Chat Completions Batch output with endpoint-bound query IDs and strict single-choice completed-text validation; retain independent context pairing and backward-compatible Responses batch IDs.
+
 - Add an offline Git history replay showing why commit timestamps and all-ref search cannot replace independent publication history; the strict context gate detects unpublished drafts even with correct citations.
 
 ## 0.5.0 (early alpha)
