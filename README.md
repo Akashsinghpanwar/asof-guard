@@ -16,8 +16,8 @@ Evidence:     FAIL — FUTURE_KNOWLEDGE
 No LLM judge, API key, telemetry, or vector database required. MIT licensed;
 early alpha with a dependency-free runtime.
 
-[Download the offline browser demo (no installation)](#interactive-playground) or run the
-30-second Python demo below.
+[**Try the live interactive demo**](https://akashsinghpanwar.github.io/asof-guard/) (no installation or API key),
+[download the offline demo](#interactive-playground), or run the 30-second Python demo below.
 
 ## Try v0.4.0 in 30 seconds
 
@@ -173,6 +173,8 @@ application-specific regression queries. [Explain individual citation failures](
 | Structured model output | [Response schema](examples/RESPONSE_SCHEMA.md), [local model audit](examples/LOCAL_MODEL.md) |
 
 ## Interactive playground
+
+[Open the live playground](https://akashsinghpanwar.github.io/asof-guard/) in your browser; no install or sign-in required.
 
 [Download the standalone HTML playground](https://github.com/Akashsinghpanwar/asof-guard/blob/main/docs/index.html)
 using GitHub's download/raw-file control, then open it locally. GitHub's code
