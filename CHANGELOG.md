@@ -2,6 +2,8 @@
 
 ## 0.5.0.dev0 (unreleased)
 
+- Portable Agent Skill guides local historical-citation audits with the published v0.4.0 wheel, independent reference data, complete coverage and optional strict context checks.
+
 - Simplify onboarding and pin the strict CI starter to the published v0.4.0 wheel checksum and matching release action rather than an unreleased source checkout.
 
 - Paired answer and context regression gates refuse a duplicated tagged baseline acquisition as the candidate, even when both internally valid pairs would otherwise report no regressions. Untagged legacy comparisons remain supported.

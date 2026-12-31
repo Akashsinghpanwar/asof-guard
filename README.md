@@ -22,6 +22,7 @@ early alpha with a dependency-free runtime.
 - [Try the interactive demo](https://akashsinghpanwar.github.io/asof-guard/) in your browser: no installation or account.
 - [Run a 30-second Python demo](#try-v040-in-30-seconds): no Git or API key.
 - [Add a strict test to your own project](examples/strict_starter/README.md): copy two files and a GitHub Actions workflow, using the published release.
+- [Use the AI agent skill](skills/asof-guard/SKILL.md) to guide a local evidence audit in plain English.
 
 Use it for versioned refund policies, internal manuals, historical reports or AI answers that must not use information from the future.
 
@@ -115,6 +116,22 @@ value check but failed evidence validation under latest-only retrieval.
 [Reproduce the archive and inspect source provenance](examples/pep719/README.md).
 These replays evaluate retrieval logic on specific frozen data, not LLM quality
 or a general production failure rate.
+
+## Use as an AI agent skill
+
+Copy the [`asof-guard` skill folder](skills/asof-guard/) into your coding
+agent's project skills directory (for example, `.agents/skills/` for Codex
+or `.claude/skills/` for Claude Code). Restart the agent session and ask:
+
+> Use the asof-guard skill to check whether my historical chatbot answers cite
+> the correct document revision. Start with the offline demo, then identify
+> what reference data and captured responses I need.
+
+The [Agent Skills](https://agentskills.io/) format provides portable instructions,
+not an automatic integration or a new model. The skill uses the released Python
+wheel and tells the agent to leave private data local, avoid paid calls,
+require independent reference evidence, and report missing coverage.
+No model-specific behavior or automatic skill discovery has been benchmarked.
 
 ## Use it with your RAG pipeline
 
