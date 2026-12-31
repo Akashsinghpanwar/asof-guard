@@ -120,3 +120,63 @@ class RepeatedContextTests(unittest.TestCase):
                     self.assertEqual(r.stdout,b"")
                 else:
                     self.assertEqual(json.loads(r.stdout)["all_passed"],code==0)
+
+    def test_aggregate_markdown_strict_and_redacted(self):
+        from asof_guard import repeated_context_markdown_summary
+        report = self.grade(require_known_context=True)
+        md = repeated_context_markdown_summary(report)
+        self.assertIn("**Result: FAIL**", md)
+        self.assertIn("| Ordinary value + evidence passes | 108 |", md)
+        self.assertIn("| Combined passes | 107 |", md)
+        self.assertIn("| 2 | 0 | 0 | 0 | 0 | 35 / 36 |", md)
+        self.assertIn("| Intermittent known-by-cutoff context | 1 |", md)
+        for marker in (self.trials[0][0]["capture_id"], report["corpus_sha256"],
+                       report["cases"][0]["case_id"]):
+            self.assertNotIn(marker, md)
+        # Even an arbitrary unexpected ID containing Markdown/HTML is omitted.
+        pairs = deepcopy(self.trials)
+        row = pairs[0][1]["contexts"][0]
+        row["case_id"] = "<script>PRIVATE_UNEXPECTED_CASE</script>"
+        partial = self.grade(pairs, require_known_context=True)
+        md = repeated_context_markdown_summary(partial)
+        self.assertIn("Coverage: incomplete.", md)
+        self.assertIn("| 1 | 0 | 0 | 1 | 1 |", md)
+        self.assertIn("Not computed:", md)
+        self.assertNotIn("PRIVATE_UNEXPECTED_CASE", md)
+        self.assertNotIn("Intermittent combined pass", md)
+        empty = repeated_context_markdown_summary(self.grade([]))
+        self.assertIn("**Result: FAIL**", empty)
+        self.assertIn("Capture pairs: 0 / 3 expected.", empty)
+        self.assertIn("Not computed:", empty)
+        self.assertNotIn("Intermittent known-by-cutoff context", empty)
+        clean = repeated_context_markdown_summary(self.grade(
+            capture_trials(self.rows, inject_failure=False), require_known_context=True))
+        self.assertIn("**Result: PASS**", clean)
+        self.assertIn("| Always passed | 36 |", clean)
+
+    def test_markdown_cli_preserves_exit_codes_and_json_default(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = []
+            for i,pair in enumerate(self.trials):
+                for j,artifact in enumerate(pair):
+                    path = Path(tmp)/f"{i}-{j}.json"
+                    path.write_text(json.dumps(artifact))
+                    paths.append(str(path))
+            base = [sys.executable, "-m", "asof_guard", "repeat-context",
+                    "examples/corpus.json"]
+            for selected, flags, expected in (
+                (paths, [], 0), (paths, ["--require-known-context"], 1),
+                (paths[:-2], [], 1), (paths[:-1], [], 2),
+                (paths[:2]*3, [], 2),
+            ):
+                args = base + selected + ["--trials", "3"] + flags
+                original = subprocess.run(args, cwd=ROOT, capture_output=True)
+                md = subprocess.run(args+["--format", "markdown"], cwd=ROOT, capture_output=True)
+                self.assertEqual(original.returncode, expected, original.stderr)
+                self.assertEqual(md.returncode, expected, md.stderr)
+                if expected == 2:
+                    self.assertEqual(md.stdout, b"")
+                else:
+                    self.assertEqual(json.loads(original.stdout)["all_passed"], expected == 0)
+                    self.assertIn(b"**Result: PASS**" if expected==0 else b"**Result: FAIL**",
+                                  md.stdout)

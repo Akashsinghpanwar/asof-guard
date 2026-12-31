@@ -452,3 +452,65 @@ def context_comparison_junit_xml(report: dict[str, Any]) -> str:
         node.attrib.update(tests=str(tests), failures=str(failures), errors="0", skipped="0")
     ET.indent(root, space="  ")
     return ET.tostring(root, encoding="unicode", xml_declaration=True)
+
+
+def repeated_context_markdown_summary(report: dict[str, Any]) -> str:
+    """Render a trusted repeated-context result as aggregate-only CI Markdown.
+
+    Deliberately omit digests, case keys, query data, capture IDs, raw output,
+    and both missing/unexpected ID lists. Counts can still be sensitive.
+    """
+    status = "PASS" if report["all_passed"] else "FAIL"
+    strict = report["require_known_context"]
+    summary = report["summary"]
+    lines = [
+        "# AsOf Guard repeated evidence + context gate", "",
+        f"**Result: {status}**", "",
+        f"Capture pairs: {report['observed_trials']} / {report['expected_trials']} expected.",
+        f"Distinct matched capture pairs: {report['tagged_trials']}.",
+        f"Expected cases per trial: {report['expected_cases_per_trial']}.",
+        f"Combined rows: {report['observed_rows']} / {report['expected_rows']} expected.",
+        f"Coverage: {'complete' if report['coverage_complete'] else 'incomplete'}.", "",
+        "| Observation metric | Count |", "| --- | ---: |",
+    ]
+    metrics = [
+        ("Observed responses", "total"), ("Correct values", "value_correct"),
+        ("Correct evidence", "evidence_correct"),
+        ("Ordinary value + evidence passes", "base_passed"),
+        ("Context membership passes", "citations_in_context"),
+    ]
+    if strict:
+        metrics.append(("Known-by-cutoff context passes", "known_context_passed"))
+    metrics.append(("Combined passes", "passed"))
+    lines.extend(f"| {label} | {summary[key]} |" for label, key in metrics)
+    lines.extend(["", "Strict knowledge gate: enabled." if strict else
+                  "Strict knowledge gate: disabled (membership only).", "",
+                  "## Trial coverage", "",
+                  "| Trial | Observation missing | Observation unexpected | Context missing | Context unexpected | Combined passes |",
+                  "| ---: | ---: | ---: | ---: | ---: | ---: |"])
+    for row in report["trial_results"]:
+        obs, ctx = row["observation_coverage"], row["context_coverage"]
+        lines.append(
+            f"| {row['trial']} | {len(obs['missing_case_ids'])} | "
+            f"{len(obs['unexpected_case_ids'])} | {len(ctx['missing_case_ids'])} | "
+            f"{len(ctx['unexpected_case_ids'])} | {row['summary']['passed']} / {row['summary']['total']} |"
+        )
+    lines.extend(["", "## Per-case stability", ""])
+    stability = report["stability"]
+    if not report["coverage_complete"] or stability is None:
+        lines.append("Not computed: exact trial count and complete coverage of both captures are required.")
+    else:
+        lines.extend(["| Stability metric | Cases |", "| --- | ---: |"])
+        dimensions = [
+            ("Always passed", "always_passed"), ("Never passed", "never_passed"),
+            ("Intermittent combined pass", "intermittent_full"),
+            ("Intermittent correct value", "intermittent_value"),
+            ("Intermittent correct evidence", "intermittent_evidence"),
+            ("Intermittent membership", "intermittent_membership"),
+        ]
+        if strict:
+            dimensions.append(("Intermittent known-by-cutoff context", "intermittent_knowledge"))
+        lines.extend(f"| {label} | {stability[key]} |" for label, key in dimensions)
+    lines.extend(["", "Matching distinct capture IDs catch accidental reuse, not proof of independent model calls.",
+                  "Aggregate counts may still be sensitive; review before sharing."])
+    return "\n".join(lines) + "\n"

@@ -19,7 +19,7 @@ from .demo import demo_report, render_demo, context_demo_report, render_context_
 from .suite import grade_suite
 from .schema import response_schema
 from .compare import compare_suites, compare_context_suites
-from .report import junit_xml, markdown_summary, comparison_junit_xml, comparison_markdown_summary, context_junit_xml, context_markdown_summary, context_comparison_junit_xml, context_comparison_markdown_summary
+from .report import junit_xml, markdown_summary, comparison_junit_xml, comparison_markdown_summary, context_junit_xml, context_markdown_summary, context_comparison_junit_xml, context_comparison_markdown_summary, repeated_context_markdown_summary
 
 
 def load(path):
@@ -160,6 +160,8 @@ def main(argv=None):
     repeated_context.add_argument("--max-rows", type=int, default=200000, help="aggregate observation and context row limit")
     repeated_context.add_argument("--plan", help="use the same explicit trusted query plan")
     repeated_context.add_argument("--require-known-context", action="store_true")
+    repeated_context.add_argument("--format", choices=("json", "markdown"), default="json",
+                                  help="aggregate-only Markdown for CI review")
     compare = subs.add_parser("compare", help="compare two complete captured suites for new regressions")
     compare.add_argument("corpus")
     compare.add_argument("baseline")
@@ -293,7 +295,10 @@ def main(argv=None):
                                                   limit=args.limit, max_rows=args.max_rows,
                                                   query_plan=query_plan,
                                                   require_known_context=args.require_known_context)
-            emit(report)
+            if args.format == "markdown":
+                _write_stdout(repeated_context_markdown_summary(report), end="")
+            else:
+                emit(report)
             return 0 if report["all_passed"] else 1
         if args.command == "compare-context":
             report = compare_context_suites(corpus, load(args.baseline), load(args.baseline_contexts),

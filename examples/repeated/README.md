@@ -81,7 +81,13 @@ coverage are incomplete, it omits stability entirely. It separates
 intermittent value, citation, membership, strict knowledge and full passes.
 Use `--require-known-context` only when all recorded context evidence IDs
 are independently catalogued, otherwise run membership alone.
-The report is local JSON including case keys; review before sharing.
+The default report is local JSON including case keys; review before sharing.
+For a CI job summary, append `--format markdown` to the same command and
+redirect to a local Markdown file (or the GitHub Actions job summary). It
+includes aggregate coverage, per-trial pass counts and intermittent cases,
+without case keys, capture IDs, digests or raw details. Counts may still
+be sensitive. The exit codes remain identical (0 pass, 1 gate failure,
+2 invalid contract with no report).
 `--max-rows` caps planned and actual combined observation and context row
 counts (not file bytes or per-row source counts).
 

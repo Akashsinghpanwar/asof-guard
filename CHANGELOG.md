@@ -2,6 +2,8 @@
 
 ## 0.5.0.dev0 (unreleased)
 
+- Repeated context gate offers aggregate-only Markdown for CI, showing both coverage scopes and intermittent failures without raw identifiers or digests.
+
 - Document tested project-local skill installation for Codex and Claude Code using a pinned skills CLI and skill commit, with telemetry disabled.
 
 - Repeated context SDK and CLI gates require distinct paired capture IDs and complete observation/context coverage; one planted future leak fails the strict gate despite 108/108 ordinary passes.
