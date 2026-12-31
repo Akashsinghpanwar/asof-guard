@@ -60,3 +60,25 @@ configure external distribution until the maintainer approves the exact
 destination, package name/version and artifact set. After a successful
 publication, verify package metadata and a clean installation from the
 public registry before adding a registry installation command to the README.
+
+## 3. Optional GitHub Marketplace listing
+
+The repository already ships a public composite action with no external
+runtime dependencies or model calls. Its name, metadata and branding are
+prepared for review, but no Marketplace listing is claimed. Verify the
+action name is available in GitHub's release form, confirm the repository
+meets its current requirements and review the listing category and exact
+release commit. The repository owner must accept any required Marketplace
+Developer Agreement and complete authentication themselves.
+
+Proposed listing: **AsOf Guard evidence regression**. Testing use case:
+fail CI when historical AI answers cite the wrong version, omit required
+evidence, or include information unavailable at the requested cutoff.
+The README's quickstart and strict starter show controlled fixtures, not
+production model-accuracy claims. Choose a testing or CI category from the
+available options, not an AI accuracy or security certification claim.
+
+Use the [official Marketplace publication guide](https://docs.github.com/en/actions/how-tos/create-and-publish-actions/publish-in-github-marketplace)
+and [action metadata reference](https://docs.github.com/en/actions/reference/workflows-and-actions/metadata-syntax).
+Separate approval is required for the specific release and public listing;
+never change an existing release's tag or publish simply to test eligibility.

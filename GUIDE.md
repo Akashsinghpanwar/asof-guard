@@ -317,7 +317,7 @@ It performs no model calls and doesn't install runtime dependencies.
   with:
     python-version: '3.12'
 # Your application's test step generates observations.json here.
-- uses: Akashsinghpanwar/asof-guard@291c1281543d372da00f3e67bb80bdb73155ee06
+- uses: Akashsinghpanwar/asof-guard@2eef3156a2f434d6dd2fd8616a66b4baf61801bf
   with:
     corpus: corpus.json
     observations: observations.json
@@ -325,14 +325,34 @@ It performs no model calls and doesn't install runtime dependencies.
     limit: '10000'
 ```
 
-This action is pinned to a [verified CI-green commit](https://github.com/Akashsinghpanwar/asof-guard/actions/runs/51971878060),
-not the initial v0.1.0 tag. It always enforces complete boundary coverage and fails the job
+This action is pinned to the immutable commit of [v0.4.0](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.4.0).
+It always enforces complete boundary coverage by default and fails the job
 on wrong or absent evidence. A valid but failing suite writes the JUnit
 report and exits 1. Invalid input exits 2 without a report. Paths must be
 files within the checked-out workspace; choose a fresh report path in an
 existing directory. The action refuses to overwrite existing files, logs
 only counts and does not automatically upload artifacts. Keep input data
 and reports within the intended trust boundary.
+
+To gate future or unknown evidence in the actual model context, supply both
+acquisition-matched capture files. The [strict starter](examples/strict_starter/README.md)
+contains a complete runnable example with the same pinned release.
+
+```yaml
+- uses: Akashsinghpanwar/asof-guard@2eef3156a2f434d6dd2fd8616a66b4baf61801bf
+  with:
+    corpus: corpus.json
+    observations: observations.json
+    contexts: contexts.json
+    require-known-context: 'true'
+    require-capture-id: 'true'
+    report: strict-report.xml
+    markdown-report: strict-report.md
+```
+
+The action works directly from the repository; neither a Marketplace listing
+nor PyPI installation is required. It checks structured captured evidence, not
+textual entailment or general model accuracy.
 
 ### Use AsOf Guard inside Promptfoo
 

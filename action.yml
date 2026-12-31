@@ -1,5 +1,8 @@
 name: AsOf Guard evidence regression
-description: Fail CI on incorrect or missing point-in-time citations in a captured regression suite
+description: Test historical AI citations and model context for wrong versions and future evidence in CI
+branding:
+  icon: shield
+  color: blue
 inputs:
   corpus:
     description: Trusted source manifest JSON path in the checked-out workspace

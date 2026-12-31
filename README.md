@@ -181,7 +181,7 @@ application-specific regression queries. [Explain individual citation failures](
 
 | If you use… | Start here |
 | --- | --- |
-| GitHub Actions / CI | [Copyable v0.3.0 context starter kit](examples/starter/README.md), [JUnit, Markdown and composite action](GUIDE.md#publish-regression-reports-in-ci) |
+| GitHub Actions / CI | [Copyable v0.4.0 strict starter](examples/strict_starter/README.md), [direct composite action](GUIDE.md#add-a-ci-gate-with-the-github-composite-action) |
 | Existing tests | [pytest](examples/PYTEST.md), [paired regression gate](GUIDE.md#compare-candidate-and-baseline-without-hiding-regressions) |
 | Temporal retrieval metrics | [TempoEval](examples/TEMPOEVAL.md), [Ragas paired knowledge gate](examples/RAGAS.md) (development) |
 | Agent frameworks | [LangChain](examples/LANGCHAIN.md), [Promptfoo](examples/PROMPTFOO.md), [Haystack BM25 + rendered prompt](examples/HAYSTACK.md) (development) |

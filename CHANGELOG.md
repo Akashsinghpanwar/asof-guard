@@ -2,6 +2,8 @@
 
 ## 0.5.0.dev0 (unreleased)
 
+- Clarify the pinned v0.4.0 direct GitHub Action entry points, add action branding and document optional Marketplace release review.
+
 - Repeated context gate offers aggregate-only Markdown for CI, showing both coverage scopes and intermittent failures without raw identifiers or digests.
 
 - Document tested project-local skill installation for Codex and Claude Code using a pinned skills CLI and skill commit, with telemetry disabled.
