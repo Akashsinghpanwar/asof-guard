@@ -26,6 +26,10 @@ inputs:
     description: Require all actual context IDs known by the query cutoff; requires contexts; true or false
     required: false
     default: 'false'
+  require-eligible-fact-context:
+    description: Reject ineligible same-fact context revisions; implies require-known-context; requires contexts
+    required: false
+    default: 'false'
   require-capture-id:
     description: Require matching capture IDs in every context pair; true or false
     required: false
@@ -59,6 +63,7 @@ runs:
         ASOF_BASELINE: ${{ inputs.baseline }}
         ASOF_BASELINE_CONTEXTS: ${{ inputs['baseline-contexts'] }}
         ASOF_REQUIRE_KNOWN_CONTEXT: ${{ inputs['require-known-context'] }}
+        ASOF_REQUIRE_ELIGIBLE_FACT_CONTEXT: ${{ inputs['require-eligible-fact-context'] }}
         ASOF_REQUIRE_CAPTURE_ID: ${{ inputs['require-capture-id'] }}
         ASOF_REPORT: ${{ inputs.report }}
         ASOF_MARKDOWN_REPORT: ${{ inputs['markdown-report'] }}

@@ -2,6 +2,8 @@
 
 ## 0.6.0.dev0 (unreleased)
 
+- Optional same-fact context eligibility gate across absolute, paired, repeated and GitHub Action checks; detects already-known obsolete or not-effective target-fact evidence, without changing default background policy.
+
 - Import Chat Completions Batch output with endpoint-bound query IDs and strict single-choice completed-text validation; retain independent context pairing and backward-compatible Responses batch IDs.
 
 - Add an offline Git history replay showing why commit timestamps and all-ref search cannot replace independent publication history; the strict context gate detects unpublished drafts even with correct citations.

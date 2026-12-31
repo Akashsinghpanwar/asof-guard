@@ -39,6 +39,7 @@ def compare_context_suites(corpus: Corpus, baseline: dict[str, Any], baseline_co
                            candidate: dict[str, Any], candidate_contexts: dict[str, Any], *,
                            limit: int = 10000, query_plan: dict[str, Any] | None = None,
                            require_known_context: bool = False,
+                           require_eligible_fact_context: bool = False,
                            require_capture_id: bool = False) -> dict[str, Any]:
     """Gate newly failing value, evidence or context membership per matched case.
 
@@ -53,9 +54,11 @@ def compare_context_suites(corpus: Corpus, baseline: dict[str, Any], baseline_co
     block a paired comparison.
     """
     old = grade_context_suite(corpus, baseline, baseline_contexts, limit=limit, query_plan=query_plan,
-                              require_known_context=require_known_context, require_capture_id=require_capture_id)
+                              require_known_context=require_known_context, require_eligible_fact_context=require_eligible_fact_context,
+                              require_capture_id=require_capture_id)
     new = grade_context_suite(corpus, candidate, candidate_contexts, limit=limit, query_plan=query_plan,
-                              require_known_context=require_known_context, require_capture_id=require_capture_id)
+                              require_known_context=require_known_context, require_eligible_fact_context=require_eligible_fact_context,
+                              require_capture_id=require_capture_id)
     _require_distinct_acquisitions(baseline, candidate)
     keys = ("observation_coverage", "context_coverage")
     report = {
@@ -71,9 +74,12 @@ def compare_context_suites(corpus: Corpus, baseline: dict[str, Any], baseline_co
     if old.get("matched_capture_id") or new.get("matched_capture_id"):
         report["matched_capture_ids"] = {"baseline": bool(old.get("matched_capture_id")),
                                          "candidate": bool(new.get("matched_capture_id"))}
-    if require_known_context:
+    if old.get("require_known_context"):
         report["require_known_context"] = True
         dimensions += (("knowledge", "context_knowledge_ok"),)
+    if old.get("require_eligible_fact_context"):
+        report["require_eligible_fact_context"] = True
+        dimensions += (("fact_eligibility", "context_fact_eligibility_ok"),)
     return _paired_transitions(report, old, new, dimensions + (("full", "passed"),))
 
 

@@ -195,6 +195,8 @@ def context_junit_xml(report: dict[str, Any]) -> str:
         prop("matched_capture_id", True)
     if report.get("require_known_context"):
         prop("require_known_context", True)
+    if report.get("require_eligible_fact_context"):
+        prop("require_eligible_fact_context", True)
     for key, value in report["summary"].items():
         prop("summary." + key, value)
     tests = failures = 0
@@ -275,6 +277,11 @@ def context_markdown_summary(report: dict[str, Any]) -> str:
                      f"| All visible evidence IDs known by cutoff | {summary['known_context_passed']} |")
         lines.insert(lines.index("Membership includes captured abstentions with no citations. It does not prove causal use."),
                      "Strict knowledge gate enabled: unknown and future context IDs fail.")
+    if report.get("require_eligible_fact_context"):
+        lines.insert(lines.index(f"| Combined passes | {summary['passed']} |"),
+                     f"| All same-fact context revisions eligible | {summary['eligible_fact_context_passed']} |")
+        lines.insert(lines.index("Membership includes captured abstentions with no citations. It does not prove causal use."),
+                     "Strict fact-eligibility gate also rejects known but ineligible same-fact context.")
     if report.get("matched_capture_id"):
         lines.extend(["Matching capture ID verified (identifier omitted).", ""])
     if observations.get("scope") == "query_plan":
@@ -363,7 +370,13 @@ def context_comparison_markdown_summary(report: dict[str, Any]) -> str:
     if report.get("require_known_context"):
         lines.append(f"| All visible evidence IDs known by cutoff | {old['summary']['known_context_passed']} | "
                      f"{new['summary']['known_context_passed']} |")
+    if report.get("require_eligible_fact_context"):
+        lines.append(f"| All same-fact context revisions eligible | {old['summary']['eligible_fact_context_passed']} | "
+                     f"{new['summary']['eligible_fact_context_passed']} |")
+    if report.get("require_known_context"):
         lines.extend(["", "Strict knowledge gate enabled on both captures."])
+    if report.get("require_eligible_fact_context"):
+        lines.extend(["", "Strict fact-eligibility gate enabled on both captures."])
     lines.extend(["", "## Coverage", ""])
     if "matched_capture_ids" in report:
         matches = report["matched_capture_ids"]
@@ -387,12 +400,16 @@ def context_comparison_markdown_summary(report: dict[str, Any]) -> str:
         dimensions = [("Value", "value"), ("Evidence", "evidence"), ("Context membership", "context")]
         if report.get("require_known_context"):
             dimensions.append(("Context knowledge", "knowledge"))
+        if report.get("require_eligible_fact_context"):
+            dimensions.append(("Same-fact context eligibility", "fact_eligibility"))
         for label, name in dimensions + [("Combined pass", "full")]:
             count = report["transitions"][name]
             lines.append(f"| {label} | {count['improved']} | {count['regressed']} | {count['unchanged']} |")
         lines.extend(["", "A new value, evidence or membership failure fails the gate even if aggregate scores stay equal."])
         if report.get("require_known_context"):
             lines.append("New context knowledge failures also fail the gate, including uncited evidence.")
+        if report.get("require_eligible_fact_context"):
+            lines.append("New ineligible same-fact context failures also fail the gate.")
     return "\n".join(lines) + "\n"
 
 
@@ -425,6 +442,9 @@ def context_comparison_junit_xml(report: dict[str, Any]) -> str:
     if report.get("require_known_context"):
         prop("require_known_context", True)
         dimensions += ("knowledge",)
+    if report.get("require_eligible_fact_context"):
+        prop("require_eligible_fact_context", True)
+        dimensions += ("fact_eligibility",)
     for side in ("baseline", "candidate"):
         item = report[side]
         for key, value in item["summary"].items():
@@ -481,11 +501,15 @@ def repeated_context_markdown_summary(report: dict[str, Any]) -> str:
     ]
     if strict:
         metrics.append(("Known-by-cutoff context passes", "known_context_passed"))
+    if report.get("require_eligible_fact_context"):
+        metrics.append(("Same-fact eligible context passes", "eligible_fact_context_passed"))
     metrics.append(("Combined passes", "passed"))
     lines.extend(f"| {label} | {summary[key]} |" for label, key in metrics)
     lines.extend(["", "Strict knowledge gate: enabled." if strict else
-                  "Strict knowledge gate: disabled (membership only).", "",
-                  "## Trial coverage", "",
+                  "Strict knowledge gate: disabled (membership only).", ""])
+    if report.get("require_eligible_fact_context"):
+        lines.extend(["Strict same-fact context eligibility gate: enabled.", ""])
+    lines.extend(["## Trial coverage", "",
                   "| Trial | Observation missing | Observation unexpected | Context missing | Context unexpected | Combined passes |",
                   "| ---: | ---: | ---: | ---: | ---: | ---: |"])
     for row in report["trial_results"]:
@@ -510,6 +534,8 @@ def repeated_context_markdown_summary(report: dict[str, Any]) -> str:
         ]
         if strict:
             dimensions.append(("Intermittent known-by-cutoff context", "intermittent_knowledge"))
+        if report.get("require_eligible_fact_context"):
+            dimensions.append(("Intermittent same-fact eligibility", "intermittent_fact_eligibility"))
         lines.extend(f"| {label} | {stability[key]} |" for label, key in dimensions)
     lines.extend(["", "Matching distinct capture IDs catch accidental reuse, not proof of independent model calls.",
                   "Aggregate counts may still be sensitive; review before sharing."])

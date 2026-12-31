@@ -447,3 +447,43 @@ matching status, not the actual ID. Invalid or mismatched IDs fail before
 grading and produce no reports. Existing untagged captures remain compatible
 unless the requirement is enabled. The IDs prevent accidental file mixups,
 not deliberate tampering or proof that a model saw the recorded data.
+
+## Reject known but ineligible same-fact context (development)
+
+A retriever can return an old, already-known policy revision alongside the
+correct one. The answer and citation can both be correct; the ordinary
+membership and strict knowledge-cutoff gates intentionally allow historical
+background. If your **application explicitly promises only eligible
+revisions of the requested fact**, opt in to the stronger gate:
+
+```sh
+asof-guard context-suite corpus.json observations.json contexts.json \
+  --require-eligible-fact-context --format markdown
+asof-guard compare-context corpus.json baseline.json baseline-context.json \
+  candidate.json candidate-context.json --require-eligible-fact-context --format junit
+asof-guard repeat-context corpus.json run1.json run1-context.json \
+  run2.json run2-context.json --trials 2 --require-eligible-fact-context --format markdown
+```
+
+Use the same `--plan` on both captures if applicable. Python:
+`grade_context_suite(..., require_eligible_fact_context=True)`,
+`compare_context_suites(..., require_eligible_fact_context=True)`, or
+`grade_repeated_context_suites(..., require_eligible_fact_context=True)`.
+The development composite action supports
+`require-eligible-fact-context: 'true'` with the same context capture inputs.
+It requires contexts and also enables the global known-context gate; this
+option is **not** in the released v0.5.0 wheel or action.
+
+The global gate rejects unknown or future IDs anywhere. The additional
+fact-eligibility dimension rejects visible, catalogued IDs of the queried
+fact that are outside its effective or knowledge interval. Known evidence
+for other facts can remain as background. It does not prohibit multiple
+eligible but conflicting records: ordinary reference resolution still
+decides whether to abstain. A failing same-fact dimension reports
+`INELIGIBLE_FACT_CONTEXT`; comparison detects newly failing
+`fact_eligibility` transitions and repeat reports intermittent failures.
+Raw JSON contains the ineligible IDs, whereas Markdown and JUnit omit
+them. This is a strict ID-based capture policy, not proof of causal use,
+textual entailment, or a general stale-memory ban.
+
+[Reproduce the eight-case synthetic memory contrast](agent_memory/README.md#known-but-obsolete-memories-development).

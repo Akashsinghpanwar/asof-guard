@@ -18,10 +18,20 @@ def _context_ids(values: Any) -> list[str]:
     return ids
 
 
+def _context_policy(require_known_context: bool, require_eligible_fact_context: bool) -> bool:
+    if type(require_known_context) is not bool:
+        raise ContractError("require_known_context must be boolean")
+    if type(require_eligible_fact_context) is not bool:
+        raise ContractError("require_eligible_fact_context must be boolean")
+    # The stronger policy always includes the global no-future/unknown gate.
+    return require_known_context or require_eligible_fact_context
+
+
 def grade_context_suite(corpus: Corpus, observations: dict[str, Any],
                         contexts: dict[str, Any], *, limit: int = 10000,
                         query_plan: dict[str, Any] | None = None,
                         require_known_context: bool = False,
+                        require_eligible_fact_context: bool = False,
                         require_capture_id: bool = False) -> dict[str, Any]:
     """Require eligible citations AND membership in the actual model context.
 
@@ -42,9 +52,15 @@ def grade_context_suite(corpus: Corpus, observations: dict[str, Any],
     context: earlier revisions and previously announced future policies
     may legitimately be included as background. It cannot inspect text
     that was not represented in the independently captured IDs.
+
+    Opt in to require_eligible_fact_context only if the application promises
+    that every visible ID for the queried fact is eligible at both dates.
+    This implies the global knowledge gate and also rejects known but stale,
+    superseded, or not-effective same-fact records. Known other-fact background
+    may remain. Do not enable for applications intentionally showing history
+    or alternatives. Multiple eligible records may still be ambiguous.
     """
-    if type(require_known_context) is not bool:
-        raise ContractError("require_known_context must be boolean")
+    require_known_context = _context_policy(require_known_context, require_eligible_fact_context)
     fields(contexts, {"corpus_sha256", "contexts"}, {"capture_id"})
     bound = check_capture_pair(observations, contexts, require_capture_id)
     if contexts["corpus_sha256"] != corpus.sha256:
@@ -96,8 +112,21 @@ def grade_context_suite(corpus: Corpus, observations: dict[str, Any],
             knowledge = {"context_knowledge_ok": present and not unknown and not future,
                          "unknown_context_source_ids": unknown,
                          "future_context_source_ids": future}
-        results.append({**result, **knowledge, "base_passed": result["passed"],
-                        "passed": result["passed"] and membership_ok and knowledge.get("context_knowledge_ok", True),
+        eligibility = {}
+        if require_eligible_fact_context:
+            # The global gate above covers unknown and not-yet-known IDs.
+            # This separate dimension reports only same-fact interval violations.
+            ineligible = sorted(source_id for source_id in visible & corpus.by_id.keys()
+                                if corpus.by_id[source_id].fact == query.fact
+                                and not corpus.by_id[source_id].eligible(query))
+            if ineligible:
+                issues.append("INELIGIBLE_FACT_CONTEXT")
+            eligibility = {"context_fact_eligibility_ok": present and not ineligible,
+                           "ineligible_fact_context_source_ids": ineligible}
+        results.append({**result, **knowledge, **eligibility, "base_passed": result["passed"],
+                        "passed": (result["passed"] and membership_ok
+                                   and knowledge.get("context_knowledge_ok", True)
+                                   and eligibility.get("context_fact_eligibility_ok", True)),
                         "context_present": present, "citations_in_context": membership_ok,
                         "citations_missing_from_context": absent, "issues": sorted(set(issues))})
 
@@ -115,4 +144,7 @@ def grade_context_suite(corpus: Corpus, observations: dict[str, Any],
     if require_known_context:
         report["require_known_context"] = True
         report["summary"]["known_context_passed"] = sum(r["context_knowledge_ok"] for r in results)
+    if require_eligible_fact_context:
+        report["require_eligible_fact_context"] = True
+        report["summary"]["eligible_fact_context_passed"] = sum(r["context_fact_eligibility_ok"] for r in results)
     return report

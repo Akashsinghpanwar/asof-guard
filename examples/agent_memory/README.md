@@ -72,3 +72,52 @@ production memory implementation, an integration with a specific memory
 service, or a privacy/access-control audit. The ledger and context capture
 must be independently trustworthy. The contract has calendar-day resolution,
 not sub-day ordering.
+
+## Known but obsolete memories (development)
+
+What if your AI receives only memories that were already recorded by the
+cutoff, but also gets obsolete memories for the same question? The ordinary
+answer, citation and global knowledge-cutoff checks all pass on this new
+counterfactual. Applications that promise *only eligible versions of the
+queried fact* can opt in to a stricter gate.
+
+From the current development checkout:
+
+```sh
+python -m examples.agent_memory.known_history --write /tmp/asof-memory-known
+python -m asof_guard context-suite /tmp/asof-memory-known/corpus.json \
+  /tmp/asof-memory-known/stale.json /tmp/asof-memory-known/stale-context.json \
+  --plan /tmp/asof-memory-known/plan.json --require-known-context
+# Exit 0; 8/8 passes.
+python -m asof_guard context-suite /tmp/asof-memory-known/corpus.json \
+  /tmp/asof-memory-known/stale.json /tmp/asof-memory-known/stale-context.json \
+  --plan /tmp/asof-memory-known/plan.json --require-eligible-fact-context
+# Exit 1; 1/8 passes despite 8/8 correct answers and citations.
+```
+
+| Context supplied | Ordinary evidence | Known-by-cutoff | Same-fact eligibility + known-by-cutoff |
+| --- | ---: | ---: | ---: |
+| Only eligible target-fact memory + known other-fact background | 8/8 | 8/8 | 8/8 |
+| All already-known memories for that fact + the same background | 8/8 | 8/8 | 1/8 |
+
+No future IDs were added in the second row. The additional seven failures
+are obsolete or not-effective target-fact revisions. This is a scripted
+scenario, not a measured rate of real AI errors. Historical context may be
+legitimate, so enable the optional policy only where appropriate.
+
+To check the existing frozen refund policy and PEP 719 archive with the
+same independent counterfactual:
+
+```sh
+python -m examples.agent_memory.known_history --archives
+```
+
+| Fixture (all already-known same-fact versions supplied) | Known-by-cutoff passes | Stronger same-fact passes |
+| --- | ---: | ---: |
+| Synthetic refund policy | 36/36 | 16/36 |
+| Frozen PEP 719 archive | 132/132 | 24/132 |
+
+All 168 ordinary value and exact-citation checks pass. This deliberately
+includes earlier editions after supersession or before their effective
+scope. These counts demonstrate the optional policy on curated fixtures,
+not a measured failure rate of actual RAG systems.

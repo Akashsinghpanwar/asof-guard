@@ -532,3 +532,7 @@ or unreleased research is included. AI assistance was used in development;
 the maintainer is responsible for reviewing and validating changes.
 
 MIT licensed.
+
+### Optional same-fact eligibility policy (development)
+
+For applications that promise only eligible versions of the queried fact, the development CLI and action support `require-eligible-fact-context`, implying the global no-future/unknown context gate. See [the policy and exact offline example](examples/CONTEXT.md#reject-known-but-ineligible-same-fact-context-development). Existing v0.5.0 installs do not have this option.

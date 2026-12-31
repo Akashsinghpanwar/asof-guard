@@ -144,6 +144,8 @@ def main(argv=None):
                                  help="require matching opaque capture IDs in each pair")
     context_suite.add_argument("--require-known-context", action="store_true",
                                help="reject unknown or not-yet-known IDs anywhere in captured context")
+    context_suite.add_argument("--require-eligible-fact-context", action="store_true",
+                               help="also reject ineligible revisions for the queried fact; implies known context")
     context_suite.add_argument("--format", choices=("json", "junit", "markdown"), default="json")
     repeated = subs.add_parser("repeat-suite", help="gate independently captured repeated runs on exact coverage")
     repeated.add_argument("corpus")
@@ -162,6 +164,8 @@ def main(argv=None):
     repeated_context.add_argument("--max-rows", type=int, default=200000, help="aggregate observation and context row limit")
     repeated_context.add_argument("--plan", help="use the same explicit trusted query plan")
     repeated_context.add_argument("--require-known-context", action="store_true")
+    repeated_context.add_argument("--require-eligible-fact-context", action="store_true",
+                                  help="also reject ineligible revisions for the queried fact; implies known context")
     repeated_context.add_argument("--format", choices=("json", "markdown"), default="json",
                                   help="aggregate-only Markdown for CI review")
     compare = subs.add_parser("compare", help="compare two complete captured suites for new regressions")
@@ -180,6 +184,8 @@ def main(argv=None):
                                  help="require matching opaque capture IDs in each pair")
     context_compare.add_argument("--require-known-context", action="store_true",
                                  help="gate new unknown or future evidence in captured context")
+    context_compare.add_argument("--require-eligible-fact-context", action="store_true",
+                                 help="gate new ineligible same-fact context; implies known context")
     context_compare.add_argument("--format", choices=("json", "junit", "markdown"), default="json")
     args = p.parse_args(argv)
     try:
@@ -274,7 +280,9 @@ def main(argv=None):
             return 0 if report["grade"]["passed"] else 1
         if args.command == "context-suite":
             report = grade_context_suite(corpus, load(args.observations), load(args.contexts), limit=args.limit, query_plan=query_plan,
-                                         require_known_context=args.require_known_context, require_capture_id=args.require_capture_id)
+                                         require_known_context=args.require_known_context,
+                                         require_eligible_fact_context=args.require_eligible_fact_context,
+                                         require_capture_id=args.require_capture_id)
             if args.format == "junit":
                 _write_stdout(context_junit_xml(report))
             elif args.format == "markdown":
@@ -296,7 +304,8 @@ def main(argv=None):
             report = grade_repeated_context_suites(corpus, pairs, expected_trials=args.trials,
                                                   limit=args.limit, max_rows=args.max_rows,
                                                   query_plan=query_plan,
-                                                  require_known_context=args.require_known_context)
+                                                  require_known_context=args.require_known_context,
+                                                  require_eligible_fact_context=args.require_eligible_fact_context)
             if args.format == "markdown":
                 _write_stdout(repeated_context_markdown_summary(report), end="")
             else:
@@ -306,7 +315,9 @@ def main(argv=None):
             report = compare_context_suites(corpus, load(args.baseline), load(args.baseline_contexts),
                                             load(args.candidate), load(args.candidate_contexts),
                                             limit=args.limit, query_plan=query_plan,
-                                            require_known_context=args.require_known_context, require_capture_id=args.require_capture_id)
+                                            require_known_context=args.require_known_context,
+                                            require_eligible_fact_context=args.require_eligible_fact_context,
+                                            require_capture_id=args.require_capture_id)
             if args.format == "junit":
                 _write_stdout(context_comparison_junit_xml(report))
             elif args.format == "markdown":

@@ -95,6 +95,7 @@ def grade_repeated_context_suites(
     corpus: Corpus, trials: list[tuple[dict[str, Any], dict[str, Any]]], *,
     expected_trials: int, limit: int = 10000, max_rows: int = 200000,
     query_plan: dict[str, Any] | None = None, require_known_context: bool = False,
+    require_eligible_fact_context: bool = False,
 ) -> dict[str, Any]:
     """Grade repeated independently captured answer/context pairs.
 
@@ -103,15 +104,14 @@ def grade_repeated_context_suites(
     max_rows counts both observation and context rows; not bytes or tokens.
     IDs detect accidental replay, not proof of independent acquisition.
     """
-    from .context import grade_context_suite
+    from .context import grade_context_suite, _context_policy
     from .identity import check_capture_pair
 
     if type(expected_trials) is not int or expected_trials < 2:
         raise ContractError("expected_trials must be an integer of at least two")
     if type(max_rows) is not int or max_rows < 1:
         raise ContractError("max_rows must be a positive integer")
-    if type(require_known_context) is not bool:
-        raise ContractError("require_known_context must be boolean")
+    require_known_context = _context_policy(require_known_context, require_eligible_fact_context)
     if not isinstance(trials, list):
         raise ContractError("trials must be a list of observation/context pairs")
     cases = _planned_cases(corpus, query_plan, limit=limit)
@@ -146,6 +146,8 @@ def grade_repeated_context_suites(
     }
     if require_known_context:
         dimensions["known_context_passed"] = "context_knowledge_ok"
+    if require_eligible_fact_context:
+        dimensions["eligible_fact_context_passed"] = "context_fact_eligibility_ok"
     totals = dict.fromkeys(("total", *dimensions), 0)
     counts = {case["case_id"]: {**dict.fromkeys(dimensions, 0), "failed_trials": []}
               for case in cases}
@@ -154,6 +156,7 @@ def grade_repeated_context_suites(
         report = grade_context_suite(
             corpus, observations, contexts, limit=limit, query_plan=query_plan,
             require_capture_id=True, require_known_context=require_known_context,
+            require_eligible_fact_context=require_eligible_fact_context,
         )
         details.append({"trial": number, "summary": report["summary"],
                         "observation_coverage": report["observation_coverage"],
@@ -187,7 +190,12 @@ def grade_repeated_context_suites(
             stability["intermittent_knowledge"] = sum(
                 0 < row["known_context_passed"] < expected_trials for row in per_case
             )
+        if require_eligible_fact_context:
+            stability["intermittent_fact_eligibility"] = sum(
+                0 < row["eligible_fact_context_passed"] < expected_trials for row in per_case
+            )
     return {"corpus_sha256": corpus.sha256, "expected_trials": expected_trials,
+            **({"require_eligible_fact_context": True} if require_eligible_fact_context else {}),
             "observed_trials": len(trials), "tagged_trials": len(seen),
             "require_known_context": require_known_context,
             "expected_cases_per_trial": len(cases), "expected_rows": expected_rows,

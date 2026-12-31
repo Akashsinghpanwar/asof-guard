@@ -190,7 +190,7 @@ application-specific regression queries. [Explain individual citation failures](
 | Vector search | [Qdrant local mode and serialized context](examples/QDRANT.md), [multi-chunk version grouping](examples/QDRANT.md#multi-chunk-documents-group-before-limiting-development), [LlamaIndex](examples/LLAMAINDEX.md) |
 | SQL or search | [SQLite](examples/SQLITE.md), [FTS5 cutoff starvation](examples/FTS.md), [cache cutoff contamination](examples/CACHE.md) |
 | Versioned data | [CSV import](examples/CSV_IMPORT.md), [activation and rollback](examples/activation/README.md), [manifest audit](examples/AUDIT.md), [Git publication history](examples/git_history/README.md) |
-| AI memory and changing preferences | [Late memory updates and exact evidence](examples/agent_memory/README.md) |
+| AI memory and changing preferences | [Late updates and obsolete same-fact context](examples/agent_memory/README.md) |
 | Tool payloads | [Preserve evidence while shrinking JSON with ToolSlice](examples/cross_project/README.md) |
 | Structured model output | [Response schema](examples/RESPONSE_SCHEMA.md), [local model audit](examples/LOCAL_MODEL.md) |
 
