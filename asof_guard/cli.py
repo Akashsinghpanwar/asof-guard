@@ -13,7 +13,7 @@ from .audit import audit_corpus
 from .plan import make_query_plan
 from .delta import plan_changes
 from .history import audit_history
-from .repeat import grade_repeated_suites
+from .repeat import grade_repeated_suites, grade_repeated_context_suites
 from .explain import explain_response, render_explanation
 from .demo import demo_report, render_demo, context_demo_report, render_context_demo, knowledge_demo_report, render_knowledge_demo
 from .suite import grade_suite
@@ -152,6 +152,14 @@ def main(argv=None):
     repeated.add_argument("--plan", help="use an explicit trusted query plan")
     repeated.add_argument("--require-capture-id", action="store_true",
                           help="require distinct acquisition-time IDs on all trial files")
+    repeated_context = subs.add_parser("repeat-context", help="gate repeated independent answer/context captures")
+    repeated_context.add_argument("corpus")
+    repeated_context.add_argument("pairs", nargs="*", help="alternating observation and context JSON files")
+    repeated_context.add_argument("--trials", type=int, required=True, help="exact expected number of capture pairs")
+    repeated_context.add_argument("--limit", type=int, default=10000)
+    repeated_context.add_argument("--max-rows", type=int, default=200000, help="aggregate observation and context row limit")
+    repeated_context.add_argument("--plan", help="use the same explicit trusted query plan")
+    repeated_context.add_argument("--require-known-context", action="store_true")
     compare = subs.add_parser("compare", help="compare two complete captured suites for new regressions")
     compare.add_argument("corpus")
     compare.add_argument("baseline")
@@ -275,6 +283,16 @@ def main(argv=None):
                                            expected_trials=args.trials, limit=args.limit,
                                            max_observations=args.max_observations, query_plan=query_plan,
                                            require_capture_id=args.require_capture_id)
+            emit(report)
+            return 0 if report["all_passed"] else 1
+        if args.command == "repeat-context":
+            if len(args.pairs) % 2:
+                raise ContractError("repeat-context requires alternating observation and context files")
+            pairs = [(load(args.pairs[i]), load(args.pairs[i+1])) for i in range(0, len(args.pairs), 2)]
+            report = grade_repeated_context_suites(corpus, pairs, expected_trials=args.trials,
+                                                  limit=args.limit, max_rows=args.max_rows,
+                                                  query_plan=query_plan,
+                                                  require_known_context=args.require_known_context)
             emit(report)
             return 0 if report["all_passed"] else 1
         if args.command == "compare-context":

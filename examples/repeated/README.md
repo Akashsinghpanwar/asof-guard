@@ -55,3 +55,36 @@ appropriate. The evaluator cannot verify that files represent independent
 model calls or that the application emitted truthful source IDs.
 This is a conservative release gate, not a confidence interval, statistical
 test, or general reliability guarantee.
+
+## Repeated model-context checks (unreleased development)
+
+Even a correctly cited answer can hide **uncited future evidence** in its
+model input. Replay three separately tagged observation/context pairs from
+the same query matrix, with a single deliberate context leak in trial 2:
+
+```sh
+python -m examples.repeated.context_replay unstable-context
+python -m asof_guard repeat-context examples/corpus.json unstable-context/trial-1-observations.json unstable-context/trial-1-contexts.json unstable-context/trial-2-observations.json unstable-context/trial-2-contexts.json unstable-context/trial-3-observations.json unstable-context/trial-3-contexts.json --trials 3 --require-known-context > context-report.json
+# Exit 1: all 108 ordinary answers and memberships pass; only 107 strict passes.
+```
+
+Use `--fix` when generating a new directory to produce a clean 108/108 replay.
+The synthetic response content is held fixed. The strict failure comes from
+a separately serialized model-facing card, not a response modification.
+No model calls are made.
+
+For a real application, capture each pair using a fresh acquisition ID.
+`repeat-context` always requires the matching tag within each pair and
+distinct tags across trials. It validates both observation and context
+coverage and refuses cross-run pairing or reuse. If expected trials or either
+coverage are incomplete, it omits stability entirely. It separates
+intermittent value, citation, membership, strict knowledge and full passes.
+Use `--require-known-context` only when all recorded context evidence IDs
+are independently catalogued, otherwise run membership alone.
+The report is local JSON including case keys; review before sharing.
+`--max-rows` caps planned and actual combined observation and context row
+counts (not file bytes or per-row source counts).
+
+SDK: `grade_repeated_context_suites(corpus, pairs, expected_trials=3, require_known_context=True)`,
+where each pair is `(observations, contexts)` from an independent acquisition.
+The same trusted `--plan` / `query_plan` is supported across all pairs.

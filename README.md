@@ -161,7 +161,7 @@ For downloaded Responses API batch results, see the [offline Batch adapter](exam
 For existing deployments with known failures, [gate only new regressions](examples/INCREMENTAL_CI.md), including [paired context membership](examples/CONTEXT.md#compare-releases-without-masking-new-context-failures-development) (development).
 For strict knowledge leakage and cross-run binding, [copy the published v0.4.0 CI starter](examples/strict_starter/README.md).
 Use a [custom query plan](examples/QUERY_PLAN.md) for exact coverage of
-application-specific regression queries. [Explain individual citation failures](examples/EXPLAIN.md) with their exact version intervals. [Plan changed-manifest regressions](examples/delta/README.md), including removed facts. [Audit reference history](examples/HISTORY.md) before testing an updated index. [Gate repeated application trials](examples/repeated/README.md) to catch intermittent citation failures.
+application-specific regression queries. [Explain individual citation failures](examples/EXPLAIN.md) with their exact version intervals. [Plan changed-manifest regressions](examples/delta/README.md), including removed facts. [Audit reference history](examples/HISTORY.md) before testing an updated index. [Gate repeated application trials](examples/repeated/README.md) to catch intermittent citation failures and, in development, uncited future context leakage.
 
 ## Integrations and examples
 

@@ -2,6 +2,8 @@
 
 ## 0.5.0.dev0 (unreleased)
 
+- Repeated context SDK and CLI gates require distinct paired capture IDs and complete observation/context coverage; one planted future leak fails the strict gate despite 108/108 ordinary passes.
+
 - Portable Agent Skill guides local historical-citation audits with the published v0.4.0 wheel, independent reference data, complete coverage and optional strict context checks.
 
 - Simplify onboarding and pin the strict CI starter to the published v0.4.0 wheel checksum and matching release action rather than an unreleased source checkout.
