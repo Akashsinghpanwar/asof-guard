@@ -440,7 +440,9 @@ asof-guard compare-context corpus.json old-obs.json old-ctx.json new-obs.json ne
 
 For the development composite action, set `require-capture-id: 'true'`
 alongside context inputs. Pair comparison validates both pairs separately;
-the baseline and candidate may have different IDs. Redacted reports record
+tagged baseline and candidate must have **distinct** acquisition IDs. Reusing
+the same tagged acquisition for both comparisons is rejected, even if both
+pairs are individually valid. Redacted reports record
 matching status, not the actual ID. Invalid or mismatched IDs fail before
 grading and produce no reports. Existing untagged captures remain compatible
 unless the requirement is enabled. The IDs prevent accidental file mixups,

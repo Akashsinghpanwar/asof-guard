@@ -3,7 +3,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from .core import Corpus
+from .core import Corpus, ContractError
+from .identity import capture_id_from
 from .suite import grade_suite
 from .context import grade_context_suite
 
@@ -15,9 +16,11 @@ def compare_suites(corpus: Corpus, baseline: dict[str, Any], candidate: dict[str
     Both captures must cover the complete generated matrix or explicit query plan exactly once.
     Pre-existing failures do not cause a new regression, but they remain in the
     absolute summaries. Never infer stability from only an aggregate score.
+    Tagged baseline and candidate captures must have distinct acquisition IDs.
     """
     old = grade_suite(corpus, baseline, require_complete=True, limit=limit, query_plan=query_plan)
     new = grade_suite(corpus, candidate, require_complete=True, limit=limit, query_plan=query_plan)
+    _require_distinct_acquisitions(baseline, candidate)
     comparable = old["coverage"]["complete"] and new["coverage"]["complete"]
     report = {
         "corpus_sha256": corpus.sha256,
@@ -40,6 +43,7 @@ def compare_context_suites(corpus: Corpus, baseline: dict[str, Any], baseline_co
     """Gate newly failing value, evidence or context membership per matched case.
 
     All four independently captured files must cover the same trusted scope.
+    Tagged pairs must have distinct acquisition IDs across baseline and candidate.
     Contexts must come from the respective actual model inputs, not citations
     or reference decisions. A pass permits pre-existing failures and does not
     establish semantic entailment, authentication or causal use.
@@ -52,6 +56,7 @@ def compare_context_suites(corpus: Corpus, baseline: dict[str, Any], baseline_co
                               require_known_context=require_known_context, require_capture_id=require_capture_id)
     new = grade_context_suite(corpus, candidate, candidate_contexts, limit=limit, query_plan=query_plan,
                               require_known_context=require_known_context, require_capture_id=require_capture_id)
+    _require_distinct_acquisitions(baseline, candidate)
     keys = ("observation_coverage", "context_coverage")
     report = {
         "corpus_sha256": corpus.sha256,
@@ -70,6 +75,12 @@ def compare_context_suites(corpus: Corpus, baseline: dict[str, Any], baseline_co
         report["require_known_context"] = True
         dimensions += (("knowledge", "context_knowledge_ok"),)
     return _paired_transitions(report, old, new, dimensions + (("full", "passed"),))
+
+
+def _require_distinct_acquisitions(baseline, candidate):
+    old_id, new_id = capture_id_from(baseline), capture_id_from(candidate)
+    if old_id is not None and old_id == new_id:
+        raise ContractError("baseline and candidate capture_id must differ; use distinct acquisitions")
 
 
 def _paired_transitions(report, old, new, dimensions):

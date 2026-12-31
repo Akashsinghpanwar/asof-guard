@@ -2,6 +2,8 @@
 
 ## 0.5.0.dev0 (unreleased)
 
+- Paired answer and context regression gates refuse a duplicated tagged baseline acquisition as the candidate, even when both internally valid pairs would otherwise report no regressions. Untagged legacy comparisons remain supported.
+
 - Repeated-trial grading refuses duplicated acquisition IDs, with optional strict ID coverage in the SDK and CLI; the offline replay demonstrates separately tagged captures.
 
 

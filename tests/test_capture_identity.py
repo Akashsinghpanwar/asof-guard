@@ -11,7 +11,7 @@ from xml.etree import ElementTree as ET
 
 from asof_guard import (Corpus, ContractError, capture_suite, capture_suite_async,
                        capture_context_suite, capture_context_suite_async,
-                       grade_context_suite, grade_suite, compare_context_suites,
+                       grade_context_suite, grade_suite, compare_context_suites, compare_suites,
                        context_junit_xml, context_markdown_summary,
                        context_comparison_junit_xml, context_comparison_markdown_summary)
 from examples.retrieval_demo import retrieve
@@ -114,6 +114,47 @@ class CaptureIdentityTests(unittest.TestCase):
             compare_context_suites(self.corpus,self.obs,self.ctx,legacy_obs,legacy_ctx,require_capture_id=True)
         mixed=compare_context_suites(self.corpus,self.obs,self.ctx,legacy_obs,legacy_ctx)
         self.assertEqual(mixed["matched_capture_ids"],{"baseline":True,"candidate":False})
+
+    def test_identical_tagged_baseline_and_candidate_refused(self):
+        # Identical results from distinct acquisitions are valid, but recycling
+        # a single acquisition cannot establish a regression-free new run.
+        self.assertTrue(compare_suites(self.corpus, self.obs, self.other)["no_regressions"])
+        with self.assertRaisesRegex(ContractError, "use distinct acquisitions") as err:
+            compare_suites(self.corpus, self.obs, deepcopy(self.obs))
+        self.assertNotIn(A, str(err.exception))
+        for strict in (False, True):
+            with self.assertRaisesRegex(ContractError, "use distinct acquisitions") as err:
+                compare_context_suites(self.corpus, self.obs, self.ctx,
+                                       deepcopy(self.obs), deepcopy(self.ctx),
+                                       require_capture_id=strict)
+            self.assertNotIn(A, str(err.exception))
+
+    def test_cli_and_action_refuse_replayed_baseline(self):
+        import os
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            for name, obj in (("corpus.json", RAW), ("obs.json", self.obs), ("ctx.json", self.ctx)):
+                (d/name).write_text(json.dumps(obj))
+            for fmt in ("json", "junit", "markdown"):
+                args = [sys.executable, "-m", "asof_guard", "compare-context", str(d/"corpus.json"),
+                        str(d/"obs.json"), str(d/"ctx.json"), str(d/"obs.json"), str(d/"ctx.json"),
+                        "--require-capture-id", "--format", fmt]
+                proc = subprocess.run(args, cwd=ROOT, capture_output=True, text=True)
+                self.assertEqual(proc.returncode, 2, proc.stderr)
+                self.assertEqual(proc.stdout, "")
+                self.assertIn("use distinct acquisitions", proc.stderr)
+                self.assertNotIn(A, proc.stderr)
+            env = {**os.environ, "GITHUB_WORKSPACE": tmp, "ASOF_CORPUS": "corpus.json",
+                   "ASOF_OBSERVATIONS": "obs.json", "ASOF_CONTEXTS": "ctx.json",
+                   "ASOF_BASELINE": "obs.json", "ASOF_BASELINE_CONTEXTS": "ctx.json",
+                   "ASOF_LIMIT": "10000", "ASOF_REQUIRE_CAPTURE_ID": "true",
+                   "ASOF_REPORT": "out.xml", "ASOF_MARKDOWN_REPORT": "out.md"}
+            proc = subprocess.run([sys.executable, "-I", str(ROOT/".github/asof_action.py")],
+                                  cwd=d, env=env, capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 2, proc.stderr)
+            self.assertIn("invalid input", proc.stderr)
+            self.assertFalse((d/"out.xml").exists())
+            self.assertFalse((d/"out.md").exists())
 
     def test_cli_and_action_reject_pair_binding_mismatch_without_writing_reports(self):
         import os
