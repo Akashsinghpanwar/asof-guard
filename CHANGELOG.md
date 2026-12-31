@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.0.dev0 (unreleased)
+
+
 ## 0.4.0 (early alpha, 2026-12-31)
 
 - Windows installed CLI smoke job exercises Unicode paths, legacy stdout encoding, distinct exit codes, and both context demonstrations outside the checkout.

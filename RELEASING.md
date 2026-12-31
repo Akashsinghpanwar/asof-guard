@@ -1,8 +1,8 @@
 # Maintainer release checklist
 
-The public GitHub tags `v0.1.0`, `v0.2.0` and `v0.3.0` are immutable.
-The latest approved alpha release is v0.3.0 at
-`ec06563041c0696f52bf2348aa136ede614dcbf7`; its wheel, source package
+The public GitHub tags `v0.1.0`, `v0.2.0`, `v0.3.0` and `v0.4.0` are immutable.
+The latest approved alpha release is v0.4.0 at
+`2eef3156a2f434d6dd2fd8616a66b4baf61801bf`; its wheel, source package
 and checksums were downloaded and verified after publishing. Main now
 identifies itself as the next development version. No PyPI upload has been made.
 

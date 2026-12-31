@@ -19,7 +19,26 @@ early alpha with a dependency-free runtime.
 [Download the offline browser demo (no installation)](#interactive-playground) or run the
 30-second Python demo below.
 
+## Try v0.4.0 in 30 seconds
+
+The [latest GitHub early alpha](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.4.0) adds strict knowledge eligibility, independent capture binding and Windows/Linux CLI checks. Python 3.10+, no API key or Git checkout:
+
+```sh
+python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.4.0/asof_guard-0.4.0-py3-none-any.whl#sha256=3bc5f0ffed44621415f8c815f68bee21052c4053ce18c2216df640c7447e5de6'
+asof-guard demo
+asof-guard demo --context
+asof-guard demo --knowledge
+```
+
+The strict demo holds answers fixed: all 36 ordinary membership checks pass,
+but only 6/36 strict checks pass when uncited future evidence is planted.
+This is a controlled replay, not model accuracy. Examples marked development
+in the prior documentation are included in the v0.4.0 source tag; older
+v0.3.0 pins below remain reproducible.
+
 ## Try v0.3.0 in 30 seconds
+
+This older section is retained for v0.3.0 reproduction.
 
 Install the [published alpha wheel](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.3.0) in a fresh Python 3.10+ environment. No Git checkout,
 API credentials, model calls or extra runtime packages needed. The URL pins
@@ -167,7 +186,7 @@ No model calls or measured model failure rate.
 
 ## Install
 
-The [v0.3.0 GitHub pre-release](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.3.0)
+Start with the [v0.4.0 wheel](#try-v040-in-30-seconds). The older [v0.3.0 GitHub pre-release](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.3.0)
 contains the SDK, CLI and both self-contained demos, with a wheel, source
 package and SHA-256 checksums. Use the checksum-pinned wheel above, or see
 [the full guide](GUIDE.md#install) for a reproducible source checkout.
