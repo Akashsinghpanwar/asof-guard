@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0.dev0 (unreleased)
+
+- Add an offline Git history replay showing why commit timestamps and all-ref search cannot replace independent publication history; the strict context gate detects unpublished drafts even with correct citations.
+
 ## 0.5.0 (early alpha)
 
 - Clarify the pinned v0.4.0 direct GitHub Action entry points, add action branding and document optional Marketplace release review.
