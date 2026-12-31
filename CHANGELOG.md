@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.0.dev0 (unreleased)
+## 0.5.0 (early alpha)
 
 - Clarify the pinned v0.4.0 direct GitHub Action entry points, add action branding and document optional Marketplace release review.
 
