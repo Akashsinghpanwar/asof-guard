@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 from urllib.parse import urlencode
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
 URL = (ROOT / "docs/index.html").as_uri()
@@ -53,12 +53,35 @@ def main():
                 if os.environ.get("ASOF_SCREENSHOT_DIR"):
                     page.screenshot(path=str(Path(os.environ["ASOF_SCREENSHOT_DIR"]) / f"asof-{width}.png"),
                                     full_page=True)
+                page.goto((ROOT / "docs/memory.html").as_uri())
+                memory = json.loads(page.locator("#memory-data").text_content())
+                assert page.locator("#case").input_value() == "5"
+                assert page.locator("#observed").inner_text() == "Pro"
+                assert page.locator("#evidence-check").inner_text() == "Revision: FAIL"
+                for j, c in enumerate(memory["cases"]):
+                    page.select_option("#case", str(j))
+                    for mode in memory["modes"]:
+                        key = mode["key"]
+                        page.select_option("#mode", key)
+                        row = c["modes"][key]
+                        assert page.locator("#overall").inner_text() == ("Overall: PASS" if row["passed"] else "Overall: FAIL")
+                        assert page.locator("#context-check").inner_text() == ("No future evidence: PASS" if row["context_knowledge_ok"] else "No future evidence: FAIL")
+                        assert page.locator("#total-strict").inner_text() == f'{mode["summary"]["passed"]}/8'
+                        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, j, key)
+                saved_memory = page.url
+                page.reload()
+                assert page.url == saved_memory
+                assert page.locator("#case").input_value() == "7"
+                assert page.locator("#mode").input_value() == "future-context"
+                page.goto((ROOT / "docs/memory.html").as_uri() + "#case=bad&mode=__proto__")
+                expect(page.locator("#case")).to_have_value("5")
+                expect(page.locator("#mode")).to_have_value("latest-only")
                 page.close()
             assert not errors, errors
             assert not external, external
         finally:
             browser.close()
-    print("Chromium: 72 fixture states, 3 viewport widths, reload, invalid fragments, no network requests.")
+    print("Chromium: 168 fixture states, 3 viewport widths, reload, invalid fragments, no network requests.")
 
 
 if __name__ == "__main__":

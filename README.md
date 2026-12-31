@@ -19,6 +19,7 @@ early alpha with a dependency-free runtime.
 
 **Choose your starting point:**
 
+- [Start with a simple AI memory example](https://akashsinghpanwar.github.io/asof-guard/memory.html): why an assistant can remember a future update.
 - [Try the interactive demo](https://akashsinghpanwar.github.io/asof-guard/) in your browser: no installation or account.
 - [Run a 30-second Python demo](#try-v050-in-30-seconds): no Git or API key.
 - [Add a strict test to your own project](examples/strict_starter/README.md): copy two files and a GitHub Actions workflow, using the published release.

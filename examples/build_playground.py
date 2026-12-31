@@ -101,13 +101,14 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--check", action="store_true")
     args = p.parse_args()
-    target = ROOT / "docs/index.html"
-    html = render()
-    if args.check:
-        if target.read_text(encoding="utf-8") != html:
-            raise SystemExit("Playground out of date; regenerate it.")
-    else:
-        target.write_text(html, encoding="utf-8")
+    from examples.build_memory_playground import render as render_memory
+    for target, html in ((ROOT / "docs/index.html", render()),
+                         (ROOT / "docs/memory.html", render_memory())):
+        if args.check:
+            if target.read_text(encoding="utf-8") != html:
+                raise SystemExit(f"{target.name} out of date; regenerate the playground.")
+        else:
+            target.write_text(html, encoding="utf-8")
 
 
 if __name__ == "__main__":

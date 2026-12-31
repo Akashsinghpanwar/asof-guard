@@ -25,6 +25,8 @@ new one is not yet known. The correct behavior is to abstain, not guess.
 
 ## Try it
 
+[Walk through the scenario in your browser](https://akashsinghpanwar.github.io/asof-guard/memory.html); no account or model required.
+
 From the repository root:
 
 ```sh
