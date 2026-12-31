@@ -42,7 +42,7 @@ python replay.py
 ```
 
 Eight explicitly specified historical cases include the expiry, late update,
-and correction boundaries. The script compares four ways of reading the same
+and correction boundaries. The script compares five ways of reading the same
 event journal against an independently authored trusted manifest:
 
 | Retrieval mode | Value correct | Exact evidence | Citations found in input | Strict passed |
@@ -50,10 +50,11 @@ event journal against an independently authored trusted manifest:
 | Both dates | 8/8 | 8/8 | 8/8 | 8/8 |
 | Latest memory only | 4/8 | 2/8 | 8/8 | 2/8 |
 | Effective date only | 6/8 | 4/8 | 8/8 | 4/8 |
+| Both dates, but all already-known memories in context | 8/8 | 8/8 | 8/8 | 8/8 |
 | Both dates, but full future memory leaked into context | 8/8 | 8/8 | 8/8 | 3/8 |
 
-The final row has identical answers and citations to the first. Five cases
-still leak uncited future memories into the serialized input. The strict
+The final two rows have identical answers and citations to the first. In the
+future-context row, five cases still leak uncited future memories into the serialized input. The strict
 knowledge gate rejects these even though ordinary checks pass.
 
 ## Adapt it to your project
@@ -74,6 +75,8 @@ must be independently trustworthy. The contract has calendar-day resolution,
 not sub-day ordering.
 
 ## Known but obsolete memories (development)
+
+The live memory walkthrough now lets you select "Correct citation + old memories" and toggle the optional obsolete-revision check (8/8 to 1/8).
 
 What if your AI receives only memories that were already recorded by the
 cutoff, but also gets obsolete memories for the same question? The ordinary

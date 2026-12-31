@@ -10,6 +10,7 @@ class AgentMemoryReplayTests(unittest.TestCase):
             "two-clock": (8, 8, 8, 8),
             "latest-only": (4, 2, 8, 2),
             "effective-only": (6, 4, 8, 4),
+            "known-history": (8, 8, 8, 8),
             "future-context": (8, 8, 8, 3),
         }
         for mode, counts in expected.items():

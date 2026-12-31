@@ -11,13 +11,15 @@ ROOT = HERE.parent
 LABELS = {
     "two-clock": "Use only eligible memories",
     "latest-only": "Always use the newest memory",
-    "effective-only": "Use effective dates, ignore when learned",
-    "future-context": "Cite correctly, but include future memories",
+    "effective-only": "Effective date only",
+    "known-history": "Correct citation + old memories",
+    "future-context": "Correct citation + future memories",
 }
 
 
 def model():
     report = replay()
+    eligible = replay(eligible_fact_context=True)
     cases = []
     for effective, known, _, _ in CASES:
         query = dict(fact="workspace_plan", effective_on="2026-" + effective,
@@ -25,16 +27,20 @@ def model():
         rows = {}
         for mode in MODES:
             row = next(r for r in report[mode]["cases"] if r["query"] == query)
+            strong = next(r for r in eligible[mode]["cases"] if r["query"] == query)
             observed = response(query, mode)
             rows[mode] = {
                 "response": observed["response"], "context_ids": observed["context_source_ids"],
                 **{k: row[k] for k in ("passed", "value_ok", "evidence_ok", "context_knowledge_ok",
                                        "future_context_source_ids", "issues")},
+                "eligible": {k: strong[k] for k in ("passed", "context_fact_eligibility_ok",
+                                                        "ineligible_fact_context_source_ids", "issues")},
             }
         expected = next(r["expected"] for r in report["two-clock"]["cases"] if r["query"] == query)
         cases.append(dict(query=query, expected=expected, modes=rows))
     return dict(events=EVENTS, cases=cases,
-                modes=[dict(key=mode, label=LABELS[mode], summary=report[mode]["summary"]) for mode in MODES])
+                modes=[dict(key=mode, label=LABELS[mode], summary=report[mode]["summary"],
+                            eligible_summary=eligible[mode]["summary"]) for mode in MODES])
 
 
 def render():

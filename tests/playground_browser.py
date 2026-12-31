@@ -64,24 +64,42 @@ def main():
                         key = mode["key"]
                         page.select_option("#mode", key)
                         row = c["modes"][key]
-                        assert page.locator("#overall").inner_text() == ("Overall: PASS" if row["passed"] else "Overall: FAIL")
-                        assert page.locator("#context-check").inner_text() == ("No future evidence: PASS" if row["context_knowledge_ok"] else "No future evidence: FAIL")
-                        assert page.locator("#total-strict").inner_text() == f'{mode["summary"]["passed"]}/8'
-                        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, j, key)
+                        for strong in (False, True):
+                            page.locator("#fact-policy").set_checked(strong)
+                            active = row["eligible"] if strong else row
+                            summary = mode["eligible_summary"] if strong else mode["summary"]
+                            assert page.locator("#overall").inner_text() == ("Overall: PASS" if active["passed"] else "Overall: FAIL")
+                            assert page.locator("#context-check").inner_text() == ("No future evidence: PASS" if row["context_knowledge_ok"] else "No future evidence: FAIL")
+                            assert page.locator("#total-strict").inner_text() == f'{summary["passed"]}/8'
+                            if strong:
+                                assert page.locator("#fact-check").inner_text() == ("Only eligible revisions: PASS" if active["context_fact_eligibility_ok"] else "Only eligible revisions: FAIL")
+                            else:
+                                assert page.locator("#fact-check").is_hidden()
+                            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, j, key, strong)
                 saved_memory = page.url
                 page.reload()
                 assert page.url == saved_memory
                 assert page.locator("#case").input_value() == "7"
                 assert page.locator("#mode").input_value() == "future-context"
+                assert page.locator("#fact-policy").is_checked()
                 page.goto((ROOT / "docs/memory.html").as_uri() + "#case=bad&mode=__proto__")
                 expect(page.locator("#case")).to_have_value("5")
                 expect(page.locator("#mode")).to_have_value("latest-only")
+                expect(page.locator("#fact-policy")).not_to_be_checked()
+                # Older shared fragments without a policy still use original known gate.
+                page.goto((ROOT / "docs/memory.html").as_uri() + "#case=5&mode=known-history")
+                expect(page.locator("#mode")).to_have_value("known-history")
+                expect(page.locator("#overall")).to_have_text("Overall: PASS")
+                expect(page.locator("#total-strict")).to_have_text("8/8")
+                page.locator("#fact-policy").check()
+                expect(page.locator("#overall")).to_have_text("Overall: FAIL")
+                expect(page.locator("#total-strict")).to_have_text("1/8")
                 page.close()
             assert not errors, errors
             assert not external, external
         finally:
             browser.close()
-    print("Chromium: 168 fixture states, 3 viewport widths, reload, invalid fragments, no network requests.")
+    print("Chromium: 312 fixture/policy states, 3 viewport widths, reload, invalid fragments, no network requests.")
 
 
 if __name__ == "__main__":
