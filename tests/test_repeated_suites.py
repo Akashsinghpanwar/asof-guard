@@ -75,9 +75,40 @@ class RepeatedSuiteTests(unittest.TestCase):
             for i, trial in enumerate(capture_trials(self.rows,inject_failure=False)):
                 p=Path(td)/f"{i}.json"
                 p.write_text(json.dumps(trial)); paths.append(str(p))
-            for selected,code in [(paths,0),(paths[:-1],1),([],1),(paths+paths,1)]:
+            for selected,code in [(paths,0),(paths[:-1],1),([],1),(paths+paths,2),([paths[0]]*3,2)]:
                 result = subprocess.run([sys.executable,"-m","asof_guard","repeat-suite",
-                                         "examples/corpus.json",*selected,"--trials","3"],
+                                         "examples/corpus.json",*selected,"--trials","3","--require-capture-id"],
                                         cwd=ROOT,capture_output=True)
                 self.assertEqual(result.returncode,code,result.stderr)
-                self.assertEqual(json.loads(result.stdout)["all_passed"],code==0)
+                if code == 2:
+                    self.assertEqual(result.stdout, b"")
+                    self.assertIn(b"duplicate trial capture_id", result.stderr)
+                else:
+                    self.assertEqual(json.loads(result.stdout)["all_passed"],code==0)
+
+    def test_same_capture_cannot_masquerade_as_multiple_trials(self):
+        trials = capture_trials(self.rows, inject_failure=False)
+        good = grade_repeated_suites(self.corpus, trials, expected_trials=3,
+                                     require_capture_id=True)
+        self.assertTrue(good["all_passed"])
+        self.assertEqual(good["tagged_trials"], 3)
+        self.assertNotIn(trials[0]["capture_id"], json.dumps(good))
+        for required in (False, True):
+            with self.assertRaisesRegex(ContractError, "duplicate trial capture_id"):
+                grade_repeated_suites(self.corpus, [trials[0], deepcopy(trials[0]), trials[2]],
+                                     expected_trials=3, require_capture_id=required)
+
+    def test_legacy_mode_is_explicit_and_strict_refuses_missing_or_bad_id(self):
+        trials = capture_trials(self.rows, inject_failure=False)
+        del trials[0]["capture_id"]
+        legacy = grade_repeated_suites(self.corpus, trials, expected_trials=3)
+        self.assertTrue(legacy["all_passed"])
+        self.assertEqual(legacy["tagged_trials"], 2)
+        self.assertFalse(legacy["require_capture_id"])
+        with self.assertRaisesRegex(ContractError, "requires an acquisition-time"):
+            grade_repeated_suites(self.corpus, trials, expected_trials=3, require_capture_id=True)
+        trials[0]["capture_id"] = "not-a-capture"
+        with self.assertRaises(ContractError):
+            grade_repeated_suites(self.corpus, trials, expected_trials=3)
+        with self.assertRaises(ContractError):
+            grade_repeated_suites(self.corpus, trials, expected_trials=3, require_capture_id="yes")

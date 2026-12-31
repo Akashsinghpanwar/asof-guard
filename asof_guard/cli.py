@@ -150,6 +150,8 @@ def main(argv=None):
     repeated.add_argument("--limit", type=int, default=10000)
     repeated.add_argument("--max-observations", type=int, default=100000)
     repeated.add_argument("--plan", help="use an explicit trusted query plan")
+    repeated.add_argument("--require-capture-id", action="store_true",
+                          help="require distinct acquisition-time IDs on all trial files")
     compare = subs.add_parser("compare", help="compare two complete captured suites for new regressions")
     compare.add_argument("corpus")
     compare.add_argument("baseline")
@@ -271,7 +273,8 @@ def main(argv=None):
         if args.command == "repeat-suite":
             report = grade_repeated_suites(corpus, [load(path) for path in args.observations],
                                            expected_trials=args.trials, limit=args.limit,
-                                           max_observations=args.max_observations, query_plan=query_plan)
+                                           max_observations=args.max_observations, query_plan=query_plan,
+                                           require_capture_id=args.require_capture_id)
             emit(report)
             return 0 if report["all_passed"] else 1
         if args.command == "compare-context":

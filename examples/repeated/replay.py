@@ -2,6 +2,7 @@
 import argparse
 from pathlib import Path
 import json
+from uuid import uuid4
 
 from asof_guard import Corpus, capture_suite
 from examples.retrieval_demo import retrieve
@@ -22,7 +23,7 @@ def capture_trials(rows, *, inject_failure):
                     "known_on": "2026-03-14"}):
                 return {"status": "answer", "value": 30, "source_ids": ["refund-v1-closed"]}
             return answer
-        trials.append(capture_suite(corpus, respond))
+        trials.append(capture_suite(corpus, respond, capture_id=uuid4().hex))
     return trials
 
 

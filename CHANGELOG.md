@@ -2,6 +2,8 @@
 
 ## 0.5.0.dev0 (unreleased)
 
+- Repeated-trial grading refuses duplicated acquisition IDs, with optional strict ID coverage in the SDK and CLI; the offline replay demonstrates separately tagged captures.
+
 
 ## 0.4.0 (early alpha, 2026-12-31)
 

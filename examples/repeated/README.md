@@ -11,11 +11,11 @@ a controlled test of the gate, not a stochastic model experiment.
 
 ```sh
 python -m examples.repeated.replay unstable
-python -m asof_guard repeat-suite examples/corpus.json unstable/trial-1.json unstable/trial-2.json unstable/trial-3.json --trials 3 > unstable-report.json
+python -m asof_guard repeat-suite examples/corpus.json unstable/trial-1.json unstable/trial-2.json unstable/trial-3.json --trials 3 --require-capture-id > unstable-report.json
 # Exit 1: 107/108 full passes, all 108 values correct, one intermittent citation.
 
 python -m examples.repeated.replay fixed --fix
-python -m asof_guard repeat-suite examples/corpus.json fixed/trial-1.json fixed/trial-2.json fixed/trial-3.json --trials 3 > fixed-report.json
+python -m asof_guard repeat-suite examples/corpus.json fixed/trial-1.json fixed/trial-2.json fixed/trial-3.json --trials 3 --require-capture-id > fixed-report.json
 # Exit 0: 108/108 full passes.
 ```
 
@@ -36,7 +36,18 @@ and 2 on an invalid contract or exceeded bound. `--max-observations`
 bounds the planned and actual total; no automatic retries or paid calls
 are made.
 
-Python: `grade_repeated_suites(corpus, trials, expected_trials=3)`.
+Each replay captures a fresh opaque ID at acquisition. The strict
+`--require-capture-id` option also rejects untagged legacy captures, and a
+duplicate tagged ID is always invalid, even when the observations are perfect.
+For example passing the same saved trial file three times now exits 2 rather
+than giving a misleading 108/108 report. Distinct IDs do not prove independent
+model calls; they catch accidental reuse only. The report exposes counts of
+tagged trials, not raw run IDs. Legacy files without IDs remain supported
+when strict mode is not selected.
+
+Python: `grade_repeated_suites(corpus, trials, expected_trials=3, require_capture_id=True)`.
+Allocate a fresh ID with `uuid.uuid4().hex` before each actual capture and use
+`capture_suite(..., capture_id=run_id)`; never assign a new ID to an old file.
 
 Use independent actual application captures in real evaluations and freeze
 the corpus, query plan, model, prompt and retrieval configuration as
