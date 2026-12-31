@@ -2,7 +2,7 @@
 
 An agent may return a correct historical citation on one attempt and a
 future revision on the next, despite giving the same numeric answer.
-The development repeat-trial gate requires exactly the planned number of
+The v0.5.0 repeat-trial gate requires exactly the planned number of
 complete captures and reports stability by individual query.
 
 The supplied replay performs three deterministic callback captures, with
@@ -56,7 +56,7 @@ model calls or that the application emitted truthful source IDs.
 This is a conservative release gate, not a confidence interval, statistical
 test, or general reliability guarantee.
 
-## Repeated model-context checks (unreleased development)
+## Repeated model-context checks (v0.5.0)
 
 Even a correctly cited answer can hide **uncited future evidence** in its
 model input. Replay three separately tagged observation/context pairs from
@@ -94,3 +94,24 @@ counts (not file bytes or per-row source counts).
 SDK: `grade_repeated_context_suites(corpus, pairs, expected_trials=3, require_known_context=True)`,
 where each pair is `(observations, contexts)` from an independent acquisition.
 The same trusted `--plan` / `query_plan` is supported across all pairs.
+
+## No-Git replay with the published v0.5.0 package
+
+Use Python 3.10+ in a fresh virtual environment. The released wheel and
+source archive are independent, verified downloads. The example needs the
+source archive only for the fixture generator and its synthetic corpus; the
+gate uses the installed wheel.
+
+```sh
+python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.5.0/asof_guard-0.5.0-py3-none-any.whl#sha256=a1f80af54c971c3a29c0f5610c992973d752d7679d8aa4d8abfbf189e7b5b4f6'
+curl --fail --location --output asof_guard-0.5.0.tar.gz https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.5.0/asof_guard-0.5.0.tar.gz
+python -c "import hashlib, sys; from pathlib import Path; p=Path('asof_guard-0.5.0.tar.gz'); sys.exit(0 if hashlib.sha256(p.read_bytes()).hexdigest()=='305e68325747b263507c630da713a997839647a609a19ad3b813255cf02f5832' else 'Checksum mismatch')" && tar -xzf asof_guard-0.5.0.tar.gz
+python asof_guard-0.5.0/examples/repeated/context_replay.py leaked-context
+asof-guard repeat-context asof_guard-0.5.0/examples/corpus.json leaked-context/trial-1-observations.json leaked-context/trial-1-contexts.json leaked-context/trial-2-observations.json leaked-context/trial-2-contexts.json leaked-context/trial-3-observations.json leaked-context/trial-3-contexts.json --trials 3 --require-known-context --format markdown
+# Exit 1: 107/108 strict passes, all 108 ordinary passes.
+```
+
+Stop if the checksum verification fails. Re-run the generator with a new
+output directory and `--fix`, then grade the corresponding new files to see
+108/108 passes (exit 0). These commands run no application or LLM calls;
+they illustrate the exact gate on scripted synthetic captures.

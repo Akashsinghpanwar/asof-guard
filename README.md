@@ -20,18 +20,18 @@ early alpha with a dependency-free runtime.
 **Choose your starting point:**
 
 - [Try the interactive demo](https://akashsinghpanwar.github.io/asof-guard/) in your browser: no installation or account.
-- [Run a 30-second Python demo](#try-v040-in-30-seconds): no Git or API key.
+- [Run a 30-second Python demo](#try-v050-in-30-seconds): no Git or API key.
 - [Add a strict test to your own project](examples/strict_starter/README.md): copy two files and a GitHub Actions workflow, using the published release.
 - [Use the AI agent skill](skills/asof-guard/SKILL.md) to guide a local evidence audit in plain English.
 
 Use it for versioned refund policies, internal manuals, historical reports or AI answers that must not use information from the future.
 
-## Try v0.4.0 in 30 seconds
+## Try v0.5.0 in 30 seconds
 
-The [latest GitHub early alpha](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.4.0) adds strict knowledge eligibility, independent capture binding and Windows/Linux CLI checks. Python 3.10+, no API key or Git checkout:
+The [latest GitHub early alpha](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.5.0) adds repeated strict context checks, distinct capture IDs, and aggregate-only CI summaries. Python 3.10+, no API key or Git checkout:
 
 ```sh
-python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.4.0/asof_guard-0.4.0-py3-none-any.whl#sha256=3bc5f0ffed44621415f8c815f68bee21052c4053ce18c2216df640c7447e5de6'
+python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.5.0/asof_guard-0.5.0-py3-none-any.whl#sha256=a1f80af54c971c3a29c0f5610c992973d752d7679d8aa4d8abfbf189e7b5b4f6'
 asof-guard demo
 asof-guard demo --context
 asof-guard demo --knowledge
@@ -39,9 +39,10 @@ asof-guard demo --knowledge
 
 The strict demo holds answers fixed: all 36 ordinary membership checks pass,
 but only 6/36 strict checks pass when uncited future evidence is planted.
-This is a controlled replay, not model accuracy. Examples marked development
-in the prior documentation are included in the v0.4.0 source tag; older
-v0.3.0 pins below remain reproducible.
+This is a controlled replay, not model accuracy. The new repeated-context
+check detects a single planted leak across 108 scripted responses while all
+108 ordinary answers pass. [Run the released repeated-context recipe without Git](examples/repeated/README.md#no-git-replay-with-the-published-v050-package).
+The v0.4.0 starter and skill pins remain reproducible.
 
 ## Use the Python SDK
 
@@ -175,7 +176,7 @@ For downloaded Responses API batch results, see the [offline Batch adapter](exam
 For existing deployments with known failures, [gate only new regressions](examples/INCREMENTAL_CI.md), including [paired context membership](examples/CONTEXT.md#compare-releases-without-masking-new-context-failures-development) (development).
 For strict knowledge leakage and cross-run binding, [copy the published v0.4.0 CI starter](examples/strict_starter/README.md).
 Use a [custom query plan](examples/QUERY_PLAN.md) for exact coverage of
-application-specific regression queries. [Explain individual citation failures](examples/EXPLAIN.md) with their exact version intervals. [Plan changed-manifest regressions](examples/delta/README.md), including removed facts. [Audit reference history](examples/HISTORY.md) before testing an updated index. [Gate repeated application trials](examples/repeated/README.md) to catch intermittent citation failures and, in development, uncited future context leakage.
+application-specific regression queries. [Explain individual citation failures](examples/EXPLAIN.md) with their exact version intervals. [Plan changed-manifest regressions](examples/delta/README.md), including removed facts. [Audit reference history](examples/HISTORY.md) before testing an updated index. [Gate repeated application trials](examples/repeated/README.md) to catch intermittent citation failures and, in v0.5.0, uncited future context leakage.
 
 ## Integrations and examples
 
@@ -225,7 +226,7 @@ evidence (36/36 → 20/36 or 11/36 context-aware passes).
 
 ## Install
 
-Start with the [v0.4.0 wheel](#try-v040-in-30-seconds). The older [v0.3.0 GitHub pre-release](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.3.0)
+Start with the [v0.5.0 wheel](#try-v050-in-30-seconds). The older [v0.3.0 GitHub pre-release](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.3.0)
 contains the SDK, CLI and both self-contained demos, with a wheel, source
 package and SHA-256 checksums. Use the checksum-pinned wheel above, or see
 [the full guide](GUIDE.md#install) for a reproducible source checkout.

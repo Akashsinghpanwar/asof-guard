@@ -52,15 +52,14 @@ model behaviour measurements. See [strict context checks](examples/CONTEXT.md#re
 
 ## Install
 
-**Latest early alpha (v0.4.0):** [Download the approved release](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.4.0) with Python 3.10+ and a fresh virtual environment:
+**Latest early alpha (v0.5.0):** [Download the approved release](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.5.0) with Python 3.10+ and a fresh virtual environment:
 
 ```sh
-python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.4.0/asof_guard-0.4.0-py3-none-any.whl#sha256=3bc5f0ffed44621415f8c815f68bee21052c4053ce18c2216df640c7447e5de6'
+python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.5.0/asof_guard-0.5.0-py3-none-any.whl#sha256=a1f80af54c971c3a29c0f5610c992973d752d7679d8aa4d8abfbf189e7b5b4f6'
 asof-guard --help
 ```
 
-The v0.4.0 source tag includes the previously labelled development examples.
-The v0.3.0 section below is retained for reproduction. No PyPI upload.
+The v0.5.0 source tag includes the [repeated-context gate and replay](examples/repeated/README.md#no-git-replay-with-the-published-v050-package). Earlier v0.4.0 and v0.3.0 pins remain reproducible. No PyPI upload.
 
 
 **Published early alpha (v0.3.0):** Python 3.10 or newer. Install the
