@@ -22,10 +22,10 @@ class AgentSkillTests(unittest.TestCase):
             (d/"corpus.json").write_text(json.dumps(sample))
             env = {**os.environ, "PYTHONPATH": str(ROOT)}
 
-            def run(command, code=0):
+            def run(command, code=0, extra=()):
                 # Translate documented CLI to the local package's module entry point.
                 args, *target = next(c for c in commands if c.startswith(command)).split(" > ")
-                argv = args.split()[1:]
+                argv = args.split()[1:] + list(extra)
                 r = subprocess.run([sys.executable, "-m", "asof_guard", *argv],
                                    cwd=d, env=env, capture_output=True, text=True)
                 self.assertEqual(r.returncode, code, r.stderr)
@@ -66,11 +66,13 @@ class AgentSkillTests(unittest.TestCase):
             answers = {x["case_id"]: x["response"] for x in records}
             by_query = {json.dumps(x["query"], sort_keys=True): x["case_id"] for x in queries["cases"]}
 
-            def callback(q, contaminate=False):
+            def callback(q, contaminate=False, obsolete=False):
                 ans = answers[by_query[json.dumps(q, sort_keys=True)]]
                 cards = [{"source_id":s} for s in ans["source_ids"]]
                 if contaminate and q["known_on"] < "2026-03-15":
                     cards.append({"source_id":"corrected"})
+                if obsolete and q["effective_on"] >= "2026-01-01" and q["known_on"] >= "2026-03-15":
+                    cards.append({"source_id":"old"})
                 visible = json.loads(json.dumps(cards))
                 return {"response": ans, "context_source_ids":[r["source_id"] for r in visible]}
 
@@ -86,3 +88,12 @@ class AgentSkillTests(unittest.TestCase):
             self.assertIn("**Result: FAIL**", run("asof-guard compare-context",1))
             (d/"contexts.json").write_text(json.dumps(oldctx))
             self.assertEqual(run("asof-guard context-suite",2),"")
+            # The optional v0.6 policy must reject obsolete, already-known
+            # same-fact context without changing ordinary known-context checks.
+            option = "--require-eligible-fact-context"
+            self.assertIn(option, text)
+            stale, stalectx = capture_context_suite(c, lambda q: callback(q, obsolete=True), capture_id="c"*32)
+            (d/"observations.json").write_text(json.dumps(stale))
+            (d/"contexts.json").write_text(json.dumps(stalectx))
+            self.assertIn("**Result: PASS**", run("asof-guard context-suite"))
+            self.assertIn("**Result: FAIL**", run("asof-guard context-suite",1,extra=(option,)))

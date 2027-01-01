@@ -17,7 +17,7 @@ when installation is authorized. Do not change a project's dependencies
 without its owner's permission. No API key or LLM judge is needed.
 
 ```sh
-python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.4.0/asof_guard-0.4.0-py3-none-any.whl#sha256=3bc5f0ffed44621415f8c815f68bee21052c4053ce18c2216df640c7447e5de6'
+python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.6.0/asof_guard-0.6.0-py3-none-any.whl#sha256=c0ef359ac1ab4f0c249f5ab124a456d7f89a252e45f02b247db49963113ec3cb'
 asof-guard demo
 asof-guard demo --knowledge
 ```
@@ -78,17 +78,24 @@ without installing anything.
    the model. The observations and contexts must share a fresh opaque
    acquisition-time ID. For separate tagged JSONL exports, assemble both tagged files (do not
 reuse an ordinary untagged assembly). Follow the
-   [capture format guide](https://github.com/Akashsinghpanwar/asof-guard/blob/v0.4.0/examples/QUERY_ONLY.md).
+   [capture format guide](https://github.com/Akashsinghpanwar/asof-guard/blob/v0.6.0/examples/QUERY_ONLY.md).
    Do not add IDs retrospectively to unrelated files.
 
    ```sh
    asof-guard context-suite corpus.json observations.json contexts.json --require-known-context --require-capture-id --format markdown
    ```
 
-   Use the [strict starter](https://github.com/Akashsinghpanwar/asof-guard/tree/main/examples/strict_starter)
+   Use the [strict starter](https://github.com/Akashsinghpanwar/asof-guard/tree/v0.6.0/examples/strict_starter)
    when wiring a new read-only application callback. If a context log is
    unavailable, run only the ordinary evidence gate and explicitly say context
    exposure is unverified.
+
+   If the application promises to send only the eligible revision of the
+   queried fact, v0.6.0 also supports the optional
+   `--require-eligible-fact-context` policy. This rejects already-known but
+   ineligible same-fact versions as well as unknown or future context.
+   Choose this policy only when it matches the application contract; see the
+   [v0.6.0-compatible eligible-context example](https://github.com/Akashsinghpanwar/asof-guard/tree/fbc037df6237e4f60a871a9b0faa55a4702d1ff4/examples/eligible_starter).
 
 5. For release comparisons, freeze the trusted baseline before the new run
    and use independent acquisitions on the same scope. This can permit
@@ -111,5 +118,5 @@ reuse an ordinary untagged assembly). Follow the
   disclosure of underlying data. Do not claim source authentication, semantic
   entailment, proof of model use, or general accuracy from these tests.
 
-See the [v0.4.0 developer guide](https://github.com/Akashsinghpanwar/asof-guard/blob/v0.4.0/GUIDE.md)
+See the [v0.6.0 developer guide](https://github.com/Akashsinghpanwar/asof-guard/blob/v0.6.0/GUIDE.md)
 for exact schemas, scoped query plans and provider integrations.
