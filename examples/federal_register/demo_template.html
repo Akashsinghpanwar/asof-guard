@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Right date. Wrong document. | AsOf Guard</title>
+<meta name="description" content="Try a real historical government-notice evidence audit with no AI calls.">
+<style>
+:root{color-scheme:dark;--bg:#0e1721;--panel:#172638;--line:#34485d;--text:#f0f5ff;--muted:#b0c4d5;--accent:#86e5d0;--good:#93e5a5;--bad:#ffb8a9}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0,#243e51,transparent 57%),var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1050px;margin:auto;padding:26px clamp(13px,4vw,40px) 40px}nav{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:14px}a{color:var(--accent);text-underline-offset:3px}
+h1{font-size:clamp(40px,7vw,66px);line-height:1.04;letter-spacing:-.055em;margin:28px 0 10px}h1 em{color:var(--accent);font-style:normal}.lede{font-size:18px;color:var(--muted);max-width:760px;margin:0 0 20px}
+.panel{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:18px;margin:15px 0;min-width:0}h2{font-size:19px;margin:0 0 12px}h3{font-size:15px;margin:0 0 5px;color:var(--muted);font-weight:650}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+label{font-size:13px;color:var(--muted);font-weight:700;display:block;margin-bottom:5px}select{width:100%;min-height:46px;border:1px solid #537087;background:#111d2b;color:var(--text);border-radius:9px;font:inherit;padding:9px;white-space:normal}select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0;overflow-wrap:anywhere;background:#142230}.card.future{border-color:#bb796d}.card .value{font-size:26px;font-weight:800;margin:4px 0}.status{font-size:13px;font-weight:700}.pass{color:var(--good)}.fail{color:var(--bad)}.cutoff{display:inline-flex;border:1px solid #61839a;border-radius:30px;padding:5px 12px;font-size:13px;color:var(--muted);margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.badge{border:1px solid currentColor;padding:5px 9px;border-radius:40px;font-size:13px;font-weight:750}.badge[hidden]{display:none}.answer{font-size:30px;font-weight:850;overflow-wrap:anywhere;line-height:1.15;margin:5px 0 7px}.muted{font-size:13px;color:var(--muted);overflow-wrap:anywhere}.why{border-left:3px solid var(--accent);background:#101f2c;padding:10px 12px;border-radius:5px;margin:14px 0 0}
+.metrics{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:14px}.metrics strong{color:var(--text)}footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}input{accent-color:var(--accent)}.checklabel{margin-top:12px;display:flex;align-items:center;gap:7px}
+@media(max-width:650px){.grid,.controls{grid-template-columns:1fr}.panel{padding:13px}h1{margin-top:24px}.answer{font-size:25px}}
+</style></head><body><main>
+<nav><a href="index.html">← AsOf Guard demos</a><a href="https://github.com/Akashsinghpanwar/asof-guard">GitHub</a></nav>
+<h1>Right date. <em>Wrong document.</em></h1><p class="lede">Two real government notices give the same meeting date. One was published later. If an AI is answering a historical question, can it cite that later notice?</p>
+<section class="panel"><h2>Choose the historical question</h2>
+<div class="controls"><div><label for="event">Public notice</label><select id="event"></select></div><div><label for="fact">What are we asking?</label><select id="fact"></select></div><div><label for="cutoff">Published-archive cutoff</label><select id="cutoff"></select></div></div>
+<p class="muted" id="scope"></p><div class="cutoff" id="cutoff-label"></div><div id="timeline" class="grid"></div></section>
+<section class="panel"><h2>Watch the answer and the evidence separately</h2><label for="mode">How does the scripted assistant retrieve evidence?</label><select id="mode"></select>
+<label class="checklabel"><input id="eligible" type="checkbox"> Reject older, superseded editions too</label>
+<div class="grid"><article class="card"><h3>What the assistant returns</h3><div class="answer" id="observed"></div><div class="muted">Cited edition: <span id="citation"></span></div></article><article class="card"><h3>Latest eligible published edition</h3><div class="answer" id="expected"></div><div class="muted">Expected citation: <span id="expected-citation"></span></div></article></div>
+<div class="row" aria-live="polite"><span id="value" class="badge"></span><span id="evidence" class="badge"></span><span id="known" class="badge"></span><span id="fact-check" class="badge" hidden></span><span id="overall" class="badge"></span></div>
+<div class="muted">Editions in actual serialized input: <span id="context"></span></div><p class="why" id="why" aria-live="polite"></p><p class="muted" id="issues"></p>
+</section>
+<section class="panel"><h2>Replay all 48 cases with this method</h2><div class="metrics">Answer: <strong id="count-value"></strong> Citation: <strong id="count-evidence"></strong> Full passes: <strong id="count-pass"></strong></div></section>
+<footer><p>Actual final Federal Register editions. The “known” date is the official publication day in this archive, not the date first available through public inspection. Dates and meeting details are historical factual examples, not current attendance or legal advice. Exact-edition policy is intentional; an earlier source is not automatically wrong for every application.</p><p>Every score is precomputed by the Python AsOf Guard evaluator using 48 scripted cases. No model, API key, tracking or user data. <a href="https://github.com/Akashsinghpanwar/asof-guard/tree/main/examples/federal_register">Reproduce the source fixture</a>.</p></footer>
+<noscript>Enable JavaScript for the offline interactive walkthrough.</noscript></main>
+<script id="register-data" type="application/json">__REGISTER_DATA__</script><script>
+"use strict";
+const $=id=>document.getElementById(id), data=JSON.parse($("register-data").textContent);
+const names={eac:"EAC public meeting",faa:"FAA public meeting"}, fields={meeting_day:"Meeting date",start_et:"Start time (Eastern)",end_et:"End time (Eastern)",registration_deadline:"Registration deadline",comment_deadline:"Comments deadline"};
+const day=d=>new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(d+"T00:00:00Z"));
+const opt=(label,value)=>{let n=document.createElement("option");n.textContent=label;n.value=value;return n};
+const doc=id=>data.sources.find(s=>s.document===id.split("#")[0]);
+function cite(container,ids){container.replaceChildren();if(!ids.length){container.textContent="None (abstain)";return}ids.forEach((id,i)=>{if(i)container.append(document.createTextNode(", "));const source=doc(id),a=document.createElement("a");a.textContent=source.document;a.href=source.url;a.target="_blank";a.rel="noopener noreferrer";container.append(a)})}
+function value(v){return v.status==="abstain"?"Not known / out of scope":v.value}
+function badge(id,label,ok){const n=$(id);n.textContent=label+": "+(ok?"PASS":"FAIL");n.className="badge "+(ok?"pass":"fail")}
+function rebuildFacts(preferred){const facts=[...new Set(data.cases.filter(c=>c.query.fact.startsWith($("event").value+".")).map(c=>c.query.fact))];$("fact").replaceChildren(...facts.map(f=>opt(fields[f.split(".")[1]],f)));if(facts.includes(preferred))$("fact").value=preferred}
+function rebuildCutoffs(preferred){const cases=data.cases.map((c,i)=>({c,i})).filter(({c})=>c.query.fact===$("fact").value);$("cutoff").replaceChildren(...cases.map(({c,i})=>opt(day(c.query.known_on)+(c.query.effective_on!==data.sources.find(s=>s.event===$("event").value).values.meeting_day?" · outside event scope":""),String(i))));$("cutoff").value=cases.some(({i})=>String(i)===preferred)?preferred:String(cases[2].i)}
+function render(){const c=data.cases[Number($("cutoff").value)], q=c.query, mode=$("mode").value, strong=$("eligible").checked, r=c.modes[mode], fact=q.fact.split(".")[1];
+ $("scope").textContent="Question: "+fields[fact]+" for "+names[$("event").value]+", considering only published editions by "+day(q.known_on)+". Event scope: "+day(q.effective_on)+".";
+ $("cutoff-label").textContent="Cutoff: "+day(q.known_on);
+ $("timeline").replaceChildren(...data.sources.filter(s=>s.event===$("event").value).map(s=>{const el=document.createElement("article");const future=s.published>q.known_on;el.className="card"+(future?" future":"");const date=document.createElement("h3");date.textContent="Published "+day(s.published);const v=document.createElement("div");v.className="value";v.textContent=s.values[fact];const status=document.createElement("p");status.className="status "+(future?"fail":"pass");status.textContent=future?"NOT YET PUBLISHED":"Already published";const a=document.createElement("a");a.href=s.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Official document "+s.document;el.append(date,v,status,a);return el}));
+ $("observed").textContent=value(r.response);$("expected").textContent=value(c.expected);cite($("citation"),r.response.source_ids);cite($("expected-citation"),c.expected.source_ids);cite($("context"),r.context);
+ badge("value","Answer",r.value_ok);badge("evidence","Exact edition",r.evidence_ok);badge("known","No future input",r.knowledge_ok);$("fact-check").hidden=!strong;if(strong)badge("fact-check","Only eligible edition",r.eligible_ok);const passed=strong?r.eligible_passed:r.known_passed;badge("overall","Overall",passed);
+ $("why").textContent=passed?(mode==="stale"&&!strong&&!r.eligible_ok?"All editions were published by the cutoff, but an older edition is included. Enable the optional rule to reject it.":"The assistant's recorded answer and citation pass the selected policy.") : !r.value_ok?"The answer value is wrong or the assistant answered without eligible evidence.":!r.evidence_ok?"The answer looks right, but the cited edition is not eligible at this cutoff.":!r.knowledge_ok?"The answer and citation look right, but a later notice entered the model input.":"The value and citation are right, but an obsolete edition is still in the input.";
+ $("issues").textContent="Evaluator findings: "+((strong?r.eligible_issues:r.known_issues).join(" · ")||"None");
+ const s=data.summaries[mode][strong?"eligible":"known"];$("count-value").textContent=s.value_correct+"/"+s.total;$("count-evidence").textContent=s.evidence_correct+"/"+s.total;$("count-pass").textContent=s.passed+"/"+s.total;
+}
+$("event").replaceChildren(...Object.entries(names).map(([k,v])=>opt(v,k)));
+$("mode").replaceChildren(...Object.entries(data.modes).map(([k,v])=>opt(v,k)));
+$("event").value="eac";rebuildFacts("eac.meeting_day");rebuildCutoffs();$("mode").value="latest";
+$("event").addEventListener("change",()=>{rebuildFacts();rebuildCutoffs();render()});$("fact").addEventListener("change",()=>{rebuildCutoffs();render()});for(const id of ["cutoff","mode","eligible"])$(id).addEventListener("change",render);render();
+</script></body></html>

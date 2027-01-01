@@ -20,16 +20,31 @@ early alpha with a dependency-free runtime.
 **Choose your starting point:**
 
 - [Start with a simple AI memory example](https://akashsinghpanwar.github.io/asof-guard/memory.html): why an assistant can remember a future update.
+- [Try two real government notice editions](https://akashsinghpanwar.github.io/asof-guard/register.html): the date is right, the cited publication is from the future.
 - [Try the interactive demo](https://akashsinghpanwar.github.io/asof-guard/) in your browser: no installation or account.
-- [Run a 30-second Python demo](#try-v050-in-30-seconds): no Git or API key.
-- [Add a strict test to your own project](examples/strict_starter/README.md): copy two files and a GitHub Actions workflow, using the published release.
+- [Run a 30-second Python demo](#try-v060-in-30-seconds): no Git or API key.
+- [Test outdated policy cards in a chatbot](examples/eligible_starter/README.md): standalone SQLite example and CI configuration.
+- [Add a strict test to your own project](examples/strict_starter/README.md): copy two files and a GitHub Actions workflow, using the published v0.4.0 release.
+- [Use a custom DeepEval metric](examples/deepeval_recipe/README.md): independently captured evidence, no LLM judge.
 - [Use the AI agent skill](skills/asof-guard/SKILL.md) to guide a local evidence audit in plain English.
 
 Use it for versioned refund policies, internal manuals, historical reports or AI answers that must not use information from the future.
 
+## Try v0.6.0 in 30 seconds
+
+The [v0.6.0 early alpha](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.6.0) also rejects obsolete target-fact context when your application promises only eligible editions. The stronger policy is optional; defaults are unchanged.
+
+```sh
+python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.6.0/asof_guard-0.6.0-py3-none-any.whl#sha256=c0ef359ac1ab4f0c249f5ab124a456d7f89a252e45f02b247db49963113ec3cb'
+asof-guard demo
+asof-guard demo --knowledge
+```
+
+See the [actual public-notice replay](examples/federal_register/README.md) for 14 right-value/wrong-edition cases in a controlled 48-case replay, and the [SQLite policy example](examples/eligible_starter/README.md) for the stronger context gate.
+
 ## Try v0.5.0 in 30 seconds
 
-The [latest GitHub early alpha](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.5.0) adds repeated strict context checks, distinct capture IDs, and aggregate-only CI summaries. Python 3.10+, no API key or Git checkout:
+The earlier [v0.5.0 GitHub release](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.5.0) adds repeated strict context checks, distinct capture IDs, and aggregate-only CI summaries. Python 3.10+, no API key or Git checkout:
 
 ```sh
 python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.5.0/asof_guard-0.5.0-py3-none-any.whl#sha256=a1f80af54c971c3a29c0f5610c992973d752d7679d8aa4d8abfbf189e7b5b4f6'

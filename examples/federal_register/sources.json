@@ -1,0 +1,62 @@
+[
+  {
+    "document": "2026-23787",
+    "event": "eac",
+    "published": "2026-11-23",
+    "url": "https://www.govinfo.gov/content/pkg/FR-2026-11-23/html/2026-23787.htm",
+    "sha256": "e6b289a50837c325d7f20408a433f673498361df963461ae06fc52ef17d55f47",
+    "size_bytes": 3940,
+    "values": {
+      "meeting_day": "2026-12-15",
+      "start_et": "09:00",
+      "end_et": "16:30",
+      "registration_deadline": "2026-12-08"
+    },
+    "dates_sha256": "83548076bda18340aade8d084e89dd43992224f621dc642ef607ff54170a3a6f"
+  },
+  {
+    "document": "2026-24574",
+    "event": "eac",
+    "published": "2026-12-03",
+    "url": "https://www.govinfo.gov/content/pkg/FR-2026-12-03/html/2026-24574.htm",
+    "sha256": "9636455396485e5edde8a4c5c6aa351c7b396d33e70f96c6220a0d0d7fac4952",
+    "size_bytes": 1578,
+    "values": {
+      "meeting_day": "2026-12-15",
+      "start_et": "08:30",
+      "end_et": "16:30",
+      "registration_deadline": "2026-12-08"
+    },
+    "dates_sha256": "43bd59a020684c8ad6fa29a90a28d0255d64270c7dbfad376eabe5bea93f36c8"
+  },
+  {
+    "document": "2026-05494",
+    "event": "faa",
+    "published": "2026-03-20",
+    "url": "https://www.govinfo.gov/content/pkg/FR-2026-03-20/html/2026-05494.htm",
+    "sha256": "097cc631b53334dec5d595c020a225f510089889c64eb5567284c1ede5162e1d",
+    "size_bytes": 6049,
+    "values": {
+      "meeting_day": "2026-05-06",
+      "start_et": "17:00",
+      "end_et": "19:00",
+      "comment_deadline": "2026-06-05"
+    },
+    "dates_sha256": "c4e5d7535a66b9f31a18351430ba20bdcd19a096d9a8bb270576cf3e06922b0b"
+  },
+  {
+    "document": "2026-07161",
+    "event": "faa",
+    "published": "2026-04-14",
+    "url": "https://www.govinfo.gov/content/pkg/FR-2026-04-14/html/2026-07161.htm",
+    "sha256": "3232f797c82be2b565563c518ad3e40f3de2d211c13f6c59fc9968aadd870047",
+    "size_bytes": 3697,
+    "values": {
+      "meeting_day": "2026-05-06",
+      "start_et": "17:00",
+      "end_et": "19:00",
+      "comment_deadline": "2026-06-05"
+    },
+    "dates_sha256": "f92d0c7a1fce99c784fb145c64d593f21ae7940856ed04504ba353d9f392c65d"
+  }
+]
