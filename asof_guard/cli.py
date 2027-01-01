@@ -30,7 +30,12 @@ def load(path):
                 raise ContractError(f"duplicate JSON key: {key}")
             output[key] = val
         return output
-    return json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=unique)
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=unique)
+    except RecursionError:
+        # An over-nested model output is invalid input, not a scored failure.
+        # Avoid a traceback (and accidental payload disclosure) in CI logs.
+        raise ContractError("JSON nesting exceeds the decoder limit") from None
 
 
 def _write_stdout(text, *, end="\n"):

@@ -55,6 +55,19 @@ class ActionRunnerTests(unittest.TestCase):
         self.assertFalse((self.cwd/"report.xml").exists())
         self.assertNotIn("secret",proc.stderr)
 
+    def test_excessive_json_nesting_no_reports_or_traceback(self):
+        raw = '{"PRIVATE_TEST_KEY":' * 12000 + "0" + "}" * 12000
+        (self.cwd / "observations.json").write_text(raw, encoding="utf-8")
+        proc = subprocess.run([sys.executable, "-I", str(SCRIPT)], cwd=self.cwd,
+                              env={**self.env, "ASOF_MARKDOWN_REPORT": "report.md"},
+                              capture_output=True, text=True, timeout=20)
+        self.assertEqual(proc.returncode, 2, proc.stderr)
+        self.assertEqual(proc.stdout, "")
+        self.assertNotIn("Traceback", proc.stderr)
+        self.assertNotIn("PRIVATE_TEST_KEY", proc.stderr)
+        self.assertFalse((self.cwd / "report.xml").exists())
+        self.assertFalse((self.cwd / "report.md").exists())
+
     def test_report_refuses_overwrite(self):
         (self.cwd/"report.xml").write_text("keep")
         self.assertEqual(self.run_action(self.data).returncode,2)

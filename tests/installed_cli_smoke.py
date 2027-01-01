@@ -42,6 +42,15 @@ def main():
         assert good["expected"]["source_ids"] == answer["source_ids"]
         bad = run("check", paths["corpus"], paths["query"], paths["wrong"], rc=1)
         assert not bad["passed"] and "UNKNOWN_CITATION" in bad["issues"]
+        deep = work / "malformed.json"
+        deep.write_text("[" * 12000 + "0" + "]" * 12000, encoding="utf-8")
+        env = dict(os.environ, PYTHONIOENCODING="cp1252:strict")
+        env.pop("PYTHONPATH", None)
+        result = subprocess.run([cli, "check", str(paths["corpus"]), str(paths["query"]), str(deep)],
+                                cwd=tmp, env=env,
+                                capture_output=True, timeout=20)
+        assert result.returncode == 2 and not result.stdout, result.stderr
+        assert b"asof-guard:" in result.stderr and b"Traceback" not in result.stderr
         cases = run("cases", paths["corpus"], "--queries-only")["cases"]
         assert len(cases) == 4 and all(c["query"]["fact"] == query["fact"] for c in cases)
         context = run("demo", "--context", "--format", "json")

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Treat JSON and CSV cells exceeding the JSON decoder nesting limit as invalid input (CLI exit 2, no report or traceback), rather than a failed graded observation.
+
 ## 0.6.0 (early alpha)
 
 - Optional same-fact context eligibility gate across absolute, paired, repeated and GitHub Action checks; detects already-known obsolete or not-effective target-fact evidence, without changing default background policy.

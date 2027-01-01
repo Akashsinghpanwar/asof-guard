@@ -28,6 +28,8 @@ def import_csv(stream: TextIO) -> Corpus:
             raw = dict(zip(header, cells))
             try:
                 raw["value"] = json.loads(raw.pop("value_json"))
+            except RecursionError:
+                raise ContractError(f"CSV row ending at line {reader.line_num} has excessively nested value_json") from None
             except ValueError as exc:
                 raise ContractError(f"CSV row ending at line {reader.line_num} has invalid value_json") from exc
             for field in ("effective_to", "known_to"):
