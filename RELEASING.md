@@ -1,8 +1,8 @@
 # Maintainer release checklist
 
-The public GitHub tags `v0.1.0`, `v0.2.0`, `v0.3.0`, `v0.4.0`, `v0.5.0` and `v0.6.0` are immutable.
-The latest published alpha release is v0.6.0 at
-`3b76a6a24e10acc9181370745fe32a6945db5f89`; its wheel, source package
+The public GitHub tags `v0.1.0`, `v0.2.0`, `v0.3.0`, `v0.4.0`, `v0.5.0`, `v0.6.0` and `v0.6.1` are immutable.
+The latest published alpha release is v0.6.1 at
+`31f5ef7c158ab8a71d20a25e8e8c7858159eee73`; its wheel, source package
 and checksums were downloaded and verified after publishing. Release candidates are staged
 separately until approved. No PyPI upload has been made.
 

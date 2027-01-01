@@ -16,12 +16,12 @@ not just the answer. Free, offline, MIT licensed. No API key or LLM judge.
 · [Real government notices](https://akashsinghpanwar.github.io/asof-guard/register.html)
 · [Check your own numeric policy](https://akashsinghpanwar.github.io/asof-guard/check.html)
 
-## Try v0.6.0 in 30 seconds
+## Try v0.6.1 in 30 seconds
 
-Python 3.10+ in a fresh environment. Install the [released early alpha](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.6.0) and run:
+Python 3.10+ in a fresh environment. Install the [released early alpha](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.6.1) and run:
 
 ```sh
-python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.6.0/asof_guard-0.6.0-py3-none-any.whl#sha256=c0ef359ac1ab4f0c249f5ab124a456d7f89a252e45f02b247db49963113ec3cb'
+python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.6.1/asof_guard-0.6.1-py3-none-any.whl#sha256=78aaf6d6434b72d59986fee1dd15eae0ffb67e2d18589d77cfd15cf87762d5db'
 asof-guard demo
 asof-guard demo --knowledge
 ```
@@ -141,10 +141,14 @@ and open it locally. No account, analytics, or model calls.
 
 ## Install
 
-For new users, use the [v0.6.0 quickstart](#try-v060-in-30-seconds). No PyPI release.
+For new users, use the [v0.6.1 GitHub quickstart](#try-v061-in-30-seconds). No PyPI release yet.
 For pinned historical examples, use their named version. Older install
 instructions remain accessible below; the [full guide](GUIDE.md#install)
 explains source installs and compatibility.
+
+### Try v0.6.0 in 30 seconds
+
+For historical examples pinned to v0.6.0, use the [verified wheel](https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.6.0/asof_guard-0.6.0-py3-none-any.whl#sha256=c0ef359ac1ab4f0c249f5ab124a456d7f89a252e45f02b247db49963113ec3cb) with the same install command and demos. New users should choose v0.6.1 above.
 
 ### Try v0.5.0 in 30 seconds
 
