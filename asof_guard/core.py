@@ -56,6 +56,14 @@ def scalar(value: Any) -> Any:
         raise ContractError("value must be a non-null JSON scalar")
     if type(value) is str:
         unicode_text(value)
+    if type(value) is int:
+        # Python may impose a decimal integer conversion limit. Validate
+        # before a capture can return an observation that its JSON writer
+        # cannot serialize (or that a later comparison cannot grade).
+        try:
+            str(value)
+        except ValueError:
+            raise ContractError("integer cannot be serialized as JSON") from None
     if isinstance(value, float) and not math.isfinite(value):
         raise ContractError("value must be finite")
     return value

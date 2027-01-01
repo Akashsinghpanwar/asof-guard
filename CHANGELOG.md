@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Reject direct SDK integers exceeding the interpreter’s active JSON decimal-conversion limit at record, grade and capture validation, rather than returning observations that fail at serialization.
+
 ## 0.6.1 (early alpha)
 
 - Prepare package-index metadata with absolute documentation links and an offline quickstart; distribution requires separate maintainer approval.
