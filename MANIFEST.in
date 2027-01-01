@@ -1,6 +1,6 @@
 include LICENSE README.md GUIDE.md CHANGELOG.md CONTRIBUTING.md RELEASING.md action.yml .github/asof_action.py
 recursive-include examples *.json *.jsonl *.parquet *.py *.md *.html *.csv *.ipynb *.yml *.svg
-include docs/index.html docs/memory.html docs/register.html docs/evidence-flow.png docs/social-preview.png tests/playground_ui.cjs
+include docs/index.html docs/memory.html docs/register.html docs/check.html docs/evidence-flow.png docs/social-preview.png tests/playground_ui.cjs
 recursive-include tests *.py
 recursive-include skills *.md
 exclude examples/promptfoo_demo/*.generated.json

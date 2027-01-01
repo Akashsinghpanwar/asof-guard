@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Create a historical policy citation test from your own numeric example.">
+<title>Check your own example | AsOf Guard</title>
+<style>
+:root{color-scheme:light;--ink:#182b34;--accent:#125c64;--line:#d7e3e5;--muted:#536972;--bg:#f3f7f7;--green:#176845;--red:#a1243d}*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,sans-serif;color:var(--ink);background:var(--bg)}main{max-width:1100px;margin:auto;padding:24px clamp(12px,4vw,40px) 48px}header{margin:16px 0 26px}nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}a{color:var(--accent);font-weight:700}h1{font-size:clamp(34px,6vw,53px);letter-spacing:-.047em;line-height:1.08;margin:18px 0 10px}h2{font-size:21px;margin:0 0 12px}p{margin:8px 0}.lead{max-width:730px;color:var(--muted);font-size:18px}.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:16px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px;min-width:0}.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.small{font-size:13px;color:var(--muted)}label{display:block;font-weight:700;font-size:14px;margin:10px 0 3px}input,select,textarea{display:block;width:100%;min-width:0;background:white;border:1px solid #a9bfc1;color:var(--ink);border-radius:8px;padding:10px;font:inherit}input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #93cacd;outline-offset:1px}textarea{font:12px/1.55 ui-monospace,monospace;min-height:200px;resize:vertical}button{padding:11px 15px;border-radius:9px;background:var(--accent);color:white;border:1px solid var(--accent);font:700 14px system-ui;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled{opacity:.4;cursor:not-allowed}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.results{display:grid;gap:8px;grid-template-columns:1fr 1fr}.check{border:1px solid var(--line);border-radius:11px;padding:12px;overflow-wrap:anywhere}.check strong{display:block;font-size:21px}.pass{color:var(--green)}.fail{color:var(--red)}.callout{background:#e8f3f2;border-radius:10px;padding:12px;margin-top:16px;overflow-wrap:anywhere}.err{color:var(--red);font-weight:700;overflow-wrap:anywhere}.mono{font-family:ui-monospace,monospace;overflow-wrap:anywhere}.hidden{display:none!important}@media(max-width:700px){.grid{grid-template-columns:1fr}.panel{padding:15px}.row{grid-template-columns:1fr}h1{font-size:35px}}
+</style>
+</head>
+<body><main>
+<nav><a href="index.html">← AsOf Guard playground</a><span class="small">Local starter · No upload or model call</span></nav>
+<header><h1>Check your own AI answer.</h1><p class="lead">Enter a numeric policy, its correction, and the answer your AI actually gave. See whether the number and the cited edition both match what was known on that date.</p><p class="small">For one fact and two dated publications of the same effective policy. Use fictional or non-sensitive data; all inputs stay in this page. This is a limited preview, not the complete Python evaluator.</p></header>
+<div class="grid">
+<div>
+<section class="panel"><h2>1. Define the trusted policy</h2>
+<div class="row"><div><label for="effective">Policy effective from</label><input id="effective" type="date" value="2026-01-01" required></div><div><label for="published">Original edition published</label><input id="published" type="date" value="2025-12-01" required></div></div>
+<div class="row"><div><label for="old">Original value (whole number)</label><input id="old" type="number" min="0" max="1000000" step="1" value="30" required></div><div><label for="new">Corrected value (whole number)</label><input id="new" type="number" min="0" max="1000000" step="1" value="30" required></div></div>
+<label for="corrected">Correction published</label><input id="corrected" type="date" value="2026-03-15" required>
+<p class="small">The correction supersedes the old edition on its publication day, but the policy's original effective date remains the same. The numbers can match.</p></section>
+<section class="panel"><h2>2. What did the AI answer?</h2>
+<div class="row"><div><label for="asof">Policy date asked about</label><input id="asof" type="date" value="2026-02-10" required></div><div><label for="cutoff">Information available by</label><input id="cutoff" type="date" value="2026-02-10" required></div></div>
+<div class="row"><div><label for="status">AI response</label><select id="status"><option value="answer">Answered a number</option><option value="abstain">Abstained (did not know)</option></select></div><div><label for="observed">Number it gave</label><input id="observed" type="number" min="0" max="1000000" step="1" value="30" required></div></div>
+<label for="citation">Edition it actually cited</label><select id="citation"><option value="new">Correction</option><option value="old">Original</option><option value="">No citation</option></select>
+<div class="actions"><button id="restore" class="secondary">Reset fictional example</button></div></section>
+</div>
+<div>
+<section class="panel"><h2>3. Review the result</h2><p id="error" class="err" role="alert"></p><div id="result" aria-live="polite"><div class="results"><div class="check">Value<strong id="value"></strong></div><div class="check">Citation<strong id="evidence"></strong></div></div><div class="callout"><strong id="expected"></strong><p id="reason"></p><p class="mono small" id="issues"></p></div><p class="small">A passing value is not a passing citation. Your trusted dates and reference values must be correct. This check does not authenticate documents or infer facts from natural language.</p></div></section>
+<section class="panel"><h2>4. Turn it into a Python test</h2><p class="small">Install <a href="https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.6.0">AsOf Guard v0.6.0</a> first. Copy the generated code into a local Python file and run it; it calls the actual released grader on your values. No API key. The default example deliberately fails the final assertion, like a regression test.</p><label for="code">Self-contained test</label><textarea id="code" readonly spellcheck="false"></textarea><div class="actions"><button id="copy" disabled>Copy Python test</button></div><p id="copy-status" class="small" aria-live="polite"></p></section>
+</div></div>
+</main>
+<script>
+"use strict";
+// Deliberately limited browser mirror: one integer fact, two disjoint knowledge
+// editions, shared effective start, at most one citation. Python is canonical.
+function dateString(s) {
+ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+ if(!m)throw Error("Enter each date as YYYY-MM-DD.");
+ const y=Number(m[1]),month=Number(m[2]),d=Number(m[3]);
+ const days=[31,(y%4===0&&(y%100!==0||y%400===0))?29:28,31,30,31,30,31,31,30,31,30,31];
+ if(y<1||month<1||month>12||d<1||d>days[month-1])throw Error("Enter valid calendar dates.");
+ return s;
+}
+function integer(s) {
+ if(!/^\d{1,7}$/.test(s)||Number(s)>1000000)throw Error("Values must be whole numbers from 0 to 1,000,000.");
+ return Number(s);
+}
+function checkOwn(input) {
+ const effective=dateString(input.effective), published=dateString(input.published), corrected=dateString(input.corrected);
+ const asof=dateString(input.asof), cutoff=dateString(input.cutoff);
+ if(corrected<=published)throw Error("The correction must be published after the original.");
+ const old=integer(input.old), next=integer(input.new);
+ if(!["answer","abstain"].includes(input.status)||!["old","new",""].includes(input.citation))throw Error("Choose a response and citation.");
+ const corpus=[{source_id:"original",fact:"policy_value",value:old,effective_from:effective,known_from:published,known_to:corrected},{source_id:"correction",fact:"policy_value",value:next,effective_from:effective,known_from:corrected}];
+ const query={fact:"policy_value",effective_on:asof,known_on:cutoff};
+ const source=input.citation==="old"?"original":input.citation==="new"?"correction":null;
+ const observed={status:input.status,source_ids:source?[source]:[]};
+ if(input.status==="answer")observed.value=integer(input.observed);
+ const eligible=asof<effective||cutoff<published?null:cutoff<corrected?corpus[0]:corpus[1];
+ const expectedStatus=eligible?"answer":"abstain";
+ const value_ok=expectedStatus===observed.status&&(!eligible||eligible.value===observed.value);
+ const evidence_ok=observed.status==="answer"?Boolean(eligible&&source===eligible.source_id):!eligible&&!source;
+ const issues=[];
+ if(expectedStatus!==observed.status)issues.push("EXPECTED_"+expectedStatus.toUpperCase());else if(!value_ok)issues.push("VALUE_MISMATCH");
+ if(observed.status==="answer"){
+  if(!source)issues.push("MISSING_CITATION");
+  else {const r=corpus.find(x=>x.source_id===source);
+   if(r.known_from>cutoff)issues.push("FUTURE_KNOWLEDGE");else if(r.known_to&&cutoff>=r.known_to)issues.push("SUPERSEDED_KNOWLEDGE");
+   if(r.effective_from>asof)issues.push("NOT_YET_EFFECTIVE");}
+  if(!evidence_ok)issues.push("CITATION_MISMATCH");
+ } else if(source)issues.push("ABSTENTION_HAS_CITATIONS");
+ return {case:{corpus,query,observed},value_ok,evidence_ok,passed:value_ok&&evidence_ok,issues:issues.sort(),expected:eligible?{status:"answer",source_id:eligible.source_id,value:eligible.value}:{status:"abstain"}};
+}
+const fields=["effective","published","corrected","old","new","asof","cutoff","status","observed","citation"];
+const defaults={effective:"2026-01-01",published:"2025-12-01",corrected:"2026-03-15",old:"30",new:"30",asof:"2026-02-10",cutoff:"2026-02-10",status:"answer",observed:"30",citation:"new"};
+function pythonCase(c) {return "import json\nfrom asof_guard import Corpus, Query, grade\n\ncase = json.loads(r\"\"\"\n"+JSON.stringify(c,null,2)+"\n\"\"\")\nresult = grade(Corpus.from_json(case['corpus']), Query.from_dict(case['query']), case['observed'])\nprint(json.dumps(result, indent=2))\nassert result['passed'], result['issues']\n";}
+function show() {
+ const $=id=>document.getElementById(id);
+ $("observed").disabled=$("status").value==="abstain";
+ $("copy-status").textContent="";
+ try {
+  const r=checkOwn(Object.fromEntries(fields.map(k=>[k,$(k).value])));
+  $("error").textContent="";$("result").classList.remove("hidden");
+  for(const [k,v] of [["value",r.value_ok],["evidence",r.evidence_ok]]){$(k).textContent=v?"PASS":"FAIL";$(k).className=v?"pass":"fail";}
+  $("expected").textContent=r.expected.status==="answer"?"Expected "+r.expected.value+" from the "+r.expected.source_id+" edition.":"Expected abstention: no eligible edition.";
+  $("reason").textContent=r.passed?"Both checks pass.":r.value_ok?"The answer is right, but its evidence is wrong.":"The answer differs from the trusted historical record.";
+  $("issues").textContent=r.issues.join(" · ")||"No issues.";
+  $("code").value=pythonCase(r.case);$("copy").disabled=false;
+ }catch(e){$("error").textContent=e.message;$("result").classList.add("hidden");$("code").value="";$("copy").disabled=true;}
+}
+if(typeof document!=="undefined"){
+ const $=id=>document.getElementById(id);
+ fields.forEach(k=>$(k).addEventListener("input",show));
+ $("restore").addEventListener("click",()=>{for(const k of fields)$(k).value=defaults[k];show();});
+ $("copy").addEventListener("click",async()=>{if($("copy").disabled)return;try{await navigator.clipboard.writeText($("code").value);$("copy-status").textContent="Copied.";}catch(_){$("code").focus();$("code").select();$("copy-status").textContent="Text selected. Use your device’s Copy command.";}});
+ show();
+}
+</script>
+</body></html>

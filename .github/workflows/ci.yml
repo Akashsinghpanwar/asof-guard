@@ -545,6 +545,7 @@ jobs:
       - run: python -m examples.build_playground --check
       - run: python -m examples.federal_register.build_demo --check
       - run: node tests/playground_ui.cjs
+      - run: python -m unittest discover -s tests -p test_own_fixture.py
       - run: python -m pip install playwright==1.62.0
       - name: Actual Chromium responsive and deep-link smoke
         run: |
@@ -552,6 +553,7 @@ jobs:
           export ASOF_CHROMIUM_EXECUTABLE=$(cd "$RUNNER_TEMP/asof-browser" && node --input-type=module -e 'import chromium from "@sparticuz/chromium"; console.log(await chromium.executablePath())')
           python tests/playground_browser.py
           python tests/register_demo_browser.py
+          python tests/own_fixture_browser.py
   deepeval-smoke:
     runs-on: ubuntu-latest
     env:
