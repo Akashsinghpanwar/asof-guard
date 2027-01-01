@@ -1,8 +1,11 @@
+import asyncio
 import json
+import traceback
 from pathlib import Path
 import unittest
 
-from asof_guard import CaptureError, ContractError, Corpus, capture_suite, grade_suite
+from asof_guard import (CaptureError, ContractError, Corpus, capture_suite, grade_suite,
+                        capture_suite_async, capture_context_suite, capture_context_suite_async)
 from examples.retrieval_demo import retrieve
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -68,6 +71,49 @@ class CaptureTests(unittest.TestCase):
         self.assertEqual(cm.exception.case_id, self.corpus.cases()[0]["case_id"])
         self.assertNotIn("private upstream error", str(cm.exception))
         self.assertEqual(len(calls), 1)
+
+    def test_capture_tracebacks_hide_underlying_callback_and_validation_messages(self):
+        # Normal log traceback formatting includes chained exception messages by
+        # default. Use a synthetic marker, never real provider/customer data.
+        marker = "SYNTHETIC_" + "PRIVATE_CAPTURE_VALUE"
+        def fail(q):
+            raise RuntimeError(marker)
+        def bad_response(q):
+            return {"status": "abstain", "source_ids": [], marker: 1}
+        def bad_context(q):
+            return {"response": {"status": "abstain", "source_ids": []},
+                    "context_source_ids": [], marker: []}
+        async def afail(q):
+            return fail(q)
+        async def abad_response(q):
+            return bad_response(q)
+        async def abad_context(q):
+            return bad_context(q)
+        first_id = self.corpus.query_cases()[0]["case_id"]
+        for capture, callback, reason in (
+            (capture_suite, fail, "CALL_FAILED"),
+            (capture_suite, bad_response, "INVALID_RESPONSE"),
+            (capture_context_suite, bad_context, "INVALID_CONTEXT"),
+            (capture_suite_async, afail, "CALL_FAILED"),
+            (capture_suite_async, abad_response, "INVALID_RESPONSE"),
+            (capture_context_suite_async, abad_context, "INVALID_CONTEXT"),
+            (capture_context_suite, fail, "CALL_FAILED"),
+            (capture_context_suite_async, afail, "CALL_FAILED"),
+        ):
+            with self.subTest(adapter=capture.__name__, reason=reason):
+                try:
+                    result = capture(self.corpus, callback)
+                    if asyncio.iscoroutine(result):
+                        asyncio.run(result)
+                except CaptureError as exc:
+                    rendered = "".join(traceback.format_exception(exc))
+                    self.assertNotIn(marker, rendered)
+                    self.assertIn(reason, rendered)
+                    self.assertIn(first_id, rendered)
+                    self.assertEqual(exc.reason, reason)
+                    self.assertEqual(exc.case_id, first_id)
+                else:
+                    self.fail("Capture must fail closed, not return a partial result")
 
     def test_malformed_response_stops(self):
         for response in [None, {}, {"status":"answer","source_ids":[]},

@@ -417,7 +417,11 @@ The case cap is checked before any application calls, not used to silently
 truncate them. Capture copies the query and response, preserving exact citations
 and repeated IDs; malformed responses or callback errors abort with
 `CaptureError` containing the failing case ID, rather than fabricating an
-abstention or pretending a partial run is complete. There are no automatic
+abstention or pretending a partial run is complete. In the development checkout,
+ordinary `CaptureError` tracebacks suppress chained provider/validation error
+messages. This is not complete log redaction: exception context, frame locals,
+case IDs and callback logging can still be sensitive; share only reviewed
+aggregate diagnostics. There are no automatic
 retries, timeouts, network requests or model integrations in AsOf Guard itself.
 Your callback controls those, including cost and side effects; use a test
 environment, not action-taking production agents. See the runnable offline

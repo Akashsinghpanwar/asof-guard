@@ -11,7 +11,12 @@ from .identity import validate_capture_id
 
 
 class CaptureError(RuntimeError):
-    """An application call failed or did not return a valid response contract."""
+    """An application call failed or did not return a valid response contract.
+
+    Capture wrappers suppress chained callback/validation messages in the
+    ordinary traceback. The original context and frame locals are not a
+    sanitization boundary; keep raw exception objects/logs private.
+    """
 
     def __init__(self, case_id: str, reason: str):
         self.case_id = case_id
@@ -68,13 +73,13 @@ def _capture_row(case, raw, contextual):
         try:
             fields(raw, {"response", "context_source_ids"})
             context = {"case_id": case_id, "source_ids": _context_ids(raw["context_source_ids"])}
-        except ContractError as exc:
-            raise CaptureError(case_id, "INVALID_CONTEXT") from exc
+        except ContractError:
+            raise CaptureError(case_id, "INVALID_CONTEXT") from None
         raw = raw["response"]
     try:
         response = _normalize_response(raw)
-    except ContractError as exc:
-        raise CaptureError(case_id, "INVALID_RESPONSE") from exc
+    except ContractError:
+        raise CaptureError(case_id, "INVALID_RESPONSE") from None
     return ({"case_id": case_id, "query": query, "response": response}, context)
 
 
@@ -100,8 +105,8 @@ def _capture_sync(corpus, respond, *, limit, query_plan, contextual, capture_id=
     for case in cases:
         try:
             raw = respond(dict(case["query"]))
-        except Exception as exc:
-            raise CaptureError(case["case_id"], "CALL_FAILED") from exc
+        except Exception:
+            raise CaptureError(case["case_id"], "CALL_FAILED") from None
         rows.append(_capture_row(case, raw, contextual))
     return _capture_result(corpus, rows, contextual, capture_id)
 
@@ -166,8 +171,8 @@ async def _capture_async(corpus, respond, *, limit, max_concurrency, query_plan,
                 case_id, query = case["case_id"], case["query"]
                 try:
                     response = await respond(dict(query))
-                except Exception as exc:
-                    raise CaptureError(case_id, "CALL_FAILED") from exc
+                except Exception:
+                    raise CaptureError(case_id, "CALL_FAILED") from None
                 rows[index] = _capture_row(case, response, contextual)
         except BaseException:
             stopping = True

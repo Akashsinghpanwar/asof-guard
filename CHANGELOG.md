@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Suppress chained callback and response/context validation messages in ordinary `CaptureError` tracebacks while retaining the failing case ID and reason; this is not complete log redaction.
+
 - Add aggregate-only Markdown for repeated answer/citation gates, with explicit incomplete coverage and stability counts but no query data, identifiers or digests. JSON remains the default.
 
 - Preflight historical manifest audits using only knowledge dates through their inclusive cutoff; future knowledge boundaries no longer consume the audit case budget. The full delta plan remains unchanged.
