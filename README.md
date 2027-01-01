@@ -33,7 +33,7 @@ answer was correct. No Git checkout, model call, or external database.
 
 - **I have a chatbot:** [SQLite policy example](examples/eligible_starter/README.md) with a real local database and a CI config.
 - **I already test RAG:** [DeepEval custom metric](examples/deepeval_recipe/README.md) or [pytest recipe](examples/PYTEST.md).
-- **I want a CI gate:** [copyable strict starter](examples/strict_starter/README.md) (pinned v0.4.0).
+- **I want a CI gate:** [copyable v0.6.0 workflow](examples/eligible_starter/README.md#copy-into-github-actions-v060).
 - **I use a coding agent:** [install the portable skill](#use-as-an-ai-agent-skill).
 
 ## Why two dates?
@@ -105,7 +105,7 @@ asof-guard suite corpus.json observations.json --require-complete --format markd
 
 | If you use… | Start here |
 | --- | --- |
-| GitHub Actions / CI | [Copyable v0.4.0 strict starter](examples/strict_starter/README.md), [direct composite action](GUIDE.md#add-a-ci-gate-with-the-github-composite-action) |
+| GitHub Actions / CI | [Copyable v0.6.0 starter](examples/eligible_starter/README.md#copy-into-github-actions-v060), [v0.4.0 strict starter](examples/strict_starter/README.md), [direct composite action](GUIDE.md#add-a-ci-gate-with-the-github-composite-action) |
 | Evaluation and tests | [DeepEval](examples/deepeval_recipe/README.md), [pytest](examples/PYTEST.md), [paired regression gate](GUIDE.md#compare-candidate-and-baseline-without-hiding-regressions) |
 | Temporal retrieval metrics | [TempoEval](examples/TEMPOEVAL.md), [Ragas paired knowledge gate](examples/RAGAS.md) (development) |
 | Agent frameworks | [LangChain](examples/LANGCHAIN.md), [Promptfoo](examples/PROMPTFOO.md), [Haystack BM25 + rendered prompt](examples/HAYSTACK.md) (development) |

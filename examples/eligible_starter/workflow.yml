@@ -1,0 +1,26 @@
+name: Historical policy evidence regression
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.6.0/asof_guard-0.6.0-py3-none-any.whl#sha256=c0ef359ac1ab4f0c249f5ab124a456d7f89a252e45f02b247db49963113ec3cb'
+      - run: python asof-regression/run_capture.py captured
+      - uses: Akashsinghpanwar/asof-guard@3b76a6a24e10acc9181370745fe32a6945db5f89
+        with:
+          corpus: asof-regression/corpus.json
+          query-plan: asof-regression/plan.json
+          observations: captured/observations.json
+          contexts: captured/contexts.json
+          require-eligible-fact-context: 'true'
+          require-capture-id: 'true'
+          report: asof-report.xml
+          markdown-report: asof-report.md

@@ -44,19 +44,31 @@ the complete evidence IDs from the final serialized model input separately
 from the actual answer. Use a new acquisition ID for each execution.
 No opaque ID or digest proves provenance or textual entailment.
 
-For CI, copy the files and use the composite action pinned to a reviewed
-0.6.0 release commit with these inputs:
+## Copy into GitHub Actions (v0.6.0)
 
-```yaml
-with:
-  corpus: clean/corpus.json
-  observations: clean/observations.json
-  contexts: clean/contexts.json
-  query-plan: clean/plan.json
-  require-eligible-fact-context: 'true'
-  require-capture-id: 'true'
-  report: asof-report.xml
-  markdown-report: asof-report.md
-```
+1. Save [run_capture.py](run_capture.py), [corpus.json](corpus.json) and
+   [plan.json](plan.json) in an `asof-regression/` directory.
+2. Save [workflow.yml](workflow.yml) as
+   `.github/workflows/historical-policy.yml`.
+3. Push the files. The synthetic clean example should pass all six cases.
+   To demonstrate a failure, temporarily append `--mode stale` to the
+   capture step. All six answers and citations remain correct, but five
+   cases fail the stronger context rule. Restore clean mode afterwards.
+4. Replace the synthetic capture with your own test application. Maintain
+   the trusted corpus and query-only plan separately from candidate output.
+   Review changes to these files and the workflow before merging.
 
-Set `uses: Akashsinghpanwar/asof-guard@3b76a6a24e10acc9181370745fe32a6945db5f89` using the immutable commit associated with the v0.6.0 tag. Do not upload actual sensitive evidence or raw model logs to a public repository.
+The workflow pins the SDK wheel by SHA-256 and the action to the immutable
+v0.6.0 release commit. It grades the captured observations and contexts
+against the checked-in reference files, **not** the corpus or plan emitted
+by the candidate. Removing a planned case or changing the candidate corpus
+cannot silently redefine the gate.
+
+The synthetic capture still carries its original reference for the local
+demo; keep that reference consistent with independently reviewed fixtures
+when adapting it. A CI gate is not a sandbox or a defense against a
+contributor able to modify both the trusted fixtures and workflow; protect
+these files with review rules appropriate to your project. No model calls
+or secrets are required for the demo. Use read-only test accounts if
+connecting a real service, never expose secrets to untrusted PR code, and
+do not upload private evidence or raw model logs to a public repository.

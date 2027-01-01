@@ -1,0 +1,53 @@
+{
+  "corpus_sha256": "cb96da01d08afd4920289affd8fd25401d43622e076c57d3646e4105366987f1",
+  "cases": [
+    {
+      "case_id": "ec76d5d5b84dac4091817c234e211554333303bf19417365a2a74f36b4e947bb",
+      "query": {
+        "fact": "daily_allowance",
+        "effective_on": "2026-01-31",
+        "known_on": "2026-01-31"
+      }
+    },
+    {
+      "case_id": "8fe728d34066636d6196966bb7946b543ed2edb19e6ffaa6a986db640cb17350",
+      "query": {
+        "fact": "daily_allowance",
+        "effective_on": "2026-02-01",
+        "known_on": "2026-02-01"
+      }
+    },
+    {
+      "case_id": "2366c2c13c32f4b43845d8a95d3e3f6eaae59cdb53fe6a74f3651cf975356455",
+      "query": {
+        "fact": "daily_allowance",
+        "effective_on": "2026-02-04",
+        "known_on": "2026-02-04"
+      }
+    },
+    {
+      "case_id": "6f4049b9ec48f7826a824ab192303ee451c86068bf1404405d45cfd3f4227db9",
+      "query": {
+        "fact": "daily_allowance",
+        "effective_on": "2026-02-05",
+        "known_on": "2026-02-05"
+      }
+    },
+    {
+      "case_id": "26f3d28375c1c69d437296384bd9e2c48dc6da0d0de5fb9ca0c950fc74942656",
+      "query": {
+        "fact": "daily_allowance",
+        "effective_on": "2026-02-15",
+        "known_on": "2026-02-28"
+      }
+    },
+    {
+      "case_id": "e8cc3002e341bc80b79e87353a79cb6c6c9adf82bc3a50aa51b2266816f2f11b",
+      "query": {
+        "fact": "daily_allowance",
+        "effective_on": "2026-02-15",
+        "known_on": "2026-03-01"
+      }
+    }
+  ]
+}
