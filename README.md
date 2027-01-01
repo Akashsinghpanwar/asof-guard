@@ -123,11 +123,11 @@ Install the reviewed skill into your current project (Node.js 22.20+, using
 the third-party [skills CLI](https://github.com/vercel-labs/skills)):
 
 ```sh
-npx --yes skills@1.13.1 add https://github.com/Akashsinghpanwar/asof-guard/tree/5eeb52054f2cf84db5c6988ce9d51bdeb00b13d0/skills/asof-guard --skill asof-guard --agent codex claude-code --project --copy --yes --no-telemetry --no-config
+npx --yes skills@1.13.1 add https://github.com/Akashsinghpanwar/asof-guard/tree/aabd5e4475fd0459109cb3012a451ac0764ed98c/skills/asof-guard --skill asof-guard --agent codex claude-code --project --copy --yes --no-telemetry --no-config
 ```
 
 This installs pinned, reviewable instructions in the current project only.
-See the [skill's instructions](skills/asof-guard/SKILL.md) and [verified installation notes](https://github.com/Akashsinghpanwar/asof-guard/blob/9f92ca3ba4f1f69c6c8e8d25dd047f1f58c6efa6/README.md#use-as-an-ai-agent-skill). Restart your agent, then ask it to check your chatbot's historical citations, starting with the offline demo. The skill does not make model calls by itself.
+See the [skill's instructions](skills/asof-guard/SKILL.md) and [historical installation notes](https://github.com/Akashsinghpanwar/asof-guard/blob/9f92ca3ba4f1f69c6c8e8d25dd047f1f58c6efa6/README.md#use-as-an-ai-agent-skill). The pinned skill installs the reviewed v0.6.0 package. Restart your agent, then ask it to check your chatbot's historical citations, starting with the offline demo. The skill does not make model calls by itself.
 
 ## Interactive playground
 
