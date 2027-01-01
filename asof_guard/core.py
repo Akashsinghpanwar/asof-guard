@@ -160,7 +160,8 @@ class Decision:
         return {"status": self.status, "reason": self.reason, "source_ids": list(self.source_ids), "value": self.value}
 
 
-def _boundary_queries_for(groups: Mapping[str, Iterable[Record]], *, limit: int) -> Iterable[Query]:
+def _boundary_queries_for(groups: Mapping[str, Iterable[Record]], *, limit: int,
+                          known_through: date | None = None) -> Iterable[Query]:
     """Preflight the full boundary count before generating any query."""
     if type(limit) is not int or limit < 1:
         raise ContractError("limit must be a positive integer")
@@ -178,6 +179,10 @@ def _boundary_queries_for(groups: Mapping[str, Iterable[Record]], *, limit: int)
         rows = tuple(rows)
         effective = neighbors(d for r in rows for d in (r.effective_from, r.effective_to))
         known = neighbors(d for r in rows for d in (r.known_from, r.known_to))
+        if known_through is not None:
+            # A frozen-history audit needs only days through its cutoff, plus
+            # the cutoff itself. Preflight that exact matrix before iterating.
+            known = sorted({d for d in known if d <= known_through} | {known_through})
         count += len(effective) * len(known)
         if count > limit:
             raise ContractError(f"case count exceeds limit {limit}; narrow corpus or increase limit")

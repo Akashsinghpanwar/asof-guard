@@ -27,9 +27,15 @@ The planner uses changed fact scopes and boundary neighbours from both
 manifests, filtering to knowledge dates at or before the requested cutoff.
 For every effective boundary it additionally checks the exact cutoff.
 It compares reference decision status, strict scalar value, source IDs
-and reason. The limit bounds the underlying delta matrix and the extra
-cutoff queries; oversized plans fail rather than truncate. Unchanged
-manifests check zero queries. This is not a model run.
+and reason. The limit bounds the exact historical matrix, including cutoff queries.
+Knowledge dates after the cutoff do not consume this audit's limit; oversized
+historical plans still fail rather than truncate. Full delta planning has its
+own independent limit. For example, a synthetic manifest with one historical
+refund record and 150 later revisions previously exceeded the default
+10,000-case delta limit even for a cutoff before all later revisions. The
+historical audit now checks all 906 required boundary cases, still detects
+a changed historical value, and refuses a limit of 905. Unchanged manifests
+check zero queries. This is not a model run.
 
 ## Retrospective check on the archived PEP 719 fixture
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Preflight historical manifest audits using only knowledge dates through their inclusive cutoff; future knowledge boundaries no longer consume the audit case budget. The full delta plan remains unchanged.
+
 - Treat JSON and CSV cells exceeding the JSON decoder nesting limit as invalid input (CLI exit 2, no report or traceback), rather than a failed graded observation.
 
 ## 0.6.0 (early alpha)
