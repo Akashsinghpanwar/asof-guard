@@ -11,6 +11,7 @@ changing documents. It tests exact source versions at the requested date,
 not just the answer. Free, offline, MIT licensed. No API key or LLM judge.
 
 [**Try the interactive demo →**](https://akashsinghpanwar.github.io/asof-guard/)
+· [Hugging Face mirror](https://huggingface.co/spaces/akash018/asof-guard-playground)
 · [AI memory example](https://akashsinghpanwar.github.io/asof-guard/memory.html)
 · [Real government notices](https://akashsinghpanwar.github.io/asof-guard/register.html)
 · [Check your own numeric policy](https://akashsinghpanwar.github.io/asof-guard/check.html)
@@ -135,6 +136,7 @@ See the [skill's instructions](skills/asof-guard/SKILL.md) and [verified install
 and open it locally. No account, analytics, or model calls.
 [Colab notebook](https://colab.research.google.com/github/Akashsinghpanwar/asof-guard/blob/main/examples/quickstart.ipynb) ·
 [Public dataset](https://huggingface.co/datasets/akash018/asof-guard-pep719) ·
+[Verified dataset download](examples/pep719/dataset/README.md#download-the-pinned-hugging-face-files) ·
 [Animated walkthrough](https://dev.to/akashsinghpanwar/your-rag-got-the-date-right-why-did-the-citation-still-fail-4577)
 
 ## Install

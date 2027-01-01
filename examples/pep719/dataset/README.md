@@ -42,6 +42,28 @@ case ID, then run AsOf Guard's strict coverage grader on the trusted corpus.
 See the [archive replay](../README.md#replay-the-failure-across-the-full-fixture)
 and [developer tutorial](../tutorial.md).
 
+## Download the pinned Hugging Face files
+
+[Try the archive interactively on Hugging Face](https://huggingface.co/spaces/akash018/asof-guard-playground)
+or [browse the dataset](https://huggingface.co/datasets/akash018/asof-guard-pep719).
+Choose **Real PEP 719 archive** in the playground.
+
+Save [fetch_hf.py](../fetch_hf.py) using GitHub's raw/download control.
+No checkout, account, package installation or API key is needed (Python
+3.10+). The script downloads from the immutable dataset revision and checks
+each file's exact size and SHA-256 before writing a new directory:
+
+```sh
+python fetch_hf.py query-inputs
+python fetch_hf.py evaluator-only --kind evaluator
+```
+
+The first command saves only query JSONL and Parquet; the second saves the
+trusted corpus and separate labels. Keep evaluator files outside the
+candidate's prompt. The script refuses existing output directories and does
+not write anything if a downloaded file fails verification. This performs
+an explicit public dataset download, not a model call.
+
 ## Load with Python
 
 No additional dependency is needed.
