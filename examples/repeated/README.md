@@ -32,7 +32,12 @@ trial count is incomplete, rather than treating missing results as success.
 Use the same trusted `--plan plan.json` for each trial if testing a curated
 query subset. The command exits 0 only on complete coverage and every
 trial passing, 1 on an observed failure or incomplete required coverage,
-and 2 on an invalid contract or exceeded bound. `--max-observations`
+and 2 on an invalid contract or exceeded bound. The default JSON includes
+query data and case IDs. In the development checkout, append `--format markdown`
+to the same `repeat-suite` command for an aggregate-only CI job summary,
+with coverage and stability counts but no digests, IDs, query data or values.
+Exit codes are unchanged; aggregate counts may still be sensitive.
+`--max-observations`
 bounds the planned and actual total; no automatic retries or paid calls
 are made.
 

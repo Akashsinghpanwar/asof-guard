@@ -474,6 +474,53 @@ def context_comparison_junit_xml(report: dict[str, Any]) -> str:
     return ET.tostring(root, encoding="unicode", xml_declaration=True)
 
 
+def repeated_markdown_summary(report: dict[str, Any]) -> str:
+    """Render a trusted repeat-suite report as aggregate-only CI Markdown.
+
+    Omit corpus/plan digests, query data, case IDs, capture IDs and values.
+    Counts may still be sensitive; review before sharing.
+    """
+    summary = report["summary"]
+    status = "PASS" if report["all_passed"] else "FAIL"
+    lines = [
+        "# AsOf Guard repeated evidence gate", "",
+        f"**Result: {status}**", "",
+        f"Capture trials: {report['observed_trials']} / {report['expected_trials']} expected.",
+        f"Distinct tagged trials: {report['tagged_trials']}.",
+        ("Acquisition IDs required." if report["require_capture_id"]
+         else "Acquisition IDs optional (legacy captures allowed)."),
+        f"Expected cases per trial: {report['expected_cases_per_trial']}.",
+        f"Observed rows: {summary['total']} / {report['expected_observations']} expected.",
+        f"Coverage: {'complete' if report['coverage_complete'] else 'incomplete'}.", "",
+        "| Observation metric | Count |", "| --- | ---: |",
+    ]
+    for label, key in (("Observed responses", "total"), ("Correct values", "value_correct"),
+                       ("Correct evidence", "evidence_correct"), ("Full passes", "passed")):
+        lines.append(f"| {label} | {summary[key]} |")
+    lines.extend(["", "## Trial coverage", "",
+                  "| Trial | Missing | Unexpected | Full passes |",
+                  "| ---: | ---: | ---: | ---: |"])
+    for row in report["trial_results"]:
+        coverage = row["coverage"]
+        lines.append(f"| {row['trial']} | {len(coverage['missing_case_ids'])} | "
+                     f"{len(coverage['unexpected_case_ids'])} | "
+                     f"{row['summary']['passed']} / {row['summary']['total']} |")
+    lines.extend(["", "## Per-case stability", ""])
+    stability = report["stability"]
+    if not report["coverage_complete"] or stability is None:
+        lines.append("Not computed: exact trial count and complete coverage are required.")
+    else:
+        lines.extend(["| Stability metric | Cases |", "| --- | ---: |"])
+        for label, key in (("Always passed", "always_passed"), ("Never passed", "never_passed"),
+                           ("Intermittent full pass", "intermittent_full"),
+                           ("Intermittent correct value", "intermittent_value"),
+                           ("Intermittent correct evidence", "intermittent_evidence")):
+            lines.append(f"| {label} | {stability[key]} |")
+    lines.extend(["", "Distinct acquisition IDs catch accidental reuse, not proof of independent model calls.",
+                  "Aggregate counts may still be sensitive; review before sharing."])
+    return "\n".join(lines) + "\n"
+
+
 def repeated_context_markdown_summary(report: dict[str, Any]) -> str:
     """Render a trusted repeated-context result as aggregate-only CI Markdown.
 

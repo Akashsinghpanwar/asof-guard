@@ -19,7 +19,7 @@ from .demo import demo_report, render_demo, context_demo_report, render_context_
 from .suite import grade_suite
 from .schema import response_schema
 from .compare import compare_suites, compare_context_suites
-from .report import junit_xml, markdown_summary, comparison_junit_xml, comparison_markdown_summary, context_junit_xml, context_markdown_summary, context_comparison_junit_xml, context_comparison_markdown_summary, repeated_context_markdown_summary
+from .report import junit_xml, markdown_summary, comparison_junit_xml, comparison_markdown_summary, context_junit_xml, context_markdown_summary, context_comparison_junit_xml, context_comparison_markdown_summary, repeated_markdown_summary, repeated_context_markdown_summary
 
 
 def load(path):
@@ -161,6 +161,8 @@ def main(argv=None):
     repeated.add_argument("--plan", help="use an explicit trusted query plan")
     repeated.add_argument("--require-capture-id", action="store_true",
                           help="require distinct acquisition-time IDs on all trial files")
+    repeated.add_argument("--format", choices=("json", "markdown"), default="json",
+                          help="aggregate-only Markdown for CI review")
     repeated_context = subs.add_parser("repeat-context", help="gate repeated independent answer/context captures")
     repeated_context.add_argument("corpus")
     repeated_context.add_argument("pairs", nargs="*", help="alternating observation and context JSON files")
@@ -300,7 +302,10 @@ def main(argv=None):
                                            expected_trials=args.trials, limit=args.limit,
                                            max_observations=args.max_observations, query_plan=query_plan,
                                            require_capture_id=args.require_capture_id)
-            emit(report)
+            if args.format == "markdown":
+                _write_stdout(repeated_markdown_summary(report), end="")
+            else:
+                emit(report)
             return 0 if report["all_passed"] else 1
         if args.command == "repeat-context":
             if len(args.pairs) % 2:

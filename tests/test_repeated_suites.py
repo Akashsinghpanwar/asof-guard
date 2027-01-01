@@ -7,7 +7,7 @@ import sys
 import tempfile
 import unittest
 
-from asof_guard import Corpus, ContractError, capture_suite, grade_repeated_suites, make_query_plan
+from asof_guard import Corpus, ContractError, capture_suite, grade_repeated_suites, make_query_plan, repeated_markdown_summary
 from examples.repeated.replay import capture_trials
 from examples.retrieval_demo import retrieve
 
@@ -112,3 +112,68 @@ class RepeatedSuiteTests(unittest.TestCase):
             grade_repeated_suites(self.corpus, trials, expected_trials=3)
         with self.assertRaises(ContractError):
             grade_repeated_suites(self.corpus, trials, expected_trials=3, require_capture_id="yes")
+
+    def test_markdown_cli_aggregate_only_and_unchanged_gate(self):
+        with tempfile.TemporaryDirectory() as td:
+            paths=[]
+            trials=capture_trials(self.rows, inject_failure=True)
+            for i, trial in enumerate(trials):
+                p=Path(td)/f"trial-{i}.json"
+                p.write_text(json.dumps(trial)); paths.append(str(p))
+            base=[sys.executable,"-m","asof_guard","repeat-suite","examples/corpus.json"]
+            args=["--trials","3","--require-capture-id"]
+            original=subprocess.run(base+paths+args,cwd=ROOT,capture_output=True)
+            self.assertEqual(original.returncode,1)
+            raw=json.loads(original.stdout)
+            for selected,code in [(paths,1),(paths[:-1],1),([],1),([paths[0]]*3,2)]:
+                result=subprocess.run(base+selected+args+["--format","markdown"],cwd=ROOT,capture_output=True)
+                self.assertEqual(result.returncode,code,result.stderr)
+                if code==2:
+                    self.assertEqual(result.stdout,b"")
+                    continue
+                md=result.stdout.decode("utf-8")
+                self.assertIn("**Result: FAIL**",md)
+                self.assertIn(f"Capture trials: {len(selected)} / 3 expected.",md)
+                for marker in (raw["corpus_sha256"],raw["cases"][0]["case_id"],
+                               raw["cases"][0]["query"]["fact"],trials[0]["capture_id"]):
+                    self.assertNotIn(marker,md)
+                if len(selected)==3:
+                    self.assertIn("| Correct values | 108 |",md)
+                    self.assertIn("| Full passes | 107 |",md)
+                    self.assertIn("| Intermittent correct evidence | 1 |",md)
+                    self.assertIn("| 2 | 0 | 0 | 35 / 36 |",md)
+                else:
+                    self.assertIn("Coverage: incomplete.",md)
+                    self.assertIn("Not computed:",md)
+                    self.assertNotIn("Intermittent correct evidence",md)
+            clean=capture_trials(self.rows,inject_failure=False)
+            for path,trial in zip(paths,clean):
+                Path(path).write_text(json.dumps(trial))
+            result=subprocess.run(base+paths+args+["--format","markdown"],cwd=ROOT,capture_output=True)
+            self.assertEqual(result.returncode,0,result.stderr)
+            self.assertIn(b"**Result: PASS**",result.stdout)
+
+    def test_markdown_coverage_and_plan_do_not_disclose_private_query(self):
+        # The wrong extra query replaces an expected one without changing
+        # the total row count. Redaction must not turn that into a pass.
+        queries=[{"fact":"PRIVATE_FACT_FOR_CI","effective_on":"2026-01-01",
+                  "known_on":"2026-02-01"}]
+        plan=make_query_plan(self.corpus,queries)
+        response=lambda q: {"status":"abstain","source_ids":[]}
+        trials=[capture_suite(self.corpus,response,query_plan=plan) for _ in range(2)]
+        good=grade_repeated_suites(self.corpus,trials,expected_trials=2,query_plan=plan)
+        self.assertIn("**Result: PASS**",repeated_markdown_summary(good))
+        trials[1]["observations"][0].pop("case_id")
+        trials[1]["observations"][0]["query"]["fact"]="UNEXPECTED_PRIVATE_FACT"
+        report=grade_repeated_suites(self.corpus,trials,expected_trials=2,query_plan=plan)
+        md=repeated_markdown_summary(report)
+        self.assertIn("**Result: FAIL**",md)
+        self.assertIn("Observed rows: 2 / 2 expected.",md)
+        self.assertIn("| 2 | 1 | 1 | 1 / 1 |",md)
+        self.assertIn("Not computed:",md)
+        self.assertIn("Acquisition IDs optional",md)
+        for marker in ("PRIVATE_FACT", "2026-01-01", "2026-02-01",
+                       report["corpus_sha256"], report["trial_results"][1]["coverage"]["plan_sha256"],
+                       plan["cases"][0]["case_id"],
+                       report["trial_results"][1]["coverage"]["unexpected_case_ids"][0]):
+            self.assertNotIn(marker,md)
