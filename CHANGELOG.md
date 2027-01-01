@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.6.1 (early alpha)
+
+- Prepare package-index metadata with absolute documentation links and an offline quickstart; distribution requires separate maintainer approval.
 
 - Suppress chained callback and response/context validation messages in ordinary `CaptureError` tracebacks while retaining the failing case ID and reason; this is not complete log redaction.
 

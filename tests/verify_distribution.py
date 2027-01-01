@@ -13,7 +13,7 @@ import tarfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-TOP = {"LICENSE", "README.md", "GUIDE.md", "CHANGELOG.md",
+TOP = {"LICENSE", "README.md", "PYPI.md", "GUIDE.md", "CHANGELOG.md",
        "CONTRIBUTING.md", "RELEASING.md", "action.yml", "MANIFEST.in",
        "pyproject.toml", ".github/asof_action.py"}
 SDIST_METADATA = {"PKG-INFO", "setup.cfg"} | {
