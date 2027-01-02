@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Refresh the Colab quickstart to the released v0.6.1 wheel and demonstrate uncited future and obsolete same-fact context with fixed correct answers.
+
 - Exercise Python 3.14 in the core CI matrix and installed CLI smoke; optional integrations retain their separate tested runtimes.
 
 - Make the external JSON, JSONL (including nested provider response text), and CSV JSON-cell decoder reject structures deeper than 64 containers before decoder hooks. This keeps depth errors and sensitive nested keys out of malformed-input diagnostics across Python versions.

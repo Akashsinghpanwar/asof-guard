@@ -110,7 +110,7 @@ native command output). The v0.3.0 CLI may require setting
 
 ## Try it in 30 seconds
 
-Prefer notebooks? [Open the quickstart in Colab](https://colab.research.google.com/github/Akashsinghpanwar/asof-guard/blob/main/examples/quickstart.ipynb) or run [the notebook](examples/quickstart.ipynb) in a fresh Jupyter kernel. It installs the published checksum-pinned v0.3.0 wheel and runs both eligibility and context-membership checks on a custom manifest. No API key or model call.
+Prefer notebooks? [Open the quickstart in Colab](https://colab.research.google.com/github/Akashsinghpanwar/asof-guard/blob/main/examples/quickstart.ipynb) or run [the notebook](examples/quickstart.ipynb) in a fresh Jupyter kernel. It installs the published checksum-pinned v0.6.1 wheel and runs eligibility, context-membership, knowledge-cutoff, and opt-in same-fact context checks on a custom manifest. No API key or model call.
 
 The published v0.3.0 wheel includes a self-contained CLI demo.
 
