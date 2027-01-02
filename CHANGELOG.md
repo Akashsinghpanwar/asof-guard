@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add an optional Mem0 2.2.1 rank-stage replay with planted scores and eight historical boundaries: filtering after top-1 can lose eligible candidates, while filtering both dates before ranking preserves them. No model or live memory store.
+
 - Require an actual boolean for the SDK completeness policy, so a null or numeric configuration value cannot silently select a partial suite.
 
 - Reject direct SDK integers exceeding the interpreter’s active JSON decimal-conversion limit at record, grade and capture validation, rather than returning observations that fail at serialization.
