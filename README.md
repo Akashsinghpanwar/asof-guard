@@ -14,7 +14,7 @@ not just the answer. Free, offline, MIT licensed. No API key or LLM judge.
 · [Hugging Face mirror](https://huggingface.co/spaces/akash018/asof-guard-playground)
 · [AI memory example](https://akashsinghpanwar.github.io/asof-guard/memory.html)
 · [Real government notices](https://akashsinghpanwar.github.io/asof-guard/register.html)
-· [Check your own numeric policy](https://akashsinghpanwar.github.io/asof-guard/check.html)
+· [Check your own AI answer](https://akashsinghpanwar.github.io/asof-guard/check.html)
 
 ## Try v0.6.1 in 30 seconds
 

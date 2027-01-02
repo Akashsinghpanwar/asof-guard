@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Expand the browser own-answer tester to exact text as well as numeric values, with locally downloadable safely quoted Python tests.
+
 - Demonstrate physical snapshot history versus source-publication history with real embedded LanceDB and exact pre/postfilter replay.
 
 - Refresh the Colab quickstart to the released v0.6.1 wheel and demonstrate uncited future and obsolete same-fact context with fixed correct answers.
