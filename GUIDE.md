@@ -52,7 +52,16 @@ model behaviour measurements. See [strict context checks](examples/CONTEXT.md#re
 
 ## Install
 
-**Latest early alpha (v0.6.0):** [Download the released package](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.6.0) with Python 3.10+ and a fresh virtual environment:
+**Latest early alpha (v0.6.1):** [Download the released package](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.6.1) in a fresh Python 3.10+ environment:
+
+```sh
+python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.6.1/asof_guard-0.6.1-py3-none-any.whl#sha256=78aaf6d6434b72d59986fee1dd15eae0ffb67e2d18589d77cfd15cf87762d5db'
+asof-guard --help
+```
+
+The dependency-free core is tested on CPython 3.10–3.14 in current development CI. The released v0.6.1 wheel was also installed and its CLI smoke tested on CPython 3.14; optional SDK examples have their own dependency and runtime requirements. No PyPI upload yet.
+
+**Historical early alpha (v0.6.0):** [Download the released package](https://github.com/Akashsinghpanwar/asof-guard/releases/tag/v0.6.0) with Python 3.10+ and a fresh virtual environment:
 
 ```sh
 python -m pip install 'https://github.com/Akashsinghpanwar/asof-guard/releases/download/v0.6.0/asof_guard-0.6.0-py3-none-any.whl#sha256=c0ef359ac1ab4f0c249f5ab124a456d7f89a252e45f02b247db49963113ec3cb'
@@ -90,6 +99,8 @@ archive itself contains the earlier citation-only starter.
 The [release CI](https://github.com/Akashsinghpanwar/asof-guard/actions/runs/52594593991)
 passed all 20 jobs. Main contains later development work. Use separate
 virtual environments to avoid mixing the published wheel with a checkout.
+
+Current development input decoders reject JSON or JSONL records (including separate provider response text and CSV JSON value cells) nested deeper than 64 containers before decoding. Brackets inside strings do not count. This is an input-shape bound, not a size or general log-redaction guarantee.
 
 Development CLI document output is UTF-8, independently of the Python
 stdout locale. When piping JSON or reports into another process, read the

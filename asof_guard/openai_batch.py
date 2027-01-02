@@ -5,12 +5,12 @@ No SDK, network requests, credentials, model selection or prompt construction.
 from __future__ import annotations
 
 import hashlib
-import json
 from typing import Any, Iterable
 
 from .batch import _unique, _invalid_constant, assemble_batch
 from .core import Corpus, ContractError, canonical, ident, _normalize_response
 from .plan import _planned_cases
+from .json_input import bounded_loads
 from .identity import validate_capture_id
 
 
@@ -59,7 +59,7 @@ def openai_batch_plan(corpus: Corpus, *, run_id: str, limit: int = 10000,
 def _decode(line: str):
     if not isinstance(line, str) or not line.strip():
         raise ContractError("expected a nonempty JSONL record")
-    return json.loads(line, object_pairs_hook=_unique, parse_constant=_invalid_constant)
+    return bounded_loads(line, object_pairs_hook=_unique, parse_constant=_invalid_constant)
 
 
 def _object(value, label):

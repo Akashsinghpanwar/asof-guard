@@ -1,9 +1,9 @@
 """Strict import of trusted, explicitly typed evidence manifests from CSV."""
 import csv
-import json
 from typing import TextIO
 
 from .core import ContractError, Corpus
+from .json_input import bounded_loads
 
 HEADERS = frozenset(("source_id", "fact", "value_json", "effective_from",
                      "effective_to", "known_from", "known_to"))
@@ -27,9 +27,9 @@ def import_csv(stream: TextIO) -> Corpus:
                 raise ContractError(f"CSV row ending at line {reader.line_num} has incorrect column count")
             raw = dict(zip(header, cells))
             try:
-                raw["value"] = json.loads(raw.pop("value_json"))
-            except RecursionError:
-                raise ContractError(f"CSV row ending at line {reader.line_num} has excessively nested value_json") from None
+                raw["value"] = bounded_loads(raw.pop("value_json"))
+            except ContractError as exc:
+                raise ContractError(f"CSV row ending at line {reader.line_num}: {exc}") from None
             except ValueError as exc:
                 raise ContractError(f"CSV row ending at line {reader.line_num} has invalid value_json") from exc
             for field in ("effective_to", "known_to"):

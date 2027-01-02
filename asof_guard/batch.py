@@ -1,11 +1,11 @@
 """Assemble external responses against evaluator-owned boundary queries."""
 from __future__ import annotations
 
-import json
 from typing import Iterable, Any
 
 from .core import Corpus, ContractError, fields, ident, _normalize_response
 from .plan import _planned_cases
+from .json_input import bounded_loads
 from .identity import validate_capture_id
 from .context import _context_ids
 
@@ -112,7 +112,7 @@ def _validated_rows(corpus: Corpus, queries: dict, lines: Iterable[str], payload
         try:
             if not isinstance(line, str) or not line.strip():
                 raise ContractError("expected a nonempty JSONL record")
-            row = json.loads(line, object_pairs_hook=_unique, parse_constant=_invalid_constant)
+            row = bounded_loads(line, object_pairs_hook=_unique, parse_constant=_invalid_constant)
             fields(row, required)
             if capture_id is not None and validate_capture_id(row["capture_id"]) != capture_id:
                 raise ContractError("capture ID differs from the expected execution")

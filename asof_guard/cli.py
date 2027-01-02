@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import sys
 from .core import Corpus, ContractError, Query, grade
+from .json_input import bounded_loads
 from .csv_import import import_csv
 from .batch import assemble_batch, pending_batch_queries, assemble_context_batch
 from .openai_batch import openai_batch_plan, assemble_openai_batch
@@ -30,12 +31,7 @@ def load(path):
                 raise ContractError(f"duplicate JSON key: {key}")
             output[key] = val
         return output
-    try:
-        return json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=unique)
-    except RecursionError:
-        # An over-nested model output is invalid input, not a scored failure.
-        # Avoid a traceback (and accidental payload disclosure) in CI logs.
-        raise ContractError("JSON nesting exceeds the decoder limit") from None
+    return bounded_loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=unique)
 
 
 def _write_stdout(text, *, end="\n"):

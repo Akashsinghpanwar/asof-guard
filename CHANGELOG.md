@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Exercise Python 3.14 in the core CI matrix and installed CLI smoke; optional integrations retain their separate tested runtimes.
+
+- Make the external JSON, JSONL (including nested provider response text), and CSV JSON-cell decoder reject structures deeper than 64 containers before decoder hooks. This keeps depth errors and sensitive nested keys out of malformed-input diagnostics across Python versions.
+
 - Add an optional Mem0 2.2.1 rank-stage replay with planted scores and eight historical boundaries: filtering after top-1 can lose eligible candidates, while filtering both dates before ranking preserves them. No model or live memory store.
 
 - Require an actual boolean for the SDK completeness policy, so a null or numeric configuration value cannot silently select a partial suite.
