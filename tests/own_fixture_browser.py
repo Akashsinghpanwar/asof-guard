@@ -19,7 +19,19 @@ def main():
             expect(page.locator("#value")).to_have_text("PASS")
             expect(page.locator("#evidence")).to_have_text("FAIL")
             expect(page.locator("#issues")).to_contain_text("FUTURE_KNOWLEDGE")
-            assert "assert result['passed']" in page.locator("#code").input_value()
+            assert "raise SystemExit(0 if result['passed'] else 1)" in page.locator("#code").input_value()
+            if width == 1440:
+                # The demo's default citation is wrong: an optimized runtime
+                # must still return failure rather than strip a Python assert.
+                with page.expect_download() as default_info:
+                    page.locator("#download").click()
+                default_file = default_info.value
+                import json, subprocess, sys
+                default_run = subprocess.run(
+                    [sys.executable, "-O", str(default_file.path())], cwd=ROOT,
+                    text=True, capture_output=True, env={**os.environ, "PYTHONPATH": str(ROOT)})
+                assert default_run.returncode == 1
+                assert json.loads(default_run.stdout)["passed"] is False
             page.select_option("#citation","old")
             expect(page.locator("#evidence")).to_have_text("PASS")
             page.locator("#cutoff").fill("2026-03-15")

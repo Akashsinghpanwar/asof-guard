@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Return an explicit failure exit code from downloaded policy tests even under Python optimization; document explicit regression gates in SDK examples.
+
 - Expand the browser own-answer tester to exact text as well as numeric values, with locally downloadable safely quoted Python tests.
 
 - Demonstrate physical snapshot history versus source-publication history with real embedded LanceDB and exact pre/postfilter replay.

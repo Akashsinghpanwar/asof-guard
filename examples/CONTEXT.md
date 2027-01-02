@@ -100,7 +100,8 @@ def respond(query):
 
 observations, contexts = capture_context_suite(corpus, respond)
 report = grade_context_suite(corpus, observations, contexts)
-assert report["all_passed"]
+if not report["all_passed"]:
+    raise SystemExit("Context evidence regression failed")
 ```
 
 For an async application use `await capture_context_suite_async(corpus,

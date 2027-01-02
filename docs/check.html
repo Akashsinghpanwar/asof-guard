@@ -26,7 +26,7 @@
 </div>
 <div>
 <section class="panel"><h2>3. Review the result</h2><p id="error" class="err" role="alert"></p><div id="result" aria-live="polite"><div class="results"><div class="check">Value<strong id="value"></strong></div><div class="check">Citation<strong id="evidence"></strong></div></div><div class="callout"><strong id="expected"></strong><p id="reason"></p><p class="mono small" id="issues"></p></div><p class="small">A passing value is not a passing citation. Your trusted dates and reference values must be correct. This check does not authenticate documents or infer facts from natural language.</p></div></section>
-<section class="panel"><h2>4. Turn it into a Python test</h2><p class="small">Install <a href="https://github.com/Akashsinghpanwar/asof-guard#try-v061-in-30-seconds">AsOf Guard v0.6.1</a> in a fresh environment first. Download or copy the generated Python file and run <code>python asof-policy-test.py</code>; it calls the actual released grader on your values. No API key. The default example deliberately fails the final assertion, like a regression test.</p><label for="code">Self-contained test</label><textarea id="code" readonly spellcheck="false"></textarea><div class="actions"><button id="download" disabled>Download Python test</button><button id="copy" class="secondary" disabled>Copy Python test</button></div><p id="copy-status" class="small" aria-live="polite"></p></section>
+<section class="panel"><h2>4. Turn it into a Python test</h2><p class="small">Install <a href="https://github.com/Akashsinghpanwar/asof-guard#try-v061-in-30-seconds">AsOf Guard v0.6.1</a> in a fresh environment first. Download or copy the generated Python file and run <code>python asof-policy-test.py</code>; it calls the actual released grader on your values. No API key. Exit code 0 means both checks pass; the default example deliberately exits 1 because its citation is wrong. The gate works even with Python optimization enabled.</p><label for="code">Self-contained test</label><textarea id="code" readonly spellcheck="false"></textarea><div class="actions"><button id="download" disabled>Download Python test</button><button id="copy" class="secondary" disabled>Copy Python test</button></div><p id="copy-status" class="small" aria-live="polite"></p></section>
 </div></div>
 </main>
 <script>
@@ -91,7 +91,7 @@ function pythonCase(c) {
  // No raw triple-quoted interpolation: user text cannot escape its literal.
  const ascii=JSON.stringify(c,null,2).replace(/[^\x00-\x7f]/g,ch=>"\\u"+ch.charCodeAt(0).toString(16).padStart(4,"0"));
  const literals=ascii.split("\n").map(line=>"    "+JSON.stringify(line+"\n")).join("\n");
- return "import json\nfrom asof_guard import Corpus, Query, grade\n\ncase = json.loads(\n"+literals+"\n)\nresult = grade(Corpus.from_json(case['corpus']), Query.from_dict(case['query']), case['observed'])\nprint(json.dumps(result, indent=2))\nassert result['passed'], result['issues']\n";
+ return "import json\nfrom asof_guard import Corpus, Query, grade\n\ncase = json.loads(\n"+literals+"\n)\nresult = grade(Corpus.from_json(case['corpus']), Query.from_dict(case['query']), case['observed'])\nprint(json.dumps(result, indent=2))\nraise SystemExit(0 if result['passed'] else 1)\n";
 }
 function show() {
  const $=id=>document.getElementById(id);

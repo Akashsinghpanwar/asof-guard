@@ -65,3 +65,36 @@ console.log(JSON.stringify({cases,textCases,generated,code:c.pythonCase(good.cas
                     [sys.executable, "-c", generated["code"]], cwd=ROOT, text=True))
                 self.assertTrue(result["passed"])
                 self.assertEqual(result["expected"]["value"], generated["value"])
+
+    def test_generated_gate_exits_with_optimization(self):
+        script = """
+const fs=require('fs'), vm=require('vm');
+const src=fs.readFileSync('docs/check.html','utf8').match(/<script>([\\s\\S]*?)<\\/script>/)[1];
+const c=vm.createContext({});vm.runInContext(src,c);
+const base=vm.runInContext('defaults',c);
+const text={kind:'text',old:'Standard',new:'Standard',observed:'Standard'};
+const variants=[
+ ['numeric wrong edition',{},false],
+ ['numeric eligible',{citation:'old'},true],
+ ['text wrong edition',text,false],
+ ['text eligible',{...text,citation:'old'},true],
+ ['valid abstention',{cutoff:'2025-11-30',status:'abstain',citation:''},true],
+ ['false abstention',{status:'abstain',citation:''},false],
+];
+console.log(JSON.stringify(variants.map(([name,change,expected])=>{
+ const result=c.checkOwn({...base,...change});
+ return {name,expected,case:result.case,code:c.pythonCase(result.case)};
+})));
+"""
+        variants = json.loads(subprocess.check_output(["node", "-e", script], cwd=ROOT, text=True))
+        for row in variants:
+            case = row["case"]
+            expected_report = grade(Corpus.from_json(case["corpus"]),
+                                    Query.from_dict(case["query"]), case["observed"])
+            self.assertEqual(expected_report["passed"], row["expected"])
+            for flags in ([], ["-O"], ["-OO"]):
+                with self.subTest(name=row["name"], flags=flags):
+                    result = subprocess.run([sys.executable, *flags, "-c", row["code"]],
+                                            cwd=ROOT, text=True, capture_output=True)
+                    self.assertEqual(json.loads(result.stdout), expected_report)
+                    self.assertEqual(result.returncode, 0 if row["expected"] else 1)

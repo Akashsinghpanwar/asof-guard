@@ -421,8 +421,8 @@ from asof_guard import capture_suite, grade_suite, junit_xml
 # Preview len(corpus.cases(limit=100)) before making paid API calls.
 observations = capture_suite(corpus, respond, limit=100)
 report = grade_suite(corpus, observations, require_complete=True, limit=100)
-assert report["coverage"]["complete"]
-assert report["summary"]["passed"] == report["summary"]["total"]
+if not report["coverage"]["complete"] or report["summary"]["passed"] != report["summary"]["total"]:
+    raise SystemExit("Historical evidence regression failed")
 ```
 
 The case cap is checked before any application calls, not used to silently
