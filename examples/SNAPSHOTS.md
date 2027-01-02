@@ -70,3 +70,40 @@ source validation or new model-accuracy evidence.
 ```sh
 python -m unittest discover -s tests -p test_snapshots.py -v
 ```
+
+## Same document URL, changed bytes, and rollback
+
+A stable URL alone cannot identify a specific version. A document may be
+edited in place without changing its extracted scalar or modified-date
+metadata. Keep the original bytes (or a trusted hash of them) and an
+independently observed availability episode. Do not use a guessed modified
+date as an effective date or backdate knowledge to before your snapshots.
+
+The small synthetic [source identity replay](snapshot_identity_demo.py)
+uses unchanged 30-day refund values, an edit to the source text, and a
+rollback to the original bytes:
+
+```sh
+python -m examples.snapshot_identity_demo
+```
+
+| ID scheme / scripted citation | Value/status matches | Strict matches |
+| --- | ---: | ---: |
+| Mutable logical ID, naive manifest | 9/9 | 9/9 |
+| Latest availability ID, versioned manifest | 9/9 | 4/9 |
+| Correct availability ID, versioned manifest | 9/9 | 9/9 |
+
+The naive manifest's 9/9 does **not** establish version fidelity: it has
+collapsed three availability episodes into one row. A hash alone also
+fails when the original bytes reappear after retirement: the importer
+refuses reusing that retired ID. The replay combines the logical source,
+raw-byte SHA-256 and first observed day of an uninterrupted availability
+episode. Keep source and fact identities distinct in real multi-fact
+ingestion, and version the extraction contract too. Independently supplied
+effective and knowledge dates are required; missing either is refused.
+
+This demonstrates identity design with controlled observations, not a
+crawler, source authentication, an LLM evaluation, or a claim that a
+first-observed date proves the actual publication date. An edit between
+observations can still go unseen. It cannot establish truth or full
+historical coverage from incomplete snapshots.
