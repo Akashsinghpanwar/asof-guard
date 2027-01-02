@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Require an actual boolean for the SDK completeness policy, so a null or numeric configuration value cannot silently select a partial suite.
+
 - Reject direct SDK integers exceeding the interpreter’s active JSON decimal-conversion limit at record, grade and capture validation, rather than returning observations that fail at serialization.
 
 ## 0.6.1 (early alpha)

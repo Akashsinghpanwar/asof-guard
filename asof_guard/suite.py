@@ -17,6 +17,8 @@ def grade_suite(corpus: Corpus, data: dict[str, Any], *, require_complete: bool 
     expected answers claimed by the application. An explicit evaluator-owned
     query_plan always enforces exact coverage of its queries instead.
     """
+    if type(require_complete) is not bool:
+        raise ContractError("require_complete must be boolean")
     require_complete = require_complete or query_plan is not None
     fields(data, {"corpus_sha256", "observations"}, {"capture_id"})
     capture_id_from(data)

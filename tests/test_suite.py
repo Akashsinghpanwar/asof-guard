@@ -90,3 +90,13 @@ class SuiteTests(unittest.TestCase):
         report = grade_suite(self.c, self.data([self.rows[0]]))
         self.assertNotIn("coverage", report)
         self.assertEqual(report["summary"]["passed"], 1)
+
+    def test_complete_policy_requires_explicit_boolean(self):
+        # A missing/null or numeric setting from a config file must not
+        # silently downgrade an exhaustive gate to a passing partial suite.
+        partial = self.data([self.rows[0]])
+        for flag in (None, 0, 1, "", "false", "true", [], {}):
+            with self.subTest(flag=flag), self.assertRaisesRegex(ContractError, "require_complete must be boolean"):
+                grade_suite(self.c, partial, require_complete=flag)
+        self.assertNotIn("coverage", grade_suite(self.c, partial, require_complete=False))
+        self.assertFalse(grade_suite(self.c, partial, require_complete=True)["coverage"]["complete"])

@@ -254,6 +254,7 @@ supported. A missing response is not a successful test.
 
 The same report is available in Python via
 `grade_suite(corpus, observations, require_complete=True)`.
+The SDK requires an actual Python boolean for this policy; null, numeric or string values raise `ContractError`.
 
 ### Publish regression reports in CI
 
