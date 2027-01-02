@@ -110,7 +110,7 @@ asof-guard suite corpus.json observations.json --require-complete --format markd
 | Evaluation and tests | [DeepEval](examples/deepeval_recipe/README.md), [pytest](examples/PYTEST.md), [paired regression gate](GUIDE.md#compare-candidate-and-baseline-without-hiding-regressions) |
 | Temporal retrieval metrics | [TempoEval](examples/TEMPOEVAL.md), [Ragas paired knowledge gate](examples/RAGAS.md) (development) |
 | Agent frameworks | [LangChain](examples/LANGCHAIN.md), [Promptfoo](examples/PROMPTFOO.md), [Haystack BM25 + rendered prompt](examples/HAYSTACK.md) (development) |
-| Vector search | [Qdrant local mode and serialized context](examples/QDRANT.md), [multi-chunk version grouping](examples/QDRANT.md#multi-chunk-documents-group-before-limiting-development), [LlamaIndex](examples/LLAMAINDEX.md), [RAGFlow retrieval-response replay (offline)](examples/RAGFLOW.md) |
+| Vector search | [Qdrant local mode and serialized context](examples/QDRANT.md), [multi-chunk version grouping](examples/QDRANT.md#multi-chunk-documents-group-before-limiting-development), [LlamaIndex](examples/LLAMAINDEX.md), [RAGFlow retrieval-response replay (offline)](examples/RAGFLOW.md), [LanceDB table snapshots](examples/lancedb_snapshots/README.md) |
 | SQL or search | [SQLite](examples/SQLITE.md), [FTS5 cutoff starvation](examples/FTS.md), [cache cutoff contamination](examples/CACHE.md) |
 | Versioned data | [CSV import](examples/CSV_IMPORT.md), [activation and rollback](examples/activation/README.md), [manifest audit](examples/AUDIT.md), [Git publication history](examples/git_history/README.md) |
 | AI memory and changing preferences | [Late updates and obsolete same-fact context](examples/agent_memory/README.md), [Mem0 rank-stage replay](examples/mem0_ranking/README.md) |
